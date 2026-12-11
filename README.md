@@ -21,6 +21,20 @@ ATLAS_CONFIG_DIR=examples/studio ATLAS_DEMO_MODULES=1 npm run start:demo
 
 Studio includes seven configured pages. The optional Database Map and CI/CD modules add two specialized screens with synthetic data. [Module setup](docs/modules.md)
 
+## Cloudflare Pages demo
+
+The Pages build runs the fictional demo workspace in the visitor’s browser. Changes are scoped to the tab. It needs no Supabase account, API key, Pages Function or Node server at runtime. The authenticated self-hosted installation uses the separate server build below.
+
+Build with Node 24.15 or newer in the Node 24 LTS line:
+
+```sh
+npm ci
+npm run build:pages
+npm run test:pages
+```
+
+Deploy the contents of `dist-pages/` to a Cloudflare Pages project. For a Git-connected Pages build, use `npm run build:pages` as the build command and `dist-pages` as the output directory. Direct navigation to `/pages/morning-planning` works with Pages' single-page application routing.
+
 ## Use Docker
 
 ```sh

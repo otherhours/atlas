@@ -1,0 +1,44 @@
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {defineConfig} from 'vite';
+import {loadConfig, publicManifest} from './src/server/config.mjs';
+import {createDemoAdapter} from './src/server/demo.mjs';
+
+// Only this checked-in synthetic installation can enter the hosted demo.
+const directory = new URL('./examples/demo/', import.meta.url);
+async function readExample(name) {
+  return JSON.parse(await readFile(new URL(name, directory), 'utf8'));
+}
+
+export default defineConfig(async () => {
+  const config = await loadConfig(fileURLToPath(directory));
+  const seed = await readExample('seed.json');
+  const anchor = await readExample('seed-anchor.json');
+  createDemoAdapter(config, seed); // Validate the included fixtures at build time.
+  const manifest = {...publicManifest(config, 'demo'), demoNotice: 'Changes stay in this tab', modules: []};
+  const virtual = 'virtual:atlas-pages-example';
+  return {
+    publicDir: false,
+    build: {outDir: 'dist-pages'},
+    resolve: {alias: [
+      {find: /^\.\/session\.js$/, replacement: fileURLToPath(new URL('./src/client/pages-demo.js', import.meta.url))}
+    ]},
+    plugins: [{
+      name: 'atlas-public-example',
+      resolveId(id) { if (id === virtual) return '\0' + virtual; },
+      load(id) {
+        if (id === '\0' + virtual) return 'export default ' + JSON.stringify({config, manifest, seed, anchor});
+      },
+      async generateBundle() {
+        this.emitFile({type: 'asset', fileName: 'THIRD-PARTY-NOTICES.txt', source: await readFile(new URL('./THIRD-PARTY-NOTICES.txt', import.meta.url), 'utf8')});
+        this.emitFile({
+          type: 'asset', fileName: '_headers', source: [
+            '/*',
+            "  Content-Security-Policy: default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            '  Referrer-Policy: no-referrer', '  X-Content-Type-Options: nosniff', ''
+          ].join('\n')
+        });
+      }
+    }]
+  };
+});
