@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
 
 function timestampParts(value) {
@@ -30,7 +29,7 @@ function identity(source, record) {
   }));
 }
 
-export function createDemoAdapter(config, seed, { now = () => new Date() } = {}) {
+export function createDemoAdapter(config, seed, { now = () => new Date(), persistCreate } = {}) {
   if (!seed || typeof seed !== 'object' || Array.isArray(seed)) throw new Error('Demo seed must be an object keyed by source ID.');
   const sources = new Map(config.sources.map(s => [s.id, s]));
   const data = new Map();
@@ -98,20 +97,21 @@ export function createDemoAdapter(config, seed, { now = () => new Date() } = {})
     async create(source, record) {
       const row = validateRecord(source, record);
       for (const field of source.identity) {
-        if (row[field] == null && source.fields[field] === 'uuid') row[field] = randomUUID();
+        if (row[field] == null && source.fields[field] === 'uuid') row[field] = globalThis.crypto.randomUUID();
       }
-      if (source.versionField) row[source.versionField] = randomUUID();
+      if (source.versionField) row[source.versionField] = globalThis.crypto.randomUUID();
       if (!hasIdentity(source, row)) throw requestError('Provide all non-generated identity fields.', 422);
       const records = data.get(source.id);
       const key = identity(source, row);
       if (records.some(item => identity(source, item) === key)) throw requestError('A record with this identity already exists.', 409);
+      persistCreate?.(source, row);
       records.push(row);
       return { row: { ...row } };
     },
     async update(source, key, version, changes) {
       const valid = validateMutation(source, 'update', key, version, changes);
       const { records, index } = findCurrentRecord(source, valid.identity, valid.version);
-      const row = { ...records[index], ...valid.changes, [source.versionField]: randomUUID() };
+      const row = { ...records[index], ...valid.changes, [source.versionField]: globalThis.crypto.randomUUID() };
       records[index] = row;
       return { row: { ...row } };
     },

@@ -28,5 +28,10 @@ verify:
     - npm run build
     - npm test
     - npm run test:dom
+    - npm run build:pages
+    - npm run test:pages
     - npx --no-install playwright install --with-deps chromium
     - npm run test:browser
+  artifacts:
+    paths: [dist-pages/]
+    expire_in: 7 days

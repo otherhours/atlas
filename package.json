@@ -13,7 +13,9 @@
     "config:check": "node scripts/check-config.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test --config=tests/browser.config.mjs",
-    "test:dom": "node --test tests/dom-smoke.mjs"
+    "test:dom": "node --test tests/dom-smoke.mjs",
+    "build:pages": "vite build --config vite.pages.config.mjs --outDir dist-pages",
+    "test:pages": "node --test tests/pages-dom.mjs"
   },
   "dependencies": {
     "react": "19.3.0",

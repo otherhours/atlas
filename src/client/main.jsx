@@ -248,7 +248,7 @@ function Workspace({ manifest, mode, onLogout }) {
           </span>
           <span>
             {mode === 'demo' ? 'Demo workspace' : 'Supabase workspace'}
-            {mode === 'demo' && <small>Resets on server restart</small>}
+            {mode === 'demo' && <small>{manifest.demoNotice || 'Resets on server restart'}</small>}
           </span>
           {mode === 'supabase' && (
             <button
