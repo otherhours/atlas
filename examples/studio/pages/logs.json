@@ -1,0 +1,19 @@
+{
+  "id": "logs",
+  "title": "Logs",
+  "description": "A journal of choices and studio events.",
+  "blocks": [
+    {
+      "id": "choices",
+      "type": "table",
+      "title": "Decisions",
+      "view": "choices"
+    },
+    {
+      "id": "milestones",
+      "type": "table",
+      "title": "Events",
+      "view": "milestones"
+    }
+  ]
+}

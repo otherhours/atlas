@@ -1,0 +1,13 @@
+{
+  "id": "movies",
+  "title": "Movies",
+  "description": "Watchlist and notes for the studio screening club.",
+  "blocks": [
+    {
+      "id": "screenings",
+      "type": "table",
+      "title": "Film list",
+      "view": "screenings"
+    }
+  ]
+}

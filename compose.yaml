@@ -1,0 +1,24 @@
+services:
+  atlas:
+    build: .
+    ports:
+      - "127.0.0.1:4173:4173"
+    environment:
+      ATLAS_MODE: ${ATLAS_MODE:-demo}
+      ATLAS_CONFIG_DIR: /workspace
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      ATLAS_OWNER_ID: ${ATLAS_OWNER_ID:-}
+      ATLAS_DEMO_MODULES: ${ATLAS_DEMO_MODULES:-0}
+      ATLAS_DATABASE_MAP: ${ATLAS_DATABASE_MAP:-0}
+      ATLAS_MAP_PROJECT_REF: ${ATLAS_MAP_PROJECT_REF:-}
+      ATLAS_MAP_SCHEMA: ${ATLAS_MAP_SCHEMA:-public}
+      ATLAS_MAP_ACCESS_TOKEN: ${ATLAS_MAP_ACCESS_TOKEN:-}
+      ATLAS_GITLAB_CI: ${ATLAS_GITLAB_CI:-0}
+      ATLAS_CI_PROJECT_IDS: ${ATLAS_CI_PROJECT_IDS:-}
+      ATLAS_CI_ORIGIN: ${ATLAS_CI_ORIGIN:-https://gitlab.com}
+      ATLAS_CI_ACCESS_TOKEN: ${ATLAS_CI_ACCESS_TOKEN:-}
+    volumes:
+      - "${ATLAS_WORKSPACE:-./examples/demo}:/workspace:ro"
+    read_only: true
+    restart: unless-stopped

@@ -1,0 +1,30 @@
+{
+  "id": "morning-planning",
+  "title": "Morning planning",
+  "description": "Open work due today, recent decisions, and a place to set a priority.",
+  "blocks": [
+    {
+      "id": "today",
+      "type": "table",
+      "title": "Due today",
+      "view": "work-today"
+    },
+    {
+      "id": "recent",
+      "type": "table",
+      "title": "Recent decisions",
+      "view": "latest-decisions"
+    },
+    {
+      "id": "note",
+      "type": "form",
+      "title": "Write a morning note",
+      "source": "morning-notes",
+      "action": "create",
+      "fields": [
+        "written_on",
+        "priority"
+      ]
+    }
+  ]
+}

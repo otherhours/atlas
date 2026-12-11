@@ -1,0 +1,19 @@
+{
+  "id": "records",
+  "title": "Records",
+  "description": "Browse scheduled work and revisit your saved morning priorities.",
+  "blocks": [
+    {
+      "id": "work",
+      "type": "table",
+      "title": "Work items",
+      "view": "all-work"
+    },
+    {
+      "id": "notes",
+      "type": "table",
+      "title": "Morning notes",
+      "view": "saved-notes"
+    }
+  ]
+}

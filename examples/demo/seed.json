@@ -1,0 +1,129 @@
+{
+  "weights": [
+    {
+      "id": "597e5c17-0667-5a33-8d38-ac6a174736fd",
+      "measured_on": "2025-12-11",
+      "weight_kg": 72.8
+    },
+    {
+      "id": "b041b8bf-3894-561a-b485-c3fc82987cdd",
+      "measured_on": "2025-12-14",
+      "weight_kg": 72.4
+    },
+    {
+      "id": "a4f10a2c-afdd-53fe-a471-5509ac3521f6",
+      "measured_on": "2025-12-17",
+      "weight_kg": 72.6
+    },
+    {
+      "id": "f2822838-7bb5-5a49-80cc-72d7a29860f1",
+      "measured_on": "2025-12-20",
+      "weight_kg": 72.2
+    },
+    {
+      "id": "1dc38113-d46f-529a-983e-6d2a35a4aeba",
+      "measured_on": "2025-12-24",
+      "weight_kg": 72.3
+    },
+    {
+      "id": "87c1c58d-389a-5fdb-aa28-954a46773e54",
+      "measured_on": "2025-12-28",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "710b52c0-a90f-5bf2-a93e-b454f9578bba",
+      "measured_on": "2026-01-02",
+      "weight_kg": 72.1
+    },
+    {
+      "id": "c1b23b6f-3d1e-50e0-8f64-dde743a6ed63",
+      "measured_on": "2026-01-05",
+      "weight_kg": 71.8
+    },
+    {
+      "id": "86aaed5c-d3d5-5591-bd8c-3652e1fbd8e6",
+      "measured_on": "2026-01-09",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "f9a8d11d-2094-501e-9a8d-2b60c3c5b0c1",
+      "measured_on": "2026-01-12",
+      "weight_kg": 71.6
+    },
+    {
+      "id": "b433b227-9c2a-549c-8ea4-24b8bed20305",
+      "measured_on": "2026-01-15",
+      "weight_kg": 71.7
+    }
+  ],
+  "work-items": [
+    {
+      "id": "85d6fc14-fd54-5aae-9e19-8ce782d48ce0",
+      "task": "Gather paper samples",
+      "due_at": "2026-01-14T15:00:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "dde30288-392d-5a2f-af30-30c8970378ea",
+      "task": "Review the cover proof",
+      "due_at": "2026-01-15T14:00:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "9f2aec1c-12be-5f07-ab3c-5cd72b64d0cd",
+      "task": "Deliver the revised layout",
+      "due_at": "2026-01-15T18:30:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "0170bd9d-2156-53d7-b1c4-1a7f8b568167",
+      "task": "Confirm print dimensions",
+      "due_at": "2026-01-15T15:00:00Z",
+      "status": "Done"
+    },
+    {
+      "id": "e45fb438-3bac-593a-8439-6f6f6e617f3b",
+      "task": "Pick up the finished zines",
+      "due_at": "2026-01-16T16:00:00Z",
+      "status": "Open"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "a8e1a6dd-1a71-57c0-9c9d-2b0f936dc227",
+      "decided_on": "2026-01-14",
+      "decision": "Use recycled stock",
+      "reason": "The lighter sheet folds cleanly."
+    },
+    {
+      "id": "06b7c7ed-89c8-522d-8fab-f21cd6065187",
+      "decided_on": "2026-01-13",
+      "decision": "Keep a two-color cover",
+      "reason": "The sample stayed legible at thumbnail size."
+    },
+    {
+      "id": "0042e70c-6a21-593f-a746-a9a1e14e6201",
+      "decided_on": "2026-01-12",
+      "decision": "Print a short first run",
+      "reason": "Leave time for reader feedback."
+    },
+    {
+      "id": "bba0eae1-bfa5-595a-adb5-e10bfbad3b09",
+      "decided_on": "2026-01-10",
+      "decision": "Test the binding",
+      "reason": "The spine needs to open flat."
+    }
+  ],
+  "morning-notes": [
+    {
+      "id": "9db927ee-50f1-55fc-8729-12ae4b9cbbc7",
+      "written_on": "2026-01-13",
+      "priority": "Finish the first layout before lunch."
+    },
+    {
+      "id": "0b2f2041-9156-5af1-ada1-bbe18b966567",
+      "written_on": "2026-01-14",
+      "priority": "Review the print samples in daylight."
+    }
+  ]
+}

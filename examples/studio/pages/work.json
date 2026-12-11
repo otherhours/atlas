@@ -1,0 +1,13 @@
+{
+  "id": "work",
+  "title": "Data",
+  "description": "Imported production records.",
+  "blocks": [
+    {
+      "id": "production",
+      "type": "table",
+      "title": "Production schedule",
+      "view": "production"
+    }
+  ]
+}

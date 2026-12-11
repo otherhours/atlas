@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cp, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadConfig, publicManifest } from '../src/server/config.mjs';
+
+const example = new URL('../examples/demo/', import.meta.url);
+
+async function copyConfig(t) {
+  const temp = await mkdtemp(join(tmpdir(), 'atlas-config-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const dir = join(temp, 'config');
+  await cp(example, dir, { recursive: true });
+  return { temp, dir };
+}
+
+test('resolves page order, retains full internal source declarations and returns a curated manifest', async () => {
+  for (const example of ['demo', 'running']) {
+    const config = await loadConfig(new URL('../examples/' + example + '/', import.meta.url));
+    assert.ok(config.sources[0].relation);
+    const manifest = publicManifest(config, 'demo');
+    assert.equal(manifest.pages[0].id, config.home);
+    assert.equal(manifest.views[0].id, config.views[0].id);
+    assert.ok(!JSON.stringify(manifest.sources).includes('"relation"'));
+    assert.deepEqual(manifest.sources[0].identity, config.sources[0].identity);
+    assert.ok(!Object.hasOwn(manifest.views[0], 'order'));
+    assert.ok(!Object.hasOwn(manifest.views[0], 'filters'));
+  }
+});
+
+for (const [name, mutate, file, expected] of [
+  ['unknown version', c => { c.version = 9; }, 'atlas.json', /version/],
+  ['injected property', c => { c.sources[0].url = 'https:\/\/invalid.test'; }, 'atlas.json', /unrecognized property/],
+  ['path escape', c => { c.pages[0] = '..\/secret'; }, 'atlas.json', /invalid identifier/],
+  ['repeated IDs', c => { c.views[1].id = c.views[0].id; }, 'atlas.json', /unique/],
+  ['invalid timezone', c => { c.timezone = 'fake\/planet'; }, 'atlas.json', /timezone/],
+  ['unknown source', c => { c.views[0].source = 'missing'; }, 'atlas.json', /unknown source/],
+  ['unknown field', c => { c.views[0].select = ['missing']; }, 'atlas.json', /unknown field/],
+  ['wrong filter type', c => { c.views[0].filters = [{ field: 'measured_on', op: 'eq', value: '2025-02-31' }]; }, 'atlas.json', /valid date/],
+  ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
+  ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
+  ['unknown block kind', p => { p.blocks[0].type = 'html'; }, 'pages/weight.json', /type/],
+]) {
+  test('config rejects ' + name, async t => {
+    const { dir } = await copyConfig(t);
+    const path = join(dir, file);
+    const value = JSON.parse(await readFile(path, 'utf8'));
+    mutate(value);
+    await writeFile(path, JSON.stringify(value));
+    await assert.rejects(loadConfig(dir), expected);
+  });
+}
+
+test('duplicate escaped keys and symlinked page escaping the root fail closed', async t => {
+  const { temp, dir } = await copyConfig(t);
+  const page = join(dir, 'pages', 'weight.json');
+  const raw = await readFile(page, 'utf8');
+  await writeFile(page, raw.replace('"id":', '"\\u0069d":"extra","id":'));
+  await assert.rejects(loadConfig(dir), /duplicate property id/);
+  await unlink(page);
+  const outside = join(temp, 'elsewhere.json');
+  await writeFile(outside, raw);
+  await symlink(outside, page);
+  await assert.rejects(loadConfig(dir), /inside the configuration/);
+});
+
+test('editable sources require a separate immutable UUID version and never let clients write their identity', async t => {
+  const { dir } = await copyConfig(t);
+  const path = join(dir, 'atlas.json');
+  const config = JSON.parse(await readFile(path, 'utf8'));
+  const source = config.sources[0];
+  source.permissions.push('update', 'delete');
+  await writeFile(path, JSON.stringify(config));
+  await assert.rejects(loadConfig(dir), /versionField/);
+  source.versionField = 'id';
+  await writeFile(path, JSON.stringify(config));
+  await assert.rejects(loadConfig(dir), /separate/);
+  source.versionField = 'row_version';
+  source.fields.row_version = 'uuid';
+  source.writable.push('id');
+  await writeFile(path, JSON.stringify(config));
+  await assert.rejects(loadConfig(dir), /identity fields/);
+  source.writable.pop();
+  await writeFile(path, JSON.stringify(config));
+  assert.equal(publicManifest(await loadConfig(dir), 'demo').sources[0].versionField, 'row_version');
+});

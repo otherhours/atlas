@@ -1,0 +1,19 @@
+{
+  "id": "finance",
+  "title": "Finance",
+  "description": "Current balances and entries in US dollars.",
+  "blocks": [
+    {
+      "id": "reserves",
+      "type": "table",
+      "title": "Account balances",
+      "view": "reserves"
+    },
+    {
+      "id": "ledger",
+      "type": "table",
+      "title": "Ledger entries",
+      "view": "ledger"
+    }
+  ]
+}

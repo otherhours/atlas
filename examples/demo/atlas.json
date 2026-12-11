@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "title": "Atlas",
+  "timezone": "America/New_York",
+  "home": "weight",
+  "sources": [
+    {
+      "id": "weights",
+      "label": "Weight measurements",
+      "schema": "public",
+      "relation": "atlas_sample_weights",
+      "fields": {
+        "id": "uuid",
+        "measured_on": "date",
+        "weight_kg": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "measured_on",
+        "weight_kg"
+      ]
+    },
+    {
+      "id": "work-items",
+      "label": "Work items",
+      "schema": "public",
+      "relation": "atlas_sample_work_items",
+      "fields": {
+        "id": "uuid",
+        "task": "text",
+        "due_at": "timestamp",
+        "status": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "decisions",
+      "label": "Decision log",
+      "schema": "public",
+      "relation": "atlas_sample_decisions",
+      "fields": {
+        "id": "uuid",
+        "decided_on": "date",
+        "decision": "text",
+        "reason": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "morning-notes",
+      "label": "Morning notes",
+      "schema": "public",
+      "relation": "atlas_sample_morning_notes",
+      "fields": {
+        "id": "uuid",
+        "written_on": "date",
+        "priority": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "written_on",
+        "priority"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "weight-history",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "weight-series",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "work-today",
+      "source": "work-items",
+      "select": [
+        "task",
+        "due_at",
+        "status"
+      ],
+      "order": [
+        {
+          "field": "due_at",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ],
+      "filters": [
+        {
+          "field": "due_at",
+          "op": "today"
+        },
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "Open"
+        }
+      ]
+    },
+    {
+      "id": "latest-decisions",
+      "source": "decisions",
+      "select": [
+        "decided_on",
+        "decision",
+        "reason"
+      ],
+      "order": [
+        {
+          "field": "decided_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ],
+      "limit": 3
+    },
+    {
+      "id": "all-work",
+      "source": "work-items",
+      "select": [
+        "task",
+        "due_at",
+        "status"
+      ],
+      "order": [
+        {
+          "field": "due_at",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "saved-notes",
+      "source": "morning-notes",
+      "select": [
+        "written_on",
+        "priority"
+      ],
+      "order": [
+        {
+          "field": "written_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "weight",
+    "morning-planning",
+    "records"
+  ]
+}

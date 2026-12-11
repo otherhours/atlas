@@ -1,0 +1,172 @@
+{
+  "weights": [
+    {
+      "id": "597e5c17-0667-5a33-8d38-ac6a174736fd",
+      "measured_on": "2025-12-11",
+      "weight_kg": 72.8
+    },
+    {
+      "id": "b041b8bf-3894-561a-b485-c3fc82987cdd",
+      "measured_on": "2025-12-14",
+      "weight_kg": 72.4
+    },
+    {
+      "id": "a4f10a2c-afdd-53fe-a471-5509ac3521f6",
+      "measured_on": "2025-12-17",
+      "weight_kg": 72.6
+    },
+    {
+      "id": "f2822838-7bb5-5a49-80cc-72d7a29860f1",
+      "measured_on": "2025-12-20",
+      "weight_kg": 72.2
+    },
+    {
+      "id": "1dc38113-d46f-529a-983e-6d2a35a4aeba",
+      "measured_on": "2025-12-24",
+      "weight_kg": 72.3
+    },
+    {
+      "id": "87c1c58d-389a-5fdb-aa28-954a46773e54",
+      "measured_on": "2025-12-28",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "710b52c0-a90f-5bf2-a93e-b454f9578bba",
+      "measured_on": "2026-01-02",
+      "weight_kg": 72.1
+    },
+    {
+      "id": "c1b23b6f-3d1e-50e0-8f64-dde743a6ed63",
+      "measured_on": "2026-01-05",
+      "weight_kg": 71.8
+    },
+    {
+      "id": "86aaed5c-d3d5-5591-bd8c-3652e1fbd8e6",
+      "measured_on": "2026-01-09",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "f9a8d11d-2094-501e-9a8d-2b60c3c5b0c1",
+      "measured_on": "2026-01-12",
+      "weight_kg": 71.6
+    },
+    {
+      "id": "b433b227-9c2a-549c-8ea4-24b8bed20305",
+      "measured_on": "2026-01-15",
+      "weight_kg": 71.7
+    }
+  ],
+  "collaborators": [
+    {
+      "id": "782a752c-d9a9-5236-9b98-fc155610bd20",
+      "contact_name": "June Vale",
+      "discipline": "Book design",
+      "last_contact": "2026-01-12",
+      "version_id": "3f4307e1-a4fe-55cd-b72d-0b7250876dcf"
+    },
+    {
+      "id": "3a8502cb-e0df-58dd-808d-37e0cfcf1505",
+      "contact_name": "Ellis Park",
+      "discipline": "Illustration",
+      "last_contact": "2026-01-08",
+      "version_id": "2e86743f-93f2-5d81-ac4a-838bcc3edf7f"
+    },
+    {
+      "id": "f1a38557-04f5-5c78-9356-9116dc4c5300",
+      "contact_name": "Ari Marsh",
+      "discipline": "Printing",
+      "last_contact": "2026-01-14",
+      "version_id": "bc43c4e4-9cbd-5fa5-895d-e3a3a95fa74b"
+    }
+  ],
+  "reserves": [
+    {
+      "id": "86dd1f45-0c9a-5b51-8168-d8a6a83505ed",
+      "account": "Print fund",
+      "balance_usd": 340.5,
+      "as_of": "2026-01-14"
+    },
+    {
+      "id": "3b52e319-c17a-56c3-9fe3-7ec4dd1b8a41",
+      "account": "Materials fund",
+      "balance_usd": 125,
+      "as_of": "2026-01-12"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "38d1c64d-1002-5169-8971-97c7b26fcf2e",
+      "posted_on": "2026-01-09",
+      "description": "Consignment payment",
+      "amount_usd": 85
+    },
+    {
+      "id": "6dbea5df-7ca1-5ece-817a-2b1cd8640194",
+      "posted_on": "2026-01-12",
+      "description": "Paper sampler",
+      "amount_usd": -18.6
+    },
+    {
+      "id": "a654bea6-8baa-57f1-891f-400a6237537a",
+      "posted_on": "2026-01-14",
+      "description": "Prototype setup charge",
+      "amount_usd": -42
+    }
+  ],
+  "production": [
+    {
+      "id": "2c802dd9-c506-5586-956f-b62b9c2c4d56",
+      "title": "Print a cover proof",
+      "stage": "In review",
+      "target_date": "2026-01-15"
+    },
+    {
+      "id": "ad299ba5-97d2-5eeb-aea8-d848df1f48f2",
+      "title": "Schedule the folding session",
+      "stage": "Planned",
+      "target_date": "2026-01-19"
+    }
+  ],
+  "screenings": [
+    {
+      "id": "0756ee47-0288-5f3d-af5d-44e5b08039ec",
+      "film": "The Indigo Kite",
+      "state": "Watched",
+      "viewing_note": "Study the opening color palette."
+    },
+    {
+      "id": "a8840c9a-203c-5043-a212-589984206077",
+      "film": "Silver Lathes",
+      "state": "Watchlist",
+      "viewing_note": ""
+    }
+  ],
+  "choices": [
+    {
+      "id": "239d84f9-0407-5443-b3aa-7febbec0c33d",
+      "made_on": "2026-01-13",
+      "choice": "Print two trial covers",
+      "reason": "Assess the ink on textured paper."
+    },
+    {
+      "id": "af8dafaf-6168-559c-9ab6-468319128c2b",
+      "made_on": "2026-01-08",
+      "choice": "Keep a pocket-sized format",
+      "reason": "Readers can carry it easily."
+    }
+  ],
+  "milestones": [
+    {
+      "id": "630b3ec2-6f19-5ea8-8307-ddfb6c0c65ef",
+      "held_on": "2026-01-14",
+      "event": "Proofing session",
+      "outcome": "The green cover reproduced cleanly."
+    },
+    {
+      "id": "46b5627b-9da1-561a-aa3f-e67998b3c1fe",
+      "held_on": "2026-01-09",
+      "event": "Paper delivery",
+      "outcome": "Two sample weights received."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "otherhours-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "scripts": {
+    "build": "vite build",
+    "start": "node src/server/main.mjs",
+    "start:demo": "node src/server/main.mjs --demo",
+    "config:check": "node scripts/check-config.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test --config=tests/browser.config.mjs",
+    "test:dom": "node --test tests/dom-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "vite": "8.3.4",
+    "jsdom": "31.0.0"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "description": "One approved view of every source configured for this installation.",
+  "blocks": [
+    {
+      "id": "weight-history",
+      "type": "table",
+      "title": "Weight measurements",
+      "view": "weight-history"
+    },
+    {
+      "id": "collaborators",
+      "type": "table",
+      "title": "People",
+      "view": "collaborators"
+    },
+    {
+      "id": "reserves",
+      "type": "table",
+      "title": "Account balances",
+      "view": "reserves"
+    },
+    {
+      "id": "ledger",
+      "type": "table",
+      "title": "Purchases and income",
+      "view": "ledger"
+    },
+    {
+      "id": "production",
+      "type": "table",
+      "title": "Production work",
+      "view": "production"
+    },
+    {
+      "id": "screenings",
+      "type": "table",
+      "title": "Film list",
+      "view": "screenings"
+    },
+    {
+      "id": "choices",
+      "type": "table",
+      "title": "Decisions",
+      "view": "choices"
+    },
+    {
+      "id": "milestones",
+      "type": "table",
+      "title": "Events",
+      "view": "milestones"
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { api } from './session.js';
+import { displayValue, fieldLabel } from './format.js';
+
+function controlValue(value, type) {
+  if (type === 'boolean') return Boolean(value);
+  if (value == null) return '';
+  if (type === 'timestamp') {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 23);
+  }
+  return String(value);
+}
+function requestValue(value, type) {
+  if (type === 'number') return Number(value);
+  if (type === 'timestamp') return new Date(value).toISOString();
+  return value;
+}
+export default function RecordEditor({
+  operation,
+  initial,
+  source,
+  view,
+  offset,
+  limit,
+  onClose,
+  onSaved,
+  timeZone,
+}) {
+  const deleting = operation === 'delete';
+  const fields = source.writable.filter(
+    (name) =>
+      view.select.includes(name) &&
+      !source.identity.includes(name) &&
+      name !== source.versionField,
+  );
+  const [original, setOriginal] = useState(initial);
+  const [dirty, setDirty] = useState({});
+  const [state, setState] = useState({});
+  const [review, setReview] = useState(false);
+  const node = useRef(null);
+  const titleId = useId();
+  const dialogTitle = deleting ? 'Delete record' : 'Edit record';
+  const identity = Object.fromEntries(
+    source.identity.map((key) => [key, initial[key]]),
+  );
+  useEffect(() => {
+    const dialog = node.current;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    return () => {
+      if (typeof dialog.close === 'function') dialog.close();
+    };
+  }, []);
+  function change(name, value) {
+    setDirty((previous) => {
+      const next = { ...previous };
+      if (value === controlValue(original[name], source.fields[name]))
+        delete next[name];
+      else next[name] = value;
+      return next;
+    });
+  }
+  async function write(event) {
+    event.preventDefault();
+    if (state.busy || state.stale || (!deleting && !Object.keys(dirty).length))
+      return;
+    setState({ busy: true });
+    try {
+      const body = { identity, version: original[source.versionField] };
+      if (!deleting)
+        body.changes = Object.fromEntries(
+          Object.entries(dirty).map(([name, value]) => [
+            name,
+            requestValue(value, source.fields[name]),
+          ]),
+        );
+      await api('/api/sources/' + encodeURIComponent(source.id) + '/rows', {
+        method: deleting ? 'DELETE' : 'PATCH',
+        body: JSON.stringify(body),
+      });
+      onSaved(deleting);
+    } catch (error) {
+      // A transport failure may follow a committed write. Read before offering another attempt.
+      const stale = [404, 409, 412, 500, 502, 503, 504].includes(error.status);
+      setState({ error: error.message, stale });
+    }
+  }
+  async function refresh() {
+    setState({ busy: true, stale: true });
+    try {
+      const params = new URLSearchParams({
+        limit: String(limit),
+        offset: String(offset),
+      });
+      const result = await api(
+        '/api/views/' + encodeURIComponent(view.id) + '/rows?' + params,
+      );
+      const latest = result.rows.find((row) =>
+        source.identity.every((key) => row[key] === identity[key]),
+      );
+      if (!latest) {
+        setState({
+          stale: true,
+          error:
+            'This record is no longer on this page. Cancel to return to the table.',
+        });
+        return;
+      }
+      if (latest[source.versionField] == null)
+        throw new Error('The current record is missing its version.');
+      setOriginal(latest);
+      setReview(true);
+      setState({});
+      setDirty((previous) =>
+        Object.fromEntries(
+          Object.entries(previous).filter(
+            ([name, value]) =>
+              value !== controlValue(latest[name], source.fields[name]),
+          ),
+        ),
+      );
+    } catch (error) {
+      setState({ stale: true, error: error.message });
+    }
+  }
+  return (
+    <dialog
+      ref={node}
+      className="record-dialog"
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!state.busy) onClose();
+      }}
+    >
+      <h2 id={titleId}>{dialogTitle}</h2>
+      <form onSubmit={write} className="entry-form">
+        {deleting ? (
+          <>
+            <p>Delete the following record from {source.label || source.id}?</p>
+            <dl className="record-preview">
+              {(fields.length ? fields : source.identity).map((name) => (
+                <React.Fragment key={name}>
+                  <dt>{fieldLabel(name)}</dt>
+                  <dd>
+                    {displayValue(
+                      original[name],
+                      source.fields[name],
+                      timeZone,
+                    )}
+                  </dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          </>
+        ) : (
+          fields.map((name) => {
+            const type = source.fields[name];
+            const inputType =
+              {
+                number: 'number',
+                date: 'date',
+                timestamp: 'datetime-local',
+                boolean: 'checkbox',
+              }[type] || 'text';
+            const value = Object.hasOwn(dirty, name)
+              ? dirty[name]
+              : controlValue(original[name], type);
+            return (
+              <div className="form-field" key={name}>
+                <label>
+                  {fieldLabel(name)}
+                  {type === 'timestamp' && ' (your local time)'}
+                  <input
+                    type={inputType}
+                    name={name}
+                    disabled={state.busy}
+                    step={
+                      ['number', 'timestamp'].includes(type) ? 'any' : undefined
+                    }
+                    required={type !== 'boolean' && Object.hasOwn(dirty, name)}
+                    {...(type === 'boolean' ? { checked: value } : { value })}
+                    onChange={(event) =>
+                      change(
+                        name,
+                        type === 'boolean'
+                          ? event.target.checked
+                          : event.target.value,
+                      )
+                    }
+                  />
+                </label>
+                {review && Object.hasOwn(dirty, name) && (
+                  <small>
+                    Current saved value:{' '}
+                    {displayValue(original[name], type, timeZone)}
+                  </small>
+                )}
+              </div>
+            );
+          })
+        )}
+        {review && (
+          <p role="status">
+            Current record loaded. Review it before continuing.
+          </p>
+        )}
+        {state.error && (
+          <p role="alert" className="error-text">
+            {state.error}
+          </p>
+        )}
+        <div className="dialog-actions">
+          <button type="button" disabled={state.busy} onClick={onClose}>
+            Cancel
+          </button>
+          {state.stale ? (
+            <button type="button" disabled={state.busy} onClick={refresh}>
+              Refresh record
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className={deleting ? 'danger' : 'primary'}
+              disabled={state.busy || (!deleting && !Object.keys(dirty).length)}
+            >
+              {state.busy
+                ? 'Saving…'
+                : deleting
+                  ? 'Delete record'
+                  : 'Save changes'}
+            </button>
+          )}
+        </div>
+      </form>
+    </dialog>
+  );
+}

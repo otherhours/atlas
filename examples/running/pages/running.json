@@ -1,0 +1,34 @@
+{
+  "id": "running",
+  "title": "Running",
+  "description": "Log a run and compare distances across sessions.",
+  "blocks": [
+    {
+      "id": "distance",
+      "type": "line",
+      "title": "Distance by run",
+      "view": "run-series",
+      "x": "ran_on",
+      "y": "distance_km",
+      "unit": "km"
+    },
+    {
+      "id": "run-entry",
+      "type": "form",
+      "title": "Log a run",
+      "source": "runs",
+      "action": "create",
+      "fields": [
+        "ran_on",
+        "distance_km",
+        "minutes"
+      ]
+    },
+    {
+      "id": "runs",
+      "type": "table",
+      "title": "Recent runs",
+      "view": "run-history"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "title": "Running log",
+  "timezone": "UTC",
+  "home": "running",
+  "sources": [
+    {
+      "id": "runs",
+      "label": "Runs",
+      "schema": "public",
+      "relation": "atlas_sample_runs",
+      "fields": {
+        "id": "uuid",
+        "ran_on": "date",
+        "distance_km": "number",
+        "minutes": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "ran_on",
+        "distance_km",
+        "minutes"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "run-history",
+      "source": "runs",
+      "select": [
+        "ran_on",
+        "distance_km",
+        "minutes"
+      ],
+      "order": [
+        {
+          "field": "ran_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "run-series",
+      "source": "runs",
+      "select": [
+        "ran_on",
+        "distance_km",
+        "minutes"
+      ],
+      "order": [
+        {
+          "field": "ran_on",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "running"
+  ]
+}

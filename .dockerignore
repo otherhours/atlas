@@ -1,0 +1,10 @@
+**
+!package*.json
+!index.html
+!src/
+!src/**
+!scripts/
+!scripts/**
+!examples/
+!examples/**
+!THIRD-PARTY-NOTICES.txt

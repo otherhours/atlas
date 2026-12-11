@@ -1,0 +1,13 @@
+{
+  "id": "people",
+  "title": "People",
+  "description": "Contacts for the print studio.",
+  "blocks": [
+    {
+      "id": "collaborators",
+      "type": "table",
+      "title": "Studio contacts",
+      "view": "collaborators"
+    }
+  ]
+}

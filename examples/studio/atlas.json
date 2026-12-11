@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "title": "Studio workspace",
+  "timezone": "America/New_York",
+  "home": "weight",
+  "sources": [
+    {
+      "id": "weights",
+      "label": "Weight measurements",
+      "schema": "public",
+      "relation": "atlas_sample_weights",
+      "fields": {
+        "id": "uuid",
+        "measured_on": "date",
+        "weight_kg": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "measured_on",
+        "weight_kg"
+      ]
+    },
+    {
+      "id": "collaborators",
+      "label": "People",
+      "schema": "public",
+      "relation": "studio_collaborators",
+      "fields": {
+        "id": "uuid",
+        "contact_name": "text",
+        "discipline": "text",
+        "last_contact": "date",
+        "version_id": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "contact_name",
+        "discipline",
+        "last_contact"
+      ],
+      "versionField": "version_id"
+    },
+    {
+      "id": "reserves",
+      "label": "Account balances",
+      "schema": "public",
+      "relation": "studio_reserves",
+      "fields": {
+        "id": "uuid",
+        "account": "text",
+        "balance_usd": "number",
+        "as_of": "date"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "ledger",
+      "label": "Purchases and income",
+      "schema": "public",
+      "relation": "studio_ledger",
+      "fields": {
+        "id": "uuid",
+        "posted_on": "date",
+        "description": "text",
+        "amount_usd": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "production",
+      "label": "Production work",
+      "schema": "public",
+      "relation": "studio_production",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "stage": "text",
+        "target_date": "date"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "screenings",
+      "label": "Film list",
+      "schema": "public",
+      "relation": "studio_screenings",
+      "fields": {
+        "id": "uuid",
+        "film": "text",
+        "state": "text",
+        "viewing_note": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "choices",
+      "label": "Decisions",
+      "schema": "public",
+      "relation": "studio_choices",
+      "fields": {
+        "id": "uuid",
+        "made_on": "date",
+        "choice": "text",
+        "reason": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "milestones",
+      "label": "Events",
+      "schema": "public",
+      "relation": "studio_milestones",
+      "fields": {
+        "id": "uuid",
+        "held_on": "date",
+        "event": "text",
+        "outcome": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    }
+  ],
+  "views": [
+    {
+      "id": "weight-history",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "weight-series",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "collaborators",
+      "source": "collaborators",
+      "select": [
+        "contact_name",
+        "discipline",
+        "last_contact",
+        "id",
+        "version_id"
+      ],
+      "order": [
+        {
+          "field": "contact_name",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "reserves",
+      "source": "reserves",
+      "select": [
+        "account",
+        "balance_usd",
+        "as_of"
+      ],
+      "order": [
+        {
+          "field": "account",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "source": "ledger",
+      "select": [
+        "posted_on",
+        "description",
+        "amount_usd"
+      ],
+      "order": [
+        {
+          "field": "posted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "source": "production",
+      "select": [
+        "title",
+        "stage",
+        "target_date"
+      ],
+      "order": [
+        {
+          "field": "target_date",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "screenings",
+      "source": "screenings",
+      "select": [
+        "film",
+        "state",
+        "viewing_note"
+      ],
+      "order": [
+        {
+          "field": "film",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "choices",
+      "source": "choices",
+      "select": [
+        "made_on",
+        "choice",
+        "reason"
+      ],
+      "order": [
+        {
+          "field": "made_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "milestones",
+      "source": "milestones",
+      "select": [
+        "held_on",
+        "event",
+        "outcome"
+      ],
+      "order": [
+        {
+          "field": "held_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "weight",
+    "people",
+    "finance",
+    "work",
+    "movies",
+    "logs",
+    "tables"
+  ]
+}

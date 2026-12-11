@@ -1,0 +1,18 @@
+verify-postgres-rls:
+  stage: test
+  image: postgres:17-alpine
+  timeout: 5 minutes
+  services:
+    - name: postgres:17-alpine
+      alias: atlas-rls-db
+  variables:
+    POSTGRES_DB: atlas_rls_test
+    POSTGRES_USER: atlas_test_admin
+    POSTGRES_PASSWORD: "$CI_JOB_ID"
+    PGHOST: atlas-rls-db
+    PGPORT: "5432"
+    PGUSER: atlas_test_admin
+    PGPASSWORD: "$CI_JOB_ID"
+    ATLAS_DISPOSABLE_DB: atlas_rls_test
+  script:
+    - sh scripts/test-rls.sh
