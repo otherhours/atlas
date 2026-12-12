@@ -29,3 +29,19 @@ Keep the default dashboard layout to mix charts, forms and tables on one screen.
 ```
 
 Validate the configuration with `npm run config:check -- /absolute/path/to/my-workspace`. Ordinary pages reuse the table, form, line and breakdown blocks. Database Map and CI/CD are compiled modules for data that needs a specialized view.
+
+## Automatic production deployment
+
+After verification passes on a protected push to `main` in `otherhours/atlas`, GitLab runs `deploy-production`. The job builds the private site in a temporary directory and uploads it to `otherhours-atlas` with the Git commit SHA. It checks the current branch head before building and uploading, serializes releases, and verifies the project, environment and commit in Wrangler’s response. Merge request pipelines run the tests without publishing. A failed deployment can be retried from the current main pipeline.
+
+Keep these GitLab CI/CD variables protected and scoped to the `production` environment. Turn off expansion and mask their values.
+
+- `CLOUDFLARE_ACCOUNT_ID` identifies the account containing the Pages project.
+- `CLOUDFLARE_API_TOKEN` is a dedicated token with Cloudflare Pages Edit for that account.
+- `ATLAS_WORKSPACE_B64` contains compressed workspace definitions and optional catalog metadata. To refresh it on macOS, run the following command locally and replace the GitLab variable with the clipboard contents.
+
+```sh
+node scripts/ci/pages/workspace.mjs pack /absolute/path/to/my-workspace | pbcopy
+```
+
+The packer reads only the validated configuration, referenced pages, and optional catalog. It excludes seeds and credentials. Treat the result as private because encoding does not encrypt it. Keep the Supabase and owner bindings on Cloudflare. No build of the private Worker is saved as a GitLab job artifact. The public demo artifact in the verify job is separate.
