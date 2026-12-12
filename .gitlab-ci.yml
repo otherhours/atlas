@@ -32,6 +32,7 @@ verify:
     - npm run build:pages
     - npm run test:pages
     - npm run build:live-pages
+    - npx --yes --package workerd@1.20261104.1 workerd test tests/workerd/auth.capnp
     - npx --no-install playwright install --with-deps chromium
     - npm run test:browser
   artifacts:

@@ -80,7 +80,7 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
     let response;
     try {
       response = await fetchImpl(endpoint, {
-        ...init, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
+        ...init, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(15000),
         headers: { apikey: publishableKey, Authorization: 'Bearer ' + token, Accept: 'application/json', ...init.headers }
       });
     } catch {

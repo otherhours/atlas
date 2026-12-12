@@ -24,7 +24,7 @@ test('map uses one fixed read-only metadata query and projects trusted fields', 
   const modules = createModules(liveMap, async (url, options) => {
     calls++;
     assert.equal(url, 'https://api.supabase.com/v1/projects/abcdef1234567890abcd/database/query/read-only');
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     const {query, parameters} = JSON.parse(options.body);
     assert.match(query, /n\.nspname = \$1/);
     assert.deepEqual(parameters, ['public']);

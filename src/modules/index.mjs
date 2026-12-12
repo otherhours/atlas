@@ -33,7 +33,7 @@ function workspaceCatalog(config) {
 }
 
 async function boundedJSON(fetchImpl, url, options) {
-  const response = await fetchImpl(url, {...options, signal:AbortSignal.timeout(8_000), redirect:'error'});
+  const response = await fetchImpl(url, {...options, signal:AbortSignal.timeout(8_000), redirect:'manual'});
   if (!response.ok || !response.body) {
     await response.body?.cancel();
     throw new Error('Connector request failed.');

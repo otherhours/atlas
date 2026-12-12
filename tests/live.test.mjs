@@ -33,7 +33,7 @@ test('verify the caller with Auth before comparing the subject to the configured
   const calls = [];
   const adapter = createLiveAdapter(config, env, async (url, options) => {
     assert.equal(url.href, 'https://example.invalid/auth/v1/user');
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
     calls.push(options.headers.Authorization);
     if (options.headers.Authorization === 'Bearer invalid') return data({}, 401);
