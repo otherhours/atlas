@@ -155,7 +155,10 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
       params.set('select', view.select.map(column).join(','));
       params.set('order', orderedFields(view, source).map(({ field, direction }) => column(field) + '.' + direction + '.nullslast').join(','));
       for (const filter of view.filters ?? []) {
-        if (filter.op === 'today') {
+        if (filter.op === 'range') {
+          params.append(filterKey(filter.field), 'gte.' + filter.from);
+          params.append(filterKey(filter.field), 'lt.' + filter.until);
+        } else if (filter.op === 'today') {
           const { date, start, end } = todayBounds(config.timezone);
           if (source.fields[filter.field] === 'date') params.append(filterKey(filter.field), 'eq.' + date);
           else {

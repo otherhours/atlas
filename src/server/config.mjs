@@ -1,6 +1,6 @@
 import { open, realpath } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { matchesType } from './query.mjs';
+import { compareValues, matchesType } from './query.mjs';
 
 const types = ['uuid', 'text', 'number', 'date', 'timestamp', 'boolean'];
 const slug = /^[a-z][a-z0-9_-]{0,63}$/;
@@ -107,12 +107,21 @@ function validateView(view, sources, path) {
   array(view.filters, path + '.filters', 0, 100);
   for (const [index, filter] of view.filters.entries()) {
     const at = path + '.filters[' + index + ']';
-    shape(filter, at, ['field', 'op'], filter?.op === 'eq' ? ['value'] : []);
+    const keys = ['field', 'op'];
+    if (filter?.op === 'eq') keys.push('value');
+    if (filter?.op === 'range') keys.push('from', 'until');
+    shape(filter, at, keys);
     fields([filter.field], src.fields, at + '.field');
-    oneOf(filter.op, ['eq', 'today'], at + '.op');
+    oneOf(filter.op, ['eq', 'today', 'range'], at + '.op');
     const type = src.fields[filter.field];
     if (filter.op === 'eq' && !matchesType(type, filter.value)) fail(at + '.value', `expected a valid ${type}`);
-    if (filter.op === 'today') oneOf(type, ['date', 'timestamp'], at + '.field');
+    if (filter.op === 'today' || filter.op === 'range') oneOf(type, ['date', 'timestamp'], at + '.field');
+    if (filter.op === 'range') {
+      for (const key of ['from', 'until']) {
+        if (!matchesType(type, filter[key])) fail(at + '.' + key, `expected a valid ${type}`);
+      }
+      if (compareValues(type, filter.from, filter.until) >= 0) fail(at + '.until', 'must be later than from');
+    }
   }
 }
 

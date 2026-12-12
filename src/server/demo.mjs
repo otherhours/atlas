@@ -1,20 +1,4 @@
-import { matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
-
-function timestampParts(value) {
-  const digits = value.match(/\.(\d+)/)?.[1] || '';
-  const micros = Number(digits.padEnd(6, '0').slice(3, 6));
-  return [Date.parse(value), micros];
-}
-
-function compare(type, left, right) {
-  if (type === 'timestamp') {
-    const [leftTime, leftMicros] = timestampParts(left);
-    const [rightTime, rightMicros] = timestampParts(right);
-    return leftTime - rightTime || leftMicros - rightMicros;
-  }
-  if (type === 'uuid') return left.toLowerCase().localeCompare(right.toLowerCase(), 'en');
-  return left < right ? -1 : left > right ? 1 : 0;
-}
+import { compareValues, timestampParts, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
 
 function hasIdentity(source, record) {
   return source.identity.every(field => record[field] != null);
@@ -75,7 +59,9 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
       const result = data.get(source.id).filter(row => filters.every(f => {
         const val = row[f.field];
         if (val == null) return false;
-        if (f.op === 'eq') return compare(source.fields[f.field], val, f.value) === 0;
+        const type = source.fields[f.field];
+        if (f.op === 'eq') return compareValues(type, val, f.value) === 0;
+        if (f.op === 'range') return compareValues(type, val, f.from) >= 0 && compareValues(type, val, f.until) < 0;
         if (source.fields[f.field] === 'date') return val === bounds.date;
         const instant = Date.parse(val);
         return instant >= Date.parse(bounds.start) && instant < Date.parse(bounds.end);
@@ -86,7 +72,7 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
           if (a == null && b == null) continue;
           if (a == null) return 1;
           if (b == null) return -1;
-          const value = compare(source.fields[field], a, b);
+          const value = compareValues(source.fields[field], a, b);
           if (value) return direction === 'asc' ? value : -value;
         }
         return 0;

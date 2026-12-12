@@ -301,6 +301,9 @@
               },
               {
                 "$ref": "#/$defs/todayFilter"
+              },
+              {
+                "$ref": "#/$defs/rangeFilter"
               }
             ]
           }
@@ -356,6 +359,51 @@
         }
       },
       "description": "Match a date or timestamp against the workspace's current local day, including its start and excluding the next day's start."
+    },
+    "rangeFilter": {
+      "description": "Match a configured date or timestamp at or after from and strictly before until. Both endpoints use the type of this field. Timestamps require an explicit offset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "op",
+        "from",
+        "until"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/column"
+        },
+        "op": {
+          "const": "range"
+        },
+        "from": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt].+(?:[Zz]|[+-]\\d{2}:\\d{2})$"
+            }
+          ]
+        },
+        "until": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt].+(?:[Zz]|[+-]\\d{2}:\\d{2})$"
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -1,0 +1,6 @@
+# Inherit the same isolated Docker service and CLI already used to test Supabase.
+verify-release-image:
+  extends: verify-supabase-http
+  timeout: 15 minutes
+  script:
+    - sh scripts/ci/test-docker-image.sh

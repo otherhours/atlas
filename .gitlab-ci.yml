@@ -1,5 +1,6 @@
 include:
   - local: /.gitlab/rls.yml
+  - local: /.gitlab/docker.yml
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml

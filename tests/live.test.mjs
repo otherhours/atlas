@@ -236,3 +236,17 @@ test('guarded mutations reject incomplete identity before networking, surface st
     assert.equal(calls, 1);
   }
 });
+
+test('date and timestamp range filters map to bounded PostgREST parameters with offsets intact', async () => {
+  const fields = { ...source.fields, happened_at: 'timestamp' };
+  const rangedConfig = { ...config, sources: [{ ...source, fields }] };
+  const filters = [
+    {field: 'due', op: 'range', from: '2024-02-29', until: '2024-03-01'},
+    {field: 'happened_at', op: 'range', from: '2026-02-03T14:00:00.000001+02:00', until: '2026-02-03T14:00:00.000003+02:00'}
+  ];
+  const adapter = createLiveAdapter(rangedConfig, env, async url => {
+    for (const filter of filters) assert.deepEqual(url.searchParams.getAll(filter.field), ['gte.' + filter.from, 'lt.' + filter.until]);
+    return data([], 200, { 'Content-Range': '*/0' });
+  });
+  assert.deepEqual(await adapter.rows({ ...view, filters }, { offset: 0, limit: 1 }, 'owner-token'), { rows: [], hasMore: false });
+});

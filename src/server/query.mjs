@@ -29,6 +29,22 @@ export function matchesType(type, value) {
   }
 }
 
+export function timestampParts(value) {
+  const digits = value.match(/\.(\d+)/)?.[1] || '';
+  const micros = Number(digits.padEnd(6, '0').slice(3, 6));
+  return [Date.parse(value), micros];
+}
+
+export function compareValues(type, left, right) {
+  if (type === 'timestamp') {
+    const [leftTime, leftMicros] = timestampParts(left);
+    const [rightTime, rightMicros] = timestampParts(right);
+    return leftTime - rightTime || leftMicros - rightMicros;
+  }
+  if (type === 'uuid') return left.toLowerCase().localeCompare(right.toLowerCase(), 'en');
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function validateRecord(source, record) {
   if (!source.permissions.includes('create')) throw requestError('This source is read only.', 403);
   return validateChanges(source, record);

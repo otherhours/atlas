@@ -88,3 +88,19 @@ unset PGPASSWORD
 ```
 
 The script edits database-wide roles in that temporary cluster. Use a new container for every run. It refuses a remote host, a different login or database name, and a cluster with existing app roles or relations.
+
+## Filter a view to a fixed period
+
+A view can use `range` on a date or timestamp field. `from` is inclusive and `until` is exclusive. Supply both endpoints, with `until` later than `from`. For example, the following filter includes every measurement in January and excludes February 1:
+
+```json
+{"field":"measured_on","op":"range","from":"2026-01-01","until":"2026-02-01"}
+```
+
+For a timestamp, include the UTC offset at each boundary. This example spans the New York day when daylight-saving time starts. Values with equivalent offsets compare as the same instant, to microsecond precision:
+
+```json
+{"field":"due_at","op":"range","from":"2026-03-08T00:00:00-05:00","until":"2026-03-09T00:00:00-04:00"}
+```
+
+Place the filter in the view's `filters` array. All filters in that array apply together. Use `today` for a window that advances with the workspace timezone.
