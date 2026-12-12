@@ -1,12 +1,14 @@
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {build} from 'vite';
-import {loadConfig} from '../src/server/config.mjs';
+import {loadConfig, loadCatalogSnapshot} from '../src/server/config.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 export async function buildLivePages({configDir, outDir = resolve(root,'dist-live-pages'), logLevel = 'info'} = {}) {
-  const config = await loadConfig(resolve(configDir || resolve(root,'examples/workspace')));
+  const directory = resolve(configDir || resolve(root,'examples/workspace'));
+  const config = await loadConfig(directory);
+  const catalogSnapshot = await loadCatalogSnapshot(directory,config);
   // Do not load VITE_* or runtime credentials from project .env files.
   const common = {root, configFile:false, envDir:false, publicDir:false, logLevel};
   await build({...common, build:{outDir,emptyOutDir:true}});
@@ -16,7 +18,7 @@ export async function buildLivePages({configDir, outDir = resolve(root,'dist-liv
     plugins:[{
       name:'atlas-live-workspace',
       resolveId(id) { if (id === virtual) return '\0' + id; },
-      load(id) { if (id === '\0' + virtual) return 'export default ' + JSON.stringify(config); }
+      load(id) { if (id === '\0' + virtual) return 'export default ' + JSON.stringify({config,catalogSnapshot}); }
     }],
     build:{
       outDir,emptyOutDir:false,target:'es2022',

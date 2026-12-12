@@ -1,20 +1,20 @@
 import {allowMethod, createApi, errorResult, pagePath, securityHeaders} from '../server/api.mjs';
-import {createLiveAdapter, liveSettings} from '../server/live.mjs';
-import {requestError} from '../server/query.mjs';
+import {createLiveAdapter, publicLiveSettings} from '../server/live.mjs';
+import {matchesType, requestError} from '../server/query.mjs';
 import {createModules} from '../modules/index.mjs';
 
 function json(status, payload, security) {
   return Response.json(payload, {status, headers: {...security, 'Cache-Control':'no-store'}});
 }
 
-export function createPagesWorker(config, fetchUpstream) {
+export function createPagesWorker(config, {catalogSnapshot, fetchUpstream} = {}) {
   return {
     async fetch(request, env) {
       let security = securityHeaders();
       try {
         let session;
         try {
-          session = {mode:'supabase', ...liveSettings(env)};
+          session = {mode:'supabase', ...publicLiveSettings(env)};
           if (new URL(session.url).protocol !== 'https:' || (env.ATLAS_MODE && env.ATLAS_MODE !== 'supabase')) throw new Error();
         } catch {
           throw requestError('Live workspace configuration is incomplete. Review the Pages runtime bindings.', 503);
@@ -23,9 +23,14 @@ export function createPagesWorker(config, fetchUpstream) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') {
           const upstream = fetchUpstream ?? fetch;
-          const adapter = createLiveAdapter(config,env,upstream);
+          const publicRoute = url.pathname === '/api/session-config' || url.pathname === '/healthz';
+          if (!publicRoute && !matchesType('uuid', env.ATLAS_OWNER_ID)) {
+            if (!request.headers.has('Authorization')) throw requestError('Sign in to continue.', 401);
+            throw requestError('The operator must configure the Atlas owner before this workspace can open.', 503);
+          }
+          const adapter = publicRoute ? undefined : createLiveAdapter(config,env,upstream);
           // Keep upstream requests scoped to this event. Pages isolates serve different visitors.
-          const modules = createModules({...env,ATLAS_MODE:'supabase'},upstream);
+          const modules = createModules({...env,ATLAS_MODE:'supabase'},upstream,{catalogSnapshot});
           const route = createApi({config,adapter,session,modules});
           const {status,payload} = await route(request,url);
           return json(status,payload,security);

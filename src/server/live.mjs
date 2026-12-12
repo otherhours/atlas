@@ -18,7 +18,7 @@ function isPublicKey(key) {
   }
 }
 
-export function liveSettings(env) {
+export function publicLiveSettings(env) {
   let url;
   try { url = new URL(env.SUPABASE_URL); } catch { throw new Error('Set SUPABASE_URL to your project origin.'); }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -29,10 +29,15 @@ export function liveSettings(env) {
   if (!isPublicKey(env.SUPABASE_PUBLISHABLE_KEY)) {
     throw new Error('Set SUPABASE_PUBLISHABLE_KEY to a publishable key or a legacy anon key.');
   }
+  return { url: url.origin, publishableKey: env.SUPABASE_PUBLISHABLE_KEY };
+}
+
+export function liveSettings(env) {
+  const settings = publicLiveSettings(env);
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(env.ATLAS_OWNER_ID ?? '')) {
     throw new Error('ATLAS_OWNER_ID must be the UUID of an existing Supabase Auth user.');
   }
-  return { url: url.origin, publishableKey: env.SUPABASE_PUBLISHABLE_KEY };
+  return settings;
 }
 
 function upstreamError(status, writing) {

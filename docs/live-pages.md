@@ -11,7 +11,7 @@ npm ci
 ATLAS_CONFIG_DIR=/absolute/path/to/my-workspace npm run build:live-pages
 ```
 
-4. In the private Pages project's **Settings → Variables and Secrets**, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ATLAS_OWNER_ID` for Production. Configure Preview separately if needed. Omit `ATLAS_MODE` or set it to `supabase`. Enabling the optional [Database Map and GitLab jobs modules](modules.md) requires their dedicated runtime settings. A missing owner or key causes the private build to refuse requests.
+4. In the private Pages project's **Settings → Variables and Secrets**, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ATLAS_OWNER_ID` for Production. Configure Preview separately if needed. Omit `ATLAS_MODE` or set it to `supabase`. Enabling the optional [Database Map and GitLab jobs modules](modules.md) requires their dedicated runtime settings. The project URL and publishable key enable the sign-in screen. Until you set a valid owner UUID, Atlas refuses every request for workspace data, including requests from signed-in accounts.
 5. Deploy **dist-live-pages** (including the generated `_worker.js`) to that project. Use a Pages-compatible Wrangler CLI, select the production branch, and redeploy after changing runtime bindings. For example, from the repository root:
 
 ```sh

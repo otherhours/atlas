@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {open,realpath} from 'node:fs/promises';
 import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {loadConfig} from './config.mjs';
+import {loadConfig, loadCatalogSnapshot} from './config.mjs';
 import {createDemoAdapter} from './demo.mjs';
 import {createLiveAdapter, liveSettings} from './live.mjs';
 import {createModules} from '../modules/index.mjs';
@@ -46,7 +46,8 @@ export async function createApp(env, {fetchImpl=fetch, now=()=>new Date()} = {})
   const fullWorkspace = config.sources.some(source => source.relation === 'atlas_workspace_weights') ||
     dir === resolve(root, 'examples/workspace');
   const moduleEnv = mode === 'demo' && fullWorkspace ? {ATLAS_DEMO_MODULES:'1', ...env} : env;
-  const modules = createModules(moduleEnv,fetchImpl,fullWorkspace ? {workspaceConfig:config} : undefined);
+  const catalogSnapshot = mode === 'supabase' ? await loadCatalogSnapshot(dir,config) : null;
+  const modules = createModules(moduleEnv,fetchImpl,{workspaceConfig:fullWorkspace ? config : undefined, catalogSnapshot});
   return handler({config,adapter,session,modules,dist:resolve(root,'dist')});
 }
 

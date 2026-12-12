@@ -49,7 +49,7 @@ async function boundedJSON(fetchImpl, url, options) {
   return JSON.parse(text + decoder.decode());
 }
 
-export function createModules(env = {}, fetchImpl = fetch, { workspaceConfig } = {}) {
+export function createModules(env = {}, fetchImpl = fetch, { workspaceConfig, catalogSnapshot } = {}) {
   const demo = env.ATLAS_MODE === 'demo' || !env.ATLAS_MODE;
   const enabled = definitions.filter(item => demo ? env.ATLAS_DEMO_MODULES === '1' : env.ATLAS_MODE === 'supabase' && env[item.flag] === '1');
   const cache = new Map();
@@ -61,6 +61,7 @@ export function createModules(env = {}, fetchImpl = fetch, { workspaceConfig } =
       if (id === 'database-map' && workspaceConfig) return workspaceCatalog(workspaceConfig);
       return structuredClone(id === 'database-map' ? demoCatalog : demoCI);
     }
+    if (id === 'database-map' && catalogSnapshot) return structuredClone(catalogSnapshot);
     if (cache.get(id)?.until > Date.now()) return cache.get(id).value;
     if (inflight.has(id)) return inflight.get(id);
     let reader;

@@ -23,7 +23,7 @@ Studio includes seven configured pages. The optional Database Map and CI/CD modu
 
 ## Cloudflare Pages demo
 
-The [public Atlas site](https://otherhours-atlas.pages.dev/) runs the complete fictional workspace in the visitor’s browser. Changes are scoped to the tab. It needs no Supabase account, API key, Pages Function or Node server at runtime. The authenticated self-hosted installation uses the separate server build below.
+The [public Atlas demo](https://2df6be4b.otherhours-atlas.pages.dev/) runs the complete fictional workspace in the visitor’s browser. Changes are scoped to the tab. It needs no Supabase account, API key, Pages Function or Node server at runtime. The authenticated self-hosted installation uses the separate server build below.
 
 Build with Node 24.15 or newer in the Node 24 LTS line:
 
@@ -70,7 +70,7 @@ ATLAS_OWNER_ID=YOUR_EXISTING_AUTH_USER_UUID
 
 - **Sources** declare a schema, relation, field types, identity and permitted operations. A form writes to a named source.
 - **Views** select fields, filters and ordering from one source. Two blocks can display the same view. Limits cap the total results across pages.
-- **Pages** live under `pages/<slug>.json`. Each lists its table, line or form blocks. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
+- **Pages** live under `pages/<slug>.json`. Each lists its table, line-chart, category breakdown or form blocks. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
 - **Modules** add compiled capabilities. They require explicit operator settings and are separate from configuration-only pages.
 
 Start with the [Running and Morning planning recipes](docs/recipes.md). The example directories are executable configurations. For editor completion, associate atlas.json with [the workspace schema](schema/atlas.schema.json) and pages/*.json with [the page schema](schema/page.schema.json) in your editor settings. For synthetic timelines, an optional `seed-anchor.json` containing an ISO date moves demo fixture dates forward to today's date in the workspace timezone. Without it, the demo preserves dates literally. The live adapter ignores fixture files.

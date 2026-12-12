@@ -42,6 +42,15 @@ test('built live worker fails closed and never serves its server bundle or mappi
   t.mock.method(globalThis,'fetch',()=>assert.fail('Unexpected upstream request'));
   const unavailable = await dispatch('/api/manifest',{}, {ATLAS_MODE:'demo'});
   assert.equal(unavailable.status,503);
+  const pending = {...baseEnv, ATLAS_OWNER_ID:''};
+  assert.equal((await dispatch('/pages/people', {}, pending)).status, 200);
+  assert.equal((await dispatch('/api/session-config', {}, pending)).status, 200);
+  assert.equal((await dispatch('/api/manifest', {}, pending)).status, 401);
+  const candidate = {headers:{Authorization:'Bearer unassigned'}};
+  for (const path of ['/api/manifest', '/api/modules/database-map', '/api/views/weight-history/rows']) {
+    assert.equal((await dispatch(path, candidate, pending)).status, 503);
+  }
+  assert.equal((await dispatch('/api/sources/contacts/rows', {...candidate, method:'POST'}, pending)).status, 503);
   assert.equal((await dispatch('/api/manifest')).status,401);
   assert.equal((await dispatch('/_worker.js')).status,404);
   assert.equal((await dispatch('/atlas.json')).status,404);

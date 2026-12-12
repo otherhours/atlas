@@ -1,5 +1,6 @@
 import { open, realpath } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import {validateCatalogSnapshot} from './catalog-snapshot.mjs';
 import { compareValues, matchesType } from './query.mjs';
 
 const types = ['uuid', 'text', 'number', 'date', 'timestamp', 'boolean'];
@@ -195,7 +196,7 @@ function checkKeys(json, path) {
   }
 }
 
-async function readConfigFile(root, file) {
+async function readConfigFile(root, file, optional = false) {
   let handle;
   try {
     const path = await realpath(join(root, file));
@@ -210,11 +211,17 @@ async function readConfigFile(root, file) {
     checkKeys(raw, file);
     return value;
   } catch (error) {
+    if (optional && error.code === 'ENOENT') return undefined;
     if (error.code) fail(file, 'could not open this configuration file');
     throw error;
   } finally {
     await handle?.close();
   }
+}
+
+export async function loadCatalogSnapshot(dir, config) {
+  const raw = await readConfigFile(await realpath(dir), 'catalog.json', true);
+  return raw === undefined ? null : validateCatalogSnapshot(raw,config);
 }
 
 export async function loadConfig(dir) {
