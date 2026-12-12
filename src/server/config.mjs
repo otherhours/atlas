@@ -4,7 +4,7 @@ import { compareValues, matchesType } from './query.mjs';
 
 const types = ['uuid', 'text', 'number', 'date', 'timestamp', 'boolean'];
 const slug = /^[a-z][a-z0-9_-]{0,63}$/;
-const column = /^[A-Za-z_][A-Za-z0-9_ ]{0,62}$/;
+const column = /^[A-Za-z_][A-Za-z0-9_ -]{0,62}$/;
 const reserved = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
 
 function fail(path, message) {
@@ -66,11 +66,12 @@ function validateSource(source, path) {
     name(key, path + '.fields');
     oneOf(type, types, path + '.fields.' + key);
   }
-  fields(source.identity, source.fields, path + '.identity');
   array(source.permissions, path + '.permissions');
   unique(source.permissions, path + '.permissions');
   for (const permission of source.permissions) oneOf(permission, ['read', 'create', 'update', 'delete'], path + '.permissions');
   if (!source.permissions.includes('read')) fail(path + '.permissions', 'read permission is required');
+  const readOnly = source.permissions.length === 1;
+  fields(source.identity, source.fields, path + '.identity', readOnly ? 0 : 1);
   fields(source.writable, source.fields, path + '.writable', 0);
   const canWriteFields = source.permissions.some(op => ['create', 'update'].includes(op));
   if (canWriteFields !== Boolean(source.writable.length)) fail(path + '.writable', 'list writable fields when enabling create or update');
@@ -155,10 +156,16 @@ function validateBlock(block, views, sources, path) {
     if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
     return;
   }
-  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit']);
+  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit', 'dateFormat']);
   const src = sources.get(view.source);
   if (!view.select.includes(block.x) || !view.select.includes(block.y)) fail(path, 'axes must be selected in the view');
-  oneOf(src.fields[block.x], ['date', 'timestamp'], path + '.x');
+  if (block.dateFormat !== undefined) {
+    oneOf(block.dateFormat, ['iso-or-english-month'], path + '.dateFormat');
+    oneOf(src.fields[block.x], ['text'], path + '.x');
+    if (view.limit !== undefined) fail(path + '.view', 'choose a view without a row limit for a text date axis');
+  } else {
+    oneOf(src.fields[block.x], ['date', 'timestamp'], path + '.x');
+  }
   oneOf(src.fields[block.y], ['number'], path + '.y');
   if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
 }

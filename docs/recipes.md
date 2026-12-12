@@ -37,7 +37,7 @@ For a read-only morning page, remove the note block. If this installation should
 
 ## Map a different schema
 
-1. Pick a source ID, for example `runs`. Set `schema` and `relation` to an existing exposed Supabase relation. Use its actual field names and types. Supply its unique database identity. The source ID can be stable across installations that use different underlying relations.
+1. Pick a source ID, for example `runs`. Set `schema` and `relation` to an existing exposed Supabase relation. Use its actual field names and types. Supply its unique database identity, or use `identity: []` with `permissions: ["read"]` and `writable: []` for an unkeyed import. Read-only views preserve duplicates and sort on the configured order followed by remaining projected fields. Source edits between requests can shift offset-based pages. Each request returns at most 100 rows. The source ID can be stable across installations that use different underlying relations.
 2. Start with `permissions: ["read"]` and `writable: []`. Create one view selecting only the fields you need. Use an explicit sort order and a unique final sort key. A relation that stores numeric values as text needs a correctly typed database projection before it can supply a numeric chart.
 3. Create a table block against that view. A line block uses a temporal field for x and a numeric field for y. Set the unit to match the stored values. Changing the unit label will not convert the data.
 4. To capture data, explicitly add `create`, list the writable fields, and add a form with `action: "create"`. The database must provide defaults for any required fields excluded from input. Check constraints, types, ownership policies and precision on a disposable equivalent first.
@@ -104,3 +104,9 @@ For a timestamp, include the UTC offset at each boundary. This example spans the
 ```
 
 Place the filter in the view's `filters` array. All filters in that array apply together. Use `today` for a window that advances with the workspace timezone.
+
+### Chart an imported text date
+
+For a read-only legacy relation, keep the date field declared as `text` and set `"dateFormat": "iso-or-english-month"` on its line block. Use an unlimited view selecting the text field and a numeric field. Atlas parses the full result and orders the points by date. This mapping changes the chart only; stored records and table displays retain their original values.
+
+Accepted strings include `2026-10-01`, `October 1, 2026`, `Oct 1, 2026`, and an ISO timestamp with a timezone such as `2026-10-01T12:00:00Z`. Date-only entries represent calendar days in UTC; zoned timestamps are ordered by instant and labeled by UTC day. The chart reports omitted records for impossible or ambiguous dates such as `February 30, 2026` or `03/04/2026`. If the view exceeds the 5,000-row chart budget, Atlas shows a completeness warning. To chart a larger mixed-format history, expose a database view with a typed date column. Omit the optional unit when the stored measurement has no verified unit.

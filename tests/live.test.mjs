@@ -250,3 +250,24 @@ test('date and timestamp range filters map to bounded PostgREST parameters with 
   });
   assert.deepEqual(await adapter.rows({ ...view, filters }, { offset: 0, limit: 1 }, 'owner-token'), { rows: [], hasMore: false });
 });
+
+test('unkeyed reads use quoted legacy field names, deterministic projected ordering and bounded pages', async () => {
+  const imported = { ...source, identity:[], permissions:['read'], writable:[], fields:{'Check-In':'text', value:'number'} };
+  const importedView = { ...view, order:[{field:'value',direction:'desc'}], select:['Check-In','value'], filters:[{field:'Check-In',op:'eq',value:'visit'}] };
+  let calls = 0;
+  const adapter = createLiveAdapter({...config,sources:[imported]}, env, async url => {
+    calls++;
+    assert.equal(url.searchParams.get('select'), '"Check-In","value"');
+    assert.equal(url.searchParams.get('order'), '"value".desc.nullslast,"Check-In".asc.nullslast');
+    assert.equal(url.searchParams.get('"Check-In"'), 'eq.visit');
+    assert.equal(url.searchParams.get('limit'), '2');
+    return data([{'Check-In':'visit',value:2},{'Check-In':'visit',value:2}], 206, {'Content-Range':'0-1/3'});
+  });
+  const result = await adapter.rows(importedView, {limit:2}, 'owner-token');
+  assert.deepEqual(result, {rows:[{'Check-In':'visit',value:2},{'Check-In':'visit',value:2}],hasMore:true});
+  await assert.rejects(adapter.rows(importedView,{limit:101},'owner-token'), {status:400});
+  await assert.rejects(adapter.create(imported, {value:1},'owner-token'), {status:403});
+  await assert.rejects(adapter.update(imported, {}, '', {value:1},'owner-token'), {status:403});
+  await assert.rejects(adapter.remove(imported, {}, '', 'owner-token'), {status:403});
+  assert.equal(calls,1);
+});

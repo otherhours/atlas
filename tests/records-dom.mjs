@@ -265,3 +265,68 @@ test('pins persist, the page finder handles keyboard selection and unpinning rem
   reloaded.querySelector('[aria-label="Unpin page"]').click();
   await until(() => !reloaded.querySelector('nav[aria-label="Pinned pages"]'));
 });
+
+test('mixed-format date text is sorted by parsed chronology, with exclusions and unknown units visible', async (t) => {
+  const workspace = structuredClone(manifest);
+  workspace.pages[0].blocks.push({
+    id: 'history',
+    type: 'line',
+    title: 'Measurements over time',
+    view: 'catalog',
+    x: 'label',
+    y: 'amount_usd',
+    dateFormat: 'iso-or-english-month',
+  });
+  const fixtures = [
+    ['October 1, 2026', 1],
+    ['2026-12-10', 7],
+    ['2026-11-01', 4],
+    ['06/04/2027', 99],
+    ['February 29, 2025', 999],
+  ].map(([label, amount_usd], i) => ({ ...rows[i], label, amount_usd }));
+  const { doc } = await mount(t, { workspace, fixtures });
+  await until(() => doc.querySelector('.chart-summary strong'));
+  assert.equal(
+    doc.querySelector('.chart-summary strong').textContent.trim(),
+    '7',
+  );
+  assert.equal(doc.querySelector('.change-stat b').textContent.trim(), '+6');
+  assert.match(
+    doc.querySelector('.chart-panel').textContent,
+    /2 records omitted/,
+  );
+  assert.match(
+    doc.querySelector('.chart-panel').textContent,
+    /Unit unspecified/,
+  );
+  assert.match(
+    doc.querySelector('.plot svg').getAttribute('aria-label'),
+    /Oct 1, 2026 to Dec 10, 2026/,
+  );
+});
+
+test('a capped mixed-text series never labels a raw-order subset as the latest reading', async (t) => {
+  const workspace = structuredClone(manifest);
+  workspace.pages[0].blocks.push({
+    id: 'history',
+    type: 'line',
+    title: 'Measurements over time',
+    view: 'catalog',
+    x: 'label',
+    y: 'amount_usd',
+    dateFormat: 'iso-or-english-month',
+  });
+  const fixtures = Array.from({ length: 5001 }, () => ({
+    ...rows[0],
+    label: 'October 1, 2026',
+    amount_usd: 5,
+  }));
+  const { doc } = await mount(t, { workspace, fixtures });
+  await until(() =>
+    doc
+      .querySelector('.chart-panel')
+      .textContent.includes('complete text-date series'),
+  );
+  assert.equal(doc.querySelector('.chart-summary strong'), null);
+  assert.equal(doc.querySelector('.plot svg'), null);
+});

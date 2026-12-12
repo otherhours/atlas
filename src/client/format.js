@@ -1,3 +1,5 @@
+import { matchesType } from '../server/query.mjs';
+
 const fieldUnits = new Map([
   ['usd', 'USD'],
   ['eur', 'EUR'],
@@ -78,6 +80,39 @@ export function compareValues(a, b, type, direction) {
     order = dateValue(a, type) - dateValue(b, type);
   else order = textOrder.compare(String(a), String(b));
   return direction === 'descending' ? -order : order;
+}
+
+// Numeric locale-specific dates are intentionally excluded. Only string forms with
+// explicit month/day order can be mixed safely in a single imported text field.
+const months =
+  'January February March April May June July August September October November December'
+    .toLowerCase()
+    .split(' ');
+export function chartDate(value, type, dateFormat) {
+  if (!dateFormat) return type === 'text' ? NaN : dateValue(value, type);
+  if (
+    type !== 'text' ||
+    dateFormat !== 'iso-or-english-month' ||
+    typeof value !== 'string'
+  )
+    return NaN;
+  const text = value.trim();
+  if (matchesType('date', text) || matchesType('timestamp', text))
+    return Date.parse(text);
+  const named = /^([a-z]{3,9}) ([0-9]{1,2}),? ([0-9]{4})$/i.exec(text);
+  if (!named) return NaN;
+  const word = named[1].toLowerCase();
+  const index = months.findIndex(
+    (month) => word === month || word === month.slice(0, 3),
+  );
+  if (index === -1) return NaN;
+  const iso =
+    named[3] +
+    '-' +
+    String(index + 1).padStart(2, '0') +
+    '-' +
+    named[2].padStart(2, '0');
+  return matchesType('date', iso) ? Date.parse(iso) : NaN;
 }
 
 export function dateValue(value, type) {

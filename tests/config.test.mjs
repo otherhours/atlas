@@ -101,3 +101,54 @@ test('range filter accepts valid civil dates and offset-aware microsecond timest
   await writeFile(path, JSON.stringify(config));
   await loadConfig(dir);
 });
+
+test('text line axes require a declared parser and a complete view', async t => {
+  const {dir} = await copyConfig(t);
+  const pagePath = join(dir, 'pages/weight.json');
+  const configPath = join(dir, 'atlas.json');
+  const page = JSON.parse(await readFile(pagePath,'utf8'));
+  const config = JSON.parse(await readFile(configPath,'utf8'));
+  const line = page.blocks[0];
+  line.dateFormat = 'iso-or-english-month';
+  await writeFile(pagePath,JSON.stringify(page));
+  await assert.rejects(loadConfig(dir), /expected.*text/);
+  config.sources[0].fields.measured_on = 'text';
+  await writeFile(configPath,JSON.stringify(config));
+  const mapped = await loadConfig(dir);
+  assert.equal(publicManifest(mapped,'demo').pages[0].blocks[0].dateFormat,line.dateFormat);
+  const view = config.views.find(v => v.id === line.view);
+  view.limit = 5;
+  await writeFile(configPath,JSON.stringify(config));
+  await assert.rejects(loadConfig(dir), /without a row limit/);
+  delete view.limit;
+  await writeFile(configPath,JSON.stringify(config));
+  line.dateFormat='auto';
+  await writeFile(pagePath,JSON.stringify(page));
+  await assert.rejects(loadConfig(dir), /iso-or-english-month/);
+  delete line.dateFormat;
+  await writeFile(pagePath,JSON.stringify(page));
+  await assert.rejects(loadConfig(dir), /date, timestamp/);
+});
+
+test('unkeyed sources accept only read-only permissions; literal hyphens never enable query expressions', async t => {
+  const {dir} = await copyConfig(t);
+  const file = join(dir, 'atlas.json');
+  const config = JSON.parse(await readFile(file, 'utf8'));
+  const imported = {id:'imports', schema:'public', relation:'Archive-cards', fields:{'Last Check-In':'date'}, identity:[], writable:[], permissions:['read']};
+  config.sources.push(imported);
+  config.views.push({id:'imports', source:'imports', select:['Last Check-In'], order:[]});
+  await writeFile(file, JSON.stringify(config));
+  assert.deepEqual((await loadConfig(dir)).sources.at(-1).identity, []);
+  for (const operation of ['create','update','delete']) {
+    imported.permissions = ['read', operation];
+    await writeFile(file, JSON.stringify(config));
+    await assert.rejects(loadConfig(dir), /identity/);
+  }
+  imported.permissions = ['read'];
+  for (const expression of ['metadata->owner','relation.field','label,secret','name::text']) {
+    imported.fields[expression] = 'text';
+    await writeFile(file, JSON.stringify(config));
+    await assert.rejects(loadConfig(dir), /invalid identifier/);
+    delete imported.fields[expression];
+  }
+});

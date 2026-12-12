@@ -51,7 +51,8 @@ function column(name) {
 
 // PostgREST reserves unquoted query parameter names such as limit and order.
 function filterKey(name) {
-  return ['select', 'limit', 'offset', 'order', 'columns', 'on_conflict', 'and', 'or'].includes(name) ? column(name) : name;
+  const reserved = ['select', 'limit', 'offset', 'order', 'columns', 'on_conflict', 'and', 'or'];
+  return /[ -]/.test(name) || reserved.includes(name) ? column(name) : name;
 }
 
 function project(row, fields) {

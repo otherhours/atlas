@@ -89,7 +89,9 @@ export function normalizePage(view, { offset = 0, limit = Math.min(50, view.limi
 
 export function orderedFields(view, source) {
   const order = [...view.order];
-  for (const field of source.identity) {
+  // Tied rows without keys can only be distinguished by visible values.
+  const tieBreakers = source.identity.length ? source.identity : view.select;
+  for (const field of tieBreakers) {
     if (!order.some(item => item.field === field)) order.push({ field, direction: 'asc' });
   }
   return order;

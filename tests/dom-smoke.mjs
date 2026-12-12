@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -12,7 +15,7 @@ const origin = 'http://atlas.test';
 async function mountWorkspace(t, config, pathname = '/') {
   const app = await createApp({
     ATLAS_MODE: 'demo',
-    ATLAS_CONFIG_DIR: fileURLToPath(new URL('../examples/' + config, import.meta.url)),
+    ATLAS_CONFIG_DIR: fileURLToPath(config instanceof URL ? config : new URL('../examples/' + config, import.meta.url)),
   }, {
     fetchImpl: () => assert.fail('The demo made an external request.'),
   });
@@ -159,4 +162,24 @@ test('People cancels edits, detects a stale version, refreshes and saves the rev
   dialogButton('Cancel').click();
   await until(() => !doc.querySelector('dialog'), 'cancelled deletion');
   assert.ok(findRow()?.textContent.includes(draft));
+});
+
+test('duplicate rows in an unkeyed read-only source have independent detail positions and no write actions', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'atlas-archive-'));
+  t.after(() => rm(dir,{recursive:true, force:true}));
+  const source = {id:'imports', schema:'public', relation:'imports', fields:{'Legacy-Name':'text'}, identity:[], permissions:['read'], writable:[]};
+  const view = {id:'items',source:'imports',select:['Legacy-Name'],order:[]};
+  const config = {version:1, title:'Archive', timezone:'UTC', home:'archive', sources:[source],views:[view],pages:['archive']};
+  await mkdir(join(dir,'pages'));
+  await writeFile(join(dir,'atlas.json'),JSON.stringify(config));
+  await writeFile(join(dir,'pages/archive.json'),JSON.stringify({id:'archive',title:'Archive',blocks:[{id:'items',title:'Archive items',type:'table',view:'items'}]}));
+  await writeFile(join(dir,'seed.json'),JSON.stringify({imports:['Zed','Ada','Ada'].map(name=>({'Legacy-Name':name}))}));
+  const {document: doc} = await mountWorkspace(t,pathToFileURL(dir));
+  await until(() => doc.querySelectorAll('tbody tr').length === 3,'duplicate rows');
+  assert.deepEqual([...doc.querySelectorAll('tbody tr td:first-child')].map(td=>td.textContent), ['Ada','Ada','Zed']);
+  assert.match(doc.body.textContent,/without a unique key/);
+  doc.querySelectorAll('button[aria-label="View details for Ada"]')[1].click();
+  await until(() => doc.querySelector('dialog')?.textContent.includes('2 of 3'), 'correct occurrence of duplicate row');
+  assert.equal(doc.querySelector('dialog dd').textContent,'Ada');
+  assert.equal(doc.querySelector('[aria-label="Edit record"],[aria-label="Delete record"]'),null);
 });

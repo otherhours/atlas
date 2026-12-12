@@ -27,7 +27,7 @@
     "column": {
       "type": "string",
       "maxLength": 63,
-      "pattern": "^[A-Za-z_](?:[A-Za-z0-9_ ]*[A-Za-z0-9_])?$",
+      "pattern": "^[A-Za-z_](?:[A-Za-z0-9_ -]*[A-Za-z0-9_-])?$",
       "not": {
         "enum": [
           "constructor",
@@ -101,12 +101,16 @@
           "$ref": "#/$defs/slug"
         },
         "x": {
-          "description": "Selected date or timestamp field.",
+          "description": "Selected date or timestamp field, or a text field with an explicit dateFormat.",
           "$ref": "#/$defs/column"
         },
         "y": {
           "description": "Selected numeric field.",
           "$ref": "#/$defs/column"
+        },
+        "dateFormat": {
+          "description": "Opt in to parsing ISO dates, offset-qualified ISO timestamps, and English month-name dates in a text column.",
+          "const": "iso-or-english-month"
         },
         "unit": {
           "type": "string",

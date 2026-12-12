@@ -30,9 +30,11 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
         if (!Object.hasOwn(source.fields, field) || (value !== null && !matchesType(source.fields[field], value))) throw new Error(`Bad field in demo seed for ${source.id}.`);
       }
       if (source.versionField && !matchesType('uuid', row[source.versionField])) throw new Error(`Missing UUID version in demo seed for ${source.id}.`);
-      const key = demoRowKey(source, row);
-      if (identities.has(key)) throw new Error(`Duplicate identity in demo seed for ${source.id}.`);
-      identities.add(key);
+      if (source.identity.length) {
+        const key = demoRowKey(source, row);
+        if (identities.has(key)) throw new Error(`Duplicate identity in demo seed for ${source.id}.`);
+        identities.add(key);
+      }
     }
     data.set(source.id, structuredClone(rows));
   }

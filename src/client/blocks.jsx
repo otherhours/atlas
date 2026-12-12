@@ -5,7 +5,7 @@ import {
   isTechnicalField,
   normalizeSearch,
   recordTitle,
-  dateValue,
+  chartDate,
   displayDate,
   displayValue,
   fieldLabel,
@@ -33,7 +33,9 @@ export function useRows(viewId, offset, all, revision) {
       while (more) {
         const params = new URLSearchParams({
           offset: String(offset + rows.length),
-          limit: String(limit),
+          limit: String(
+            all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
+          ),
         });
         const data = await api(
           '/api/views/' + encodeURIComponent(viewId) + '/rows?' + params,
@@ -168,6 +170,12 @@ export function TableBlock({
   return (
     <section className="panel table-panel">
       <Heading block={block} icon="grid" />
+      {!identity.length && (
+        <p className="notice muted">
+          Read-only view without a unique key. Changes to the source can shift
+          records between pages.
+        </p>
+      )}
       {!result.rows?.length ? (
         <DataState result={result} />
       ) : (
@@ -711,12 +719,12 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
             row[block.y] !== undefined,
         )
         .map((row) => ({
-          x: dateValue(row[block.x], type),
+          x: chartDate(row[block.x], type, block.dateFormat),
           y: Number(row[block.y]),
         }))
         .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
         .sort((a, b) => a.x - b.x),
-    [result.rows, block.x, block.y, type],
+    [result.rows, block.x, block.y, block.dateFormat, type],
   );
   const last = points.at(-1);
   const visible =
@@ -743,14 +751,21 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
           </div>
         }
       />
-      {!visible.length ? (
+      {block.dateFormat && result.more ? (
+        <p role="status" className="notice">
+          More records exist beyond the {result.rows.length.toLocaleString()}{' '}
+          loaded. A complete text-date series is needed to plot this view.
+          Narrow the view or use a database date column.
+        </p>
+      ) : !visible.length ? (
         <DataState result={result} empty="No dated numeric records to chart." />
       ) : (
         <>
           <div className="chart-summary">
             <div>
               <span className="stat-label">
-                Latest {fieldLabel(block.y).toLowerCase()}
+                {result.more ? 'Latest loaded' : 'Latest'}{' '}
+                {fieldLabel(block.y).toLowerCase()}
               </span>
               <strong>
                 {formatNumber(last.y)}
@@ -759,7 +774,9 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
             </div>
             {change !== null && (
               <div className="change-stat">
-                <span className="stat-label">Period change</span>
+                <span className="stat-label">
+                  {result.more ? 'Change in loaded period' : 'Period change'}
+                </span>
                 <b>
                   {change > 0 ? '+' : ''}
                   {formatNumber(change)} {block.unit}
@@ -771,7 +788,7 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
             key={days}
             points={visible}
             title={block.title}
-            type={type}
+            type={block.dateFormat ? 'date' : type}
             unit={block.unit}
             timeZone={timeZone}
           />
@@ -781,12 +798,19 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
               this view.
             </p>
           )}
-          {points.length !== result.rows.length && (
-            <p className="chart-note">
-              Rows without a valid date and number were omitted.
-            </p>
-          )}
         </>
+      )}
+      {result.rows && block.dateFormat && !block.unit && (
+        <p className="chart-note">Unit unspecified.</p>
+      )}
+      {result.rows && points.length < result.rows.length && (
+        <p className="chart-note">
+          {result.rows.length - points.length}{' '}
+          {result.rows.length - points.length === 1
+            ? 'record omitted'
+            : 'records omitted'}{' '}
+          due to an invalid or missing date or numeric value.
+        </p>
       )}
     </section>
   );

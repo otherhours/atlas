@@ -10,7 +10,7 @@ function restoreRows(seed, saved) {
   const restored = {...seed};
   for (const [id, entries] of Object.entries(saved)) {
     const source = config.sources.find(item => item.id === id);
-    if (!source || !Array.isArray(entries) || entries.length > 500) throw new Error('Invalid saved workspace.');
+    if (!source?.identity.length || !Array.isArray(entries) || entries.length > 500) throw new Error('Invalid saved workspace.');
     const rows = new Map((seed[id] || []).map(row => [demoRowKey(source, row), row]));
     for (const [key, row] of entries) {
       if (typeof key !== 'string') throw new Error('Invalid saved identity.');
