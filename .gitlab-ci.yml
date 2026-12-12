@@ -35,6 +35,24 @@ verify:
     - npx --yes --package workerd@1.20261104.1 workerd test tests/workerd/auth.capnp
     - npx --no-install playwright install --with-deps chromium
     - npm run test:browser
+    - bash -n scripts/ci/pages/deploy.sh
+    - npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
+    - WRANGLER_SEND_METRICS=false scripts/ci/pages/node_modules/.bin/wrangler pages deploy --help > /dev/null
   artifacts:
     paths: [dist-pages/]
     expire_in: 7 days
+
+deploy-production:
+  stage: deploy
+  image: node:24-bookworm
+  rules:
+    - if: '$CI_PROJECT_ID == "90213969" && $CI_PROJECT_PATH == "otherhours/atlas" && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_DEFAULT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'
+  dependencies: []
+  environment:
+    name: production
+    url: https://otherhours-atlas.pages.dev
+  resource_group: atlas-production
+  interruptible: false
+  timeout: 15 minutes
+  script:
+    - bash scripts/ci/pages/deploy.sh
