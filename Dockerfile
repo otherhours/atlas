@@ -13,7 +13,7 @@ COPY --from=build /app/dist ./dist
 COPY src/server ./src/server
 COPY src/modules/*.mjs ./src/modules/
 COPY examples ./examples
-COPY scripts ./scripts
+COPY scripts/check-config.mjs ./scripts/
 COPY package.json THIRD-PARTY-NOTICES.txt ./
 USER node
 EXPOSE 4173

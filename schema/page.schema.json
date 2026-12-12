@@ -27,7 +27,7 @@
     "column": {
       "type": "string",
       "maxLength": 63,
-      "pattern": "^[A-Za-z_](?:[A-Za-z0-9_ ]*[A-Za-z0-9_])?$",
+      "pattern": "^[A-Za-z_](?:[A-Za-z0-9_ -]*[A-Za-z0-9_-])?$",
       "not": {
         "enum": [
           "constructor",
@@ -101,12 +101,16 @@
           "$ref": "#/$defs/slug"
         },
         "x": {
-          "description": "Selected date or timestamp field.",
+          "description": "Selected date or timestamp field, or a text field with an explicit dateFormat.",
           "$ref": "#/$defs/column"
         },
         "y": {
           "description": "Selected numeric field.",
           "$ref": "#/$defs/column"
+        },
+        "dateFormat": {
+          "description": "Opt in to parsing ISO dates, offset-qualified ISO timestamps, and English month-name dates in a text column.",
+          "const": "iso-or-english-month"
         },
         "unit": {
           "type": "string",
@@ -155,6 +159,46 @@
           "uniqueItems": true
         }
       }
+    },
+    "breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "group",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "breakdown"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "group": {
+          "description": "Selected date or timestamp field.",
+          "$ref": "#/$defs/column"
+        },
+        "value": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
     }
   },
   "type": "object",
@@ -191,9 +235,18 @@
           },
           {
             "$ref": "#/$defs/form"
+          },
+          {
+            "$ref": "#/$defs/breakdown"
           }
         ]
       }
+    },
+    "layout": {
+      "enum": [
+        "dashboard",
+        "sections"
+      ]
     }
   }
 }

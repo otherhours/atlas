@@ -9,3 +9,4 @@ config.local/
 .DS_Store
 dist-pages/
 .wrangler/
+dist-live-pages/

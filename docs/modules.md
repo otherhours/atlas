@@ -31,3 +31,31 @@ In live Supabase mode configure:
 Open **CI/CD** to see the newest default-branch pipeline per project, up to 20 jobs from that pipeline and up to five recent project deployments across refs. Jobs and deployments have independent availability states. The UI omits CI logs, environment URLs and deployment variables. An unavailable project appears alongside the remaining projects. The integration performs read requests only.
 
 Each module's initial live setup is operator-owned. Test the chosen credential and target on a disposable project first. Misconfigured modules produce a local error on use; other pages can still load.
+
+### Owner-provided Database Map snapshot
+
+For an installation without a Management API credential, save `catalog.json` beside its `atlas.json` and enable `ATLAS_DATABASE_MAP=1` in the live runtime. When the file is present, Database Map displays the supplied snapshot and its UTC capture time. With the file absent it uses the existing live metadata connector. Disable the module to remove it from navigation and deny its API route.
+
+An example for a configured public source exposing `runs`:
+
+```json
+{
+  "schema": "public",
+  "capturedAt": "2026-12-12T15:30:00.000Z",
+  "tables": [{
+    "name": "runs",
+    "kind": "Table",
+    "rls": null,
+    "columns": ["id", "distance"],
+    "types": ["uuid", "double precision"],
+    "primary": ["id"],
+    "relationships": []
+  }]
+}
+```
+
+Include only relations in the operator's public-schema source configuration and columns exposed by those sources. List types in column order. Supported types include common built-in PostgreSQL numeric, text, temporal, boolean, UUID, JSON, binary and network types and their arrays. Use `null` for an unknown or unsupported type instead of guessing. A relation can also have `null` for kind, RLS, primary key or relationships. An empty primary/relationship list means verified absence within the captured scope. Use declared constraint metadata for primary and foreign keys. A page's chosen identity, a name ending in `_id`, or successful row reads do not establish a database constraint or RLS setting.
+
+Each declared relationship has four fields: `name`, `columns`, `target`, and `targetColumns`. The target relation and both ordered column lists must appear in the snapshot. Exclude or mark uncertain relationships outside the configured subset. Row values, defaults, connection strings, policy bodies and credentials have no place in this file. Unrecognized properties are rejected before packaging.
+
+Validate the directory with `npm run config:check -- /absolute/path/to/config`. Restart a Node installation to reload its snapshot. Rebuild and redeploy live Pages with the private `ATLAS_CONFIG_DIR` when its schema changes. The live build includes validated metadata in the server-side Worker. Only the authenticated operator receives snapshot data through the module API. Keep the operator directory and Worker output out of public source control.

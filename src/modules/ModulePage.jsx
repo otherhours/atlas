@@ -1,13 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import './modules.css';
 
-function RelationLinks({links, select, tables}) {
-  if (!links.length) return <span className="atlas-module-none">None</span>;
-  return links.map(({table, key, from, to}) => <div key={key} className="atlas-module-edge">
+function RelationLinks({links, select, tables, incomplete = false}) {
+  if (!links.length) return <span className="atlas-module-none">{incomplete ? 'Unknown' : 'None'}</span>;
+  return <>{links.map(({table, key, from, to}) => <div key={key} className="atlas-module-edge">
     {tables.some(item => item.name === table) ?
       <button type="button" title={`Inspect ${table}`} onClick={() => select(table)}>{table}</button> : <strong>{table}</strong>}
     <small>{from.join(', ')} → {to.join(', ')}</small>
-  </div>);
+  </div>)}{incomplete && <small>Some references are unknown.</small>}</>;
 }
 
 function Catalog({data}) {
@@ -20,13 +20,14 @@ function Catalog({data}) {
     choose(table);
     setSearch('');
   }
-  const incoming = selected ? data.tables.flatMap(table => table.relationships.filter(link => link.target === selected.name).map(link => ({
+  const incoming = selected ? data.tables.flatMap(table => (table.relationships ?? []).filter(link => link.target === selected.name).map(link => ({
     table:table.name, key:table.name + '/' + link.name, from:link.columns, to:link.targetColumns
   }))) : [];
-  const outgoing = selected?.relationships.map(link => ({
+  const outgoing = selected?.relationships?.map(link => ({
     table:link.target, key:link.name, from:link.columns, to:link.targetColumns
   })) || [];
   return <>
+    {data.source === 'snapshot' && <p className="atlas-module-snapshot">Schema snapshot · Captured <time dateTime={data.capturedAt}>{new Date(data.capturedAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'long',timeZone:'UTC'})}</time>. Showing configured relations and columns.</p>}
     <div className="atlas-module-bar"><label className="atlas-module-search">Find a relation or column
       <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search the schema" />
     </label>
@@ -38,17 +39,18 @@ function Catalog({data}) {
     </label></div>
     {data.truncated && <p role="status">Showing the first 250 relations in this schema.</p>}
     {selected ? <article className="atlas-module-card" aria-label={`Structure of ${selected.name}`}>
-      <div className="atlas-module-section"><h2>{data.schema}.{selected.name}</h2><span>{selected.kind} · Row-level security {selected.rls ? 'enabled' : 'off'}</span></div>
+      <div className="atlas-module-section"><h2>{data.schema}.{selected.name}</h2><span>{selected.kind || 'Relation kind unknown'} · Row-level security {selected.rls === null ? 'unknown' : selected.rls ? 'enabled' : 'off'}</span></div>
       <div className="atlas-module-relations">
-        <section aria-label="Incoming references"><h3>Referenced by</h3><RelationLinks tables={data.tables} links={incoming} select={select}/></section>
+        <section aria-label="Incoming references"><h3>Referenced by</h3><RelationLinks tables={data.tables} links={incoming} incomplete={data.tables.some(table=>table.relationships === null)} select={select}/></section>
         <span className="atlas-module-arrow" aria-hidden="true">→</span>
         <strong className="atlas-module-node">{selected.name}</strong>
         <span className="atlas-module-arrow" aria-hidden="true">→</span>
-        <section aria-label="Outgoing references"><h3>References</h3><RelationLinks tables={data.tables} links={outgoing} select={select}/></section>
+        <section aria-label="Outgoing references"><h3>References</h3><RelationLinks tables={data.tables} links={outgoing} incomplete={selected.relationships === null} select={select}/></section>
       </div>
+      {selected.primary === null && <p>Primary key metadata is unknown.</p>}
       <table><caption>Columns</caption><thead><tr><th>Name</th><th>Type</th><th>Key</th></tr></thead>
-        <tbody>{selected.columns.map((column,i) => <tr key={column}><td>{column}</td><td><code>{selected.types[i] || '—'}</code></td>
-          <td>{[selected.primary.includes(column) && 'Primary',selected.relationships.some(link => link.columns.includes(column)) && 'Foreign'].filter(Boolean).join(', ') || '—'}</td></tr>)}</tbody></table>
+        <tbody>{selected.columns.map((column,i) => <tr key={column}><td>{column}</td><td><code>{selected.types[i] || 'Unknown'}</code></td>
+          <td>{[selected.primary?.includes(column) && 'Primary',selected.relationships?.some(link => link.columns.includes(column)) && 'Foreign'].filter(Boolean).join(', ') || '—'}</td></tr>)}</tbody></table>
     </article> : <p>{data.tables.length ? 'No matching relations.' : 'This schema has no visible relations.'}</p>}
   </>;
 }

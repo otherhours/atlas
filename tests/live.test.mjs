@@ -33,7 +33,7 @@ test('verify the caller with Auth before comparing the subject to the configured
   const calls = [];
   const adapter = createLiveAdapter(config, env, async (url, options) => {
     assert.equal(url.href, 'https://example.invalid/auth/v1/user');
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
     calls.push(options.headers.Authorization);
     if (options.headers.Authorization === 'Bearer invalid') return data({}, 401);
@@ -235,4 +235,39 @@ test('guarded mutations reject incomplete identity before networking, surface st
     await assert.rejects(adapter.remove(editable, identity, oldVersion, 'owner-token'), error => error.status === status && !error.message.includes('private'));
     assert.equal(calls, 1);
   }
+});
+
+test('date and timestamp range filters map to bounded PostgREST parameters with offsets intact', async () => {
+  const fields = { ...source.fields, happened_at: 'timestamp' };
+  const rangedConfig = { ...config, sources: [{ ...source, fields }] };
+  const filters = [
+    {field: 'due', op: 'range', from: '2024-02-29', until: '2024-03-01'},
+    {field: 'happened_at', op: 'range', from: '2026-02-03T14:00:00.000001+02:00', until: '2026-02-03T14:00:00.000003+02:00'}
+  ];
+  const adapter = createLiveAdapter(rangedConfig, env, async url => {
+    for (const filter of filters) assert.deepEqual(url.searchParams.getAll(filter.field), ['gte.' + filter.from, 'lt.' + filter.until]);
+    return data([], 200, { 'Content-Range': '*/0' });
+  });
+  assert.deepEqual(await adapter.rows({ ...view, filters }, { offset: 0, limit: 1 }, 'owner-token'), { rows: [], hasMore: false });
+});
+
+test('unkeyed reads use quoted legacy field names, deterministic projected ordering and bounded pages', async () => {
+  const imported = { ...source, identity:[], permissions:['read'], writable:[], fields:{'Check-In':'text', value:'number'} };
+  const importedView = { ...view, order:[{field:'value',direction:'desc'}], select:['Check-In','value'], filters:[{field:'Check-In',op:'eq',value:'visit'}] };
+  let calls = 0;
+  const adapter = createLiveAdapter({...config,sources:[imported]}, env, async url => {
+    calls++;
+    assert.equal(url.searchParams.get('select'), '"Check-In","value"');
+    assert.equal(url.searchParams.get('order'), '"value".desc.nullslast,"Check-In".asc.nullslast');
+    assert.equal(url.searchParams.get('"Check-In"'), 'eq.visit');
+    assert.equal(url.searchParams.get('limit'), '2');
+    return data([{'Check-In':'visit',value:2},{'Check-In':'visit',value:2}], 206, {'Content-Range':'0-1/3'});
+  });
+  const result = await adapter.rows(importedView, {limit:2}, 'owner-token');
+  assert.deepEqual(result, {rows:[{'Check-In':'visit',value:2},{'Check-In':'visit',value:2}],hasMore:true});
+  await assert.rejects(adapter.rows(importedView,{limit:101},'owner-token'), {status:400});
+  await assert.rejects(adapter.create(imported, {value:1},'owner-token'), {status:403});
+  await assert.rejects(adapter.update(imported, {}, '', {value:1},'owner-token'), {status:403});
+  await assert.rejects(adapter.remove(imported, {}, '', 'owner-token'), {status:403});
+  assert.equal(calls,1);
 });

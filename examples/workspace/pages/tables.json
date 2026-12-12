@@ -1,0 +1,68 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "description": "Browse each configured source and its available fields.",
+  "blocks": [
+    {
+      "id": "weights",
+      "type": "table",
+      "title": "Weight measurements",
+      "view": "weight-history"
+    },
+    {
+      "id": "collaborators",
+      "type": "table",
+      "title": "People",
+      "view": "collaborators"
+    },
+    {
+      "id": "accounts",
+      "type": "table",
+      "title": "Accounts",
+      "view": "accounts"
+    },
+    {
+      "id": "spending",
+      "type": "table",
+      "title": "Transactions",
+      "view": "spending"
+    },
+    {
+      "id": "subscriptions",
+      "type": "table",
+      "title": "Subscriptions",
+      "view": "subscriptions"
+    },
+    {
+      "id": "work-items",
+      "type": "table",
+      "title": "Work items",
+      "view": "all-work"
+    },
+    {
+      "id": "movies",
+      "type": "table",
+      "title": "Movies",
+      "view": "watchlist"
+    },
+    {
+      "id": "decisions",
+      "type": "table",
+      "title": "Decisions",
+      "view": "all-decisions"
+    },
+    {
+      "id": "events",
+      "type": "table",
+      "title": "Events",
+      "view": "events"
+    },
+    {
+      "id": "morning-notes",
+      "type": "table",
+      "title": "Morning notes",
+      "view": "saved-notes"
+    }
+  ],
+  "layout": "sections"
+}

@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, sessionStatus, signIn, signOut } from './session.js';
 import { FormBlock, LineBlock, TableBlock } from './blocks.jsx';
+import { BreakdownBlock } from './BreakdownBlock.jsx';
 import { Icon } from './Icons.jsx';
 import ModulePage from '../modules/ModulePage.jsx';
 import './workbench.css';
@@ -88,6 +89,21 @@ class BlockBoundary extends React.Component {
   }
 }
 function Blocks({ page, manifest, generation }) {
+  const readSection = () => new URLSearchParams(location.search).get('section');
+  const [section, setSection] = useState(readSection);
+  useEffect(() => {
+    const sync = () => setSection(readSection());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const active = page.blocks.find(block => block.id === section) || page.blocks[0];
+  const sectioned = page.layout === 'sections' && active;
+  function chooseSection(id) {
+    const url = new URL(location.href);
+    url.searchParams.set('section', id);
+    history.pushState(null, '', url);
+    setSection(id);
+  }
   const [sourceRevisions, setSourceRevisions] = useState({});
   const refreshSource = (source) =>
     setSourceRevisions((current) => ({
@@ -96,7 +112,12 @@ function Blocks({ page, manifest, generation }) {
     }));
   return (
     <div className="blocks">
-      {page.blocks.map((block) => {
+      {sectioned && <label className="section-picker">Section
+        <select value={active.id} onChange={e => chooseSection(e.target.value)}>
+          {page.blocks.map(block => <option value={block.id} key={block.id}>{block.title}</option>)}
+        </select>
+      </label>}
+      {(sectioned ? [active] : page.blocks).map((block) => {
         const view = manifest.views.find((v) => v.id === block.view);
         const source = manifest.sources.find(
           (s) => s.id === (block.source || view?.source),
@@ -113,6 +134,8 @@ function Blocks({ page, manifest, generation }) {
           element = <TableBlock {...options} onSave={refreshSource} />;
         else if (block.type === 'line' && view && source)
           element = <LineBlock {...options} />;
+        else if (block.type === 'breakdown' && view && source)
+          element = <BreakdownBlock {...options} />;
         else if (block.type === 'form' && source)
           element = <FormBlock {...options} onSave={refreshSource} />;
         else
@@ -150,6 +173,17 @@ function Workspace({ manifest, mode, onLogout }) {
   const [error, setError] = useState('');
   const pages = manifest.pages || [];
   const modules = manifest.modules || [];
+  const [filter, setFilter] = useState('');
+  const finder = useRef(null);
+  const pendingFind = useRef(false);
+  const pinsKey = 'atlas.pinned.v1:' + manifest.title + ':' + mode;
+  const [pins, setPins] = useState(() => {
+    try {
+      const values = JSON.parse(localStorage.getItem(pinsKey) || '[]');
+      return Array.isArray(values) ? values.filter(value => typeof value === 'string') : [];
+    } catch { return []; }
+  });
+  const matches = item => item.title.toLowerCase().includes(filter.trim().toLowerCase());
   const home = pages.find((p) => p.id === manifest.home) || pages[0];
   const [group, id] = path.replace(/^\/+|\/+$/g, '').split('/');
   const page =
@@ -163,6 +197,32 @@ function Workspace({ manifest, mode, onLogout }) {
       ? modules.find((m) => m.id === id)
       : undefined;
   const selection = page || plugin;
+  const selectedPath = page ? '/pages/' + page.id : plugin ? '/modules/' + plugin.id : '';
+  const pinned = pins.includes(selectedPath);
+  function togglePin() {
+    const next = pinned ? pins.filter(value => value !== selectedPath) : [...pins, selectedPath];
+    setPins(next);
+    try { localStorage.setItem(pinsKey, JSON.stringify(next)); } catch { /* In-memory pins still work. */ }
+  }
+  useEffect(() => {
+    const shortcut = e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      if (window.matchMedia?.('(max-width: 760px)').matches) {
+        pendingFind.current = true;
+        setMobile(true);
+      }
+      finder.current?.focus();
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  useEffect(() => {
+    if (mobile && pendingFind.current) {
+      pendingFind.current = false;
+      finder.current?.focus();
+    }
+  }, [mobile]);
   useEffect(() => {
     function back() {
       setPath(location.pathname);
@@ -203,6 +263,7 @@ function Workspace({ manifest, mode, onLogout }) {
     event.preventDefault();
     const next = new URL(event.currentTarget.href).pathname;
     if (next !== path) history.pushState(null, '', next);
+    setFilter('');
     setPath(next);
     setMobile(false);
     setError('');
@@ -232,16 +293,34 @@ function Workspace({ manifest, mode, onLogout }) {
         <a href="/" className="brand-link" onClick={go} aria-label="Atlas home">
           <Brand />
         </a>
-        <nav aria-label="Pages">
-          <h2 className="nav-heading">Pages</h2>
-          {pages.map((item) => navLink(item, 'pages'))}
-        </nav>
-        {modules.length > 0 && (
-          <nav aria-label="Modules">
-            <h2 className="nav-heading">Modules</h2>
-            {modules.map((item) => navLink(item, 'modules'))}
+        <label className="nav-finder">
+          <Icon name="search" size={15}/>
+          <input type="search" aria-label="Find a page" placeholder="Find a page…" ref={finder} value={filter} onChange={e => setFilter(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape' && filter) { e.stopPropagation(); setFilter(''); }
+              if (e.key === 'Enter' && filter.trim()) {
+                const first = document.querySelector('#workspace-nav nav a');
+                if (first) { e.preventDefault(); first.click(); }
+              }
+            }}/>
+        </label>
+        {pins.length > 0 && !filter && (
+          <nav aria-label="Pinned pages"><h2 className="nav-heading">Pinned</h2>
+            {pages.filter(p => pins.includes('/pages/' + p.id)).map(p => navLink(p, 'pages'))}
+            {modules.filter(p => pins.includes('/modules/' + p.id)).map(p => navLink(p, 'modules'))}
           </nav>
         )}
+        <nav aria-label="Pages">
+          <h2 className="nav-heading">Pages</h2>
+          {pages.filter(matches).map((item) => navLink(item, 'pages'))}
+        </nav>
+        {modules.some(matches) && (
+          <nav aria-label="Modules">
+            <h2 className="nav-heading">Modules</h2>
+            {modules.filter(matches).map((item) => navLink(item, 'modules'))}
+          </nav>
+        )}
+        {![...pages, ...modules].some(matches) && <p className="no-pages" role="status">No matching pages</p>}
         <div className="connection">
           <span className="connection-icon">
             <Icon name="database" size={16} />
@@ -290,6 +369,7 @@ function Workspace({ manifest, mode, onLogout }) {
           <span className="crumb-home">Workspace</span>
           <Icon name="arrow" size={12} />
           <span>{selection?.title || 'Page'}</span>
+          {selection && <button className="pin-page" onClick={togglePin} aria-label={pinned ? 'Unpin page' : 'Pin page'} aria-pressed={pinned} title={pinned ? 'Unpin page' : 'Pin page'}><Icon name="pin" size={15}/></button>}
           {selection && (
             <button
               className="refresh"

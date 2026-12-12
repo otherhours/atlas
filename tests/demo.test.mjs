@@ -107,3 +107,21 @@ test('creating an editable demo record generates both UUID identity and version'
   assert.equal(updated.row.title, 'new');
   assert.notEqual(updated.row.version, created.row.version);
 });
+
+test('range includes the lower bound and excludes the upper bound for dates and timestamp instants', async () => {
+  const dated = { ...source, fields: { ...source.fields, day: 'date' } };
+  const samples = [
+    { 'record id': 1, day: '2024-02-28', when: '2026-03-08T01:59:59.999998-05:00' },
+    { 'record id': 2, day: '2024-02-29', when: '2026-03-08T01:59:59.999999-05:00' },
+    { 'record id': 3, day: '2024-03-01', when: '2026-03-08T03:00:00-04:00' },
+    { 'record id': 4, day: '2024-03-02', when: '2026-03-08T03:00:00.000001-04:00' },
+    { 'record id': 5, day: null, when: null },
+  ];
+  const adapter = createDemoAdapter({ sources: [dated], timezone: 'Europe/Paris' }, { samples });
+  const dates = { field: 'day', op: 'range', from: '2024-02-29', until: '2024-03-02' };
+  const instants = { field: 'when', op: 'range', from: '2026-03-08T06:59:59.999999Z', until: '2026-03-08T07:00:00.000001Z' };
+  for (const filter of [dates, instants]) {
+    const result = await adapter.rows({ ...view, filters: [filter] });
+    assert.deepEqual(result.rows.map(r => r['record id']), [2, 3]);
+  }
+});

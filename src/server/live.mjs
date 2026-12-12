@@ -12,13 +12,13 @@ function isPublicKey(key) {
   const parts = key.split('.');
   if (parts.length !== 3 || !parts.every(part => /^[a-zA-Z0-9_-]+$/.test(part))) return false;
   try {
-    return JSON.parse(Buffer.from(parts[1], 'base64url').toString()).role === 'anon';
+    return JSON.parse(atob(parts[1].replaceAll('-', '+').replaceAll('_', '/'))).role === 'anon';
   } catch {
     return false;
   }
 }
 
-export function liveSettings(env) {
+export function publicLiveSettings(env) {
   let url;
   try { url = new URL(env.SUPABASE_URL); } catch { throw new Error('Set SUPABASE_URL to your project origin.'); }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -29,10 +29,15 @@ export function liveSettings(env) {
   if (!isPublicKey(env.SUPABASE_PUBLISHABLE_KEY)) {
     throw new Error('Set SUPABASE_PUBLISHABLE_KEY to a publishable key or a legacy anon key.');
   }
+  return { url: url.origin, publishableKey: env.SUPABASE_PUBLISHABLE_KEY };
+}
+
+export function liveSettings(env) {
+  const settings = publicLiveSettings(env);
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(env.ATLAS_OWNER_ID ?? '')) {
     throw new Error('ATLAS_OWNER_ID must be the UUID of an existing Supabase Auth user.');
   }
-  return { url: url.origin, publishableKey: env.SUPABASE_PUBLISHABLE_KEY };
+  return settings;
 }
 
 function upstreamError(status, writing) {
@@ -51,7 +56,8 @@ function column(name) {
 
 // PostgREST reserves unquoted query parameter names such as limit and order.
 function filterKey(name) {
-  return ['select', 'limit', 'offset', 'order', 'columns', 'on_conflict', 'and', 'or'].includes(name) ? column(name) : name;
+  const reserved = ['select', 'limit', 'offset', 'order', 'columns', 'on_conflict', 'and', 'or'];
+  return /[ -]/.test(name) || reserved.includes(name) ? column(name) : name;
 }
 
 function project(row, fields) {
@@ -74,7 +80,7 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
     let response;
     try {
       response = await fetchImpl(endpoint, {
-        ...init, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
+        ...init, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(15000),
         headers: { apikey: publishableKey, Authorization: 'Bearer ' + token, Accept: 'application/json', ...init.headers }
       });
     } catch {
@@ -155,7 +161,10 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
       params.set('select', view.select.map(column).join(','));
       params.set('order', orderedFields(view, source).map(({ field, direction }) => column(field) + '.' + direction + '.nullslast').join(','));
       for (const filter of view.filters ?? []) {
-        if (filter.op === 'today') {
+        if (filter.op === 'range') {
+          params.append(filterKey(filter.field), 'gte.' + filter.from);
+          params.append(filterKey(filter.field), 'lt.' + filter.until);
+        } else if (filter.op === 'today') {
           const { date, start, end } = todayBounds(config.timezone);
           if (source.fields[filter.field] === 'date') params.append(filterKey(filter.field), 'eq.' + date);
           else {

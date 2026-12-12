@@ -1,10 +1,11 @@
 import { open, realpath } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { matchesType } from './query.mjs';
+import {validateCatalogSnapshot} from './catalog-snapshot.mjs';
+import { compareValues, matchesType } from './query.mjs';
 
 const types = ['uuid', 'text', 'number', 'date', 'timestamp', 'boolean'];
 const slug = /^[a-z][a-z0-9_-]{0,63}$/;
-const column = /^[A-Za-z_][A-Za-z0-9_ ]{0,62}$/;
+const column = /^[A-Za-z_][A-Za-z0-9_ -]{0,62}$/;
 const reserved = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
 
 function fail(path, message) {
@@ -66,11 +67,12 @@ function validateSource(source, path) {
     name(key, path + '.fields');
     oneOf(type, types, path + '.fields.' + key);
   }
-  fields(source.identity, source.fields, path + '.identity');
   array(source.permissions, path + '.permissions');
   unique(source.permissions, path + '.permissions');
   for (const permission of source.permissions) oneOf(permission, ['read', 'create', 'update', 'delete'], path + '.permissions');
   if (!source.permissions.includes('read')) fail(path + '.permissions', 'read permission is required');
+  const readOnly = source.permissions.length === 1;
+  fields(source.identity, source.fields, path + '.identity', readOnly ? 0 : 1);
   fields(source.writable, source.fields, path + '.writable', 0);
   const canWriteFields = source.permissions.some(op => ['create', 'update'].includes(op));
   if (canWriteFields !== Boolean(source.writable.length)) fail(path + '.writable', 'list writable fields when enabling create or update');
@@ -107,19 +109,28 @@ function validateView(view, sources, path) {
   array(view.filters, path + '.filters', 0, 100);
   for (const [index, filter] of view.filters.entries()) {
     const at = path + '.filters[' + index + ']';
-    shape(filter, at, ['field', 'op'], filter?.op === 'eq' ? ['value'] : []);
+    const keys = ['field', 'op'];
+    if (filter?.op === 'eq') keys.push('value');
+    if (filter?.op === 'range') keys.push('from', 'until');
+    shape(filter, at, keys);
     fields([filter.field], src.fields, at + '.field');
-    oneOf(filter.op, ['eq', 'today'], at + '.op');
+    oneOf(filter.op, ['eq', 'today', 'range'], at + '.op');
     const type = src.fields[filter.field];
     if (filter.op === 'eq' && !matchesType(type, filter.value)) fail(at + '.value', `expected a valid ${type}`);
-    if (filter.op === 'today') oneOf(type, ['date', 'timestamp'], at + '.field');
+    if (filter.op === 'today' || filter.op === 'range') oneOf(type, ['date', 'timestamp'], at + '.field');
+    if (filter.op === 'range') {
+      for (const key of ['from', 'until']) {
+        if (!matchesType(type, filter[key])) fail(at + '.' + key, `expected a valid ${type}`);
+      }
+      if (compareValues(type, filter.from, filter.until) >= 0) fail(at + '.until', 'must be later than from');
+    }
   }
 }
 
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
   if (block.type === 'form') {
@@ -138,10 +149,24 @@ function validateBlock(block, views, sources, path) {
     shape(block, path, keys.concat('view'));
     return;
   }
-  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit']);
+  if (block.type === 'breakdown') {
+    shape(block, path, keys.concat(['view', 'group', 'value']), ['unit']);
+    const source = sources.get(view.source);
+    if (!view.select.includes(block.group) || source.fields[block.group] !== 'text') fail(path + '.group', 'expected a selected text category');
+    if (!view.select.includes(block.value) || source.fields[block.value] !== 'number') fail(path + '.value', 'expected a selected numeric amount');
+    if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
+    return;
+  }
+  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit', 'dateFormat']);
   const src = sources.get(view.source);
   if (!view.select.includes(block.x) || !view.select.includes(block.y)) fail(path, 'axes must be selected in the view');
-  oneOf(src.fields[block.x], ['date', 'timestamp'], path + '.x');
+  if (block.dateFormat !== undefined) {
+    oneOf(block.dateFormat, ['iso-or-english-month'], path + '.dateFormat');
+    oneOf(src.fields[block.x], ['text'], path + '.x');
+    if (view.limit !== undefined) fail(path + '.view', 'choose a view without a row limit for a text date axis');
+  } else {
+    oneOf(src.fields[block.x], ['date', 'timestamp'], path + '.x');
+  }
   oneOf(src.fields[block.y], ['number'], path + '.y');
   if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
 }
@@ -171,7 +196,7 @@ function checkKeys(json, path) {
   }
 }
 
-async function readConfigFile(root, file) {
+async function readConfigFile(root, file, optional = false) {
   let handle;
   try {
     const path = await realpath(join(root, file));
@@ -186,11 +211,17 @@ async function readConfigFile(root, file) {
     checkKeys(raw, file);
     return value;
   } catch (error) {
+    if (optional && error.code === 'ENOENT') return undefined;
     if (error.code) fail(file, 'could not open this configuration file');
     throw error;
   } finally {
     await handle?.close();
   }
+}
+
+export async function loadCatalogSnapshot(dir, config) {
+  const raw = await readConfigFile(await realpath(dir), 'catalog.json', true);
+  return raw === undefined ? null : validateCatalogSnapshot(raw,config);
 }
 
 export async function loadConfig(dir) {
@@ -218,9 +249,10 @@ export async function loadConfig(dir) {
   for (const id of config.pages) {
     const path = 'pages/' + id + '.json';
     const page = await readConfigFile(root, path);
-    shape(page, path, ['id', 'title', 'blocks'], ['description']);
+    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout']);
     if (page.id !== id) fail(path + '.id', 'must match page filename');
     label(page.title, path + '.title');
+    if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections'], path + '.layout');
     if (page.description !== undefined) label(page.description, path + '.description', 1000);
     array(page.blocks, path + '.blocks');
     page.blocks.forEach((block, i) => validateBlock(block, views, sources, path + '.blocks[' + i + ']'));
@@ -230,10 +262,4 @@ export async function loadConfig(dir) {
   return { ...config, pages };
 }
 
-export function publicManifest(config, mode) {
-  const sources = config.sources.map(({ id, label, fields, identity, versionField, permissions, writable }) => ({
-    id, label: label || id, fields, identity, ...(versionField ? { versionField } : {}), permissions, writable,
-  }));
-  const views = config.views.map(({ id, source, select, limit }) => ({ id, source, select, ...(limit ? { limit } : {}) }));
-  return { version: config.version, title: config.title, timezone: config.timezone, home: config.home, pages: config.pages, mode, sources, views };
-}
+export {publicManifest} from './manifest.mjs';

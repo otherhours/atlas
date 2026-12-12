@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {open,realpath} from 'node:fs/promises';
 import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {loadConfig} from './config.mjs';
+import {loadConfig, loadCatalogSnapshot} from './config.mjs';
 import {createDemoAdapter} from './demo.mjs';
 import {createLiveAdapter, liveSettings} from './live.mjs';
 import {createModules} from '../modules/index.mjs';
@@ -38,12 +38,17 @@ export async function createApp(env, {fetchImpl=fetch, now=()=>new Date()} = {})
   const mode = env.ATLAS_MODE;
   if (!['demo','supabase'].includes(mode)) throw new Error('Set ATLAS_MODE to demo or supabase.');
   if (mode === 'supabase' && !env.ATLAS_CONFIG_DIR) throw new Error('Set ATLAS_CONFIG_DIR for your real workspace.');
-  const dir = resolve(env.ATLAS_CONFIG_DIR || resolve(root,'examples/demo'));
+  const dir = resolve(env.ATLAS_CONFIG_DIR || resolve(root,'examples/workspace'));
   const config = await loadConfig(dir);
   const session = mode === 'supabase' ? {mode,...liveSettings(env)} : {mode};
   const adapter = mode === 'supabase' ? createLiveAdapter(config,env,fetchImpl) :
     createDemoAdapter(config,await readSeed(dir,config,now()),{now});
-  return handler({config,adapter,session,modules:createModules(env,fetchImpl),dist:resolve(root,'dist')});
+  const fullWorkspace = config.sources.some(source => source.relation === 'atlas_workspace_weights') ||
+    dir === resolve(root, 'examples/workspace');
+  const moduleEnv = mode === 'demo' && fullWorkspace ? {ATLAS_DEMO_MODULES:'1', ...env} : env;
+  const catalogSnapshot = mode === 'supabase' ? await loadCatalogSnapshot(dir,config) : null;
+  const modules = createModules(moduleEnv,fetchImpl,{workspaceConfig:fullWorkspace ? config : undefined, catalogSnapshot});
+  return handler({config,adapter,session,modules,dist:resolve(root,'dist')});
 }
 
 async function start() {

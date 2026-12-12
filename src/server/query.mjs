@@ -29,6 +29,22 @@ export function matchesType(type, value) {
   }
 }
 
+export function timestampParts(value) {
+  const digits = value.match(/\.(\d+)/)?.[1] || '';
+  const micros = Number(digits.padEnd(6, '0').slice(3, 6));
+  return [Date.parse(value), micros];
+}
+
+export function compareValues(type, left, right) {
+  if (type === 'timestamp') {
+    const [leftTime, leftMicros] = timestampParts(left);
+    const [rightTime, rightMicros] = timestampParts(right);
+    return leftTime - rightTime || leftMicros - rightMicros;
+  }
+  if (type === 'uuid') return left.toLowerCase().localeCompare(right.toLowerCase(), 'en');
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function validateRecord(source, record) {
   if (!source.permissions.includes('create')) throw requestError('This source is read only.', 403);
   return validateChanges(source, record);
@@ -73,7 +89,9 @@ export function normalizePage(view, { offset = 0, limit = Math.min(50, view.limi
 
 export function orderedFields(view, source) {
   const order = [...view.order];
-  for (const field of source.identity) {
+  // Tied rows without keys can only be distinguished by visible values.
+  const tieBreakers = source.identity.length ? source.identity : view.select;
+  for (const field of tieBreakers) {
     if (!order.some(item => item.field === field)) order.push({ field, direction: 'asc' });
   }
   return order;

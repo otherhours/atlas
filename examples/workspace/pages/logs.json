@@ -1,0 +1,37 @@
+{
+  "id": "logs",
+  "title": "Logs",
+  "description": "Studio decisions, events and notes from morning planning.",
+  "blocks": [
+    {
+      "id": "decisions",
+      "type": "table",
+      "title": "Decision log",
+      "view": "all-decisions"
+    },
+    {
+      "id": "log-decision",
+      "type": "form",
+      "title": "Record a decision",
+      "source": "decisions",
+      "action": "create",
+      "fields": [
+        "decided_on",
+        "decision",
+        "reason"
+      ]
+    },
+    {
+      "id": "events",
+      "type": "table",
+      "title": "Event log",
+      "view": "events"
+    },
+    {
+      "id": "notes",
+      "type": "table",
+      "title": "Morning notes",
+      "view": "saved-notes"
+    }
+  ]
+}

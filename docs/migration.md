@@ -1,18 +1,22 @@
 # Moving an existing workspace to Atlas
 
-An operator can adapt an existing Supabase schema in place. The reference build exercises Weight, a composite Morning planning page, selected records, an independent Running installation, and a Studio profile with seven ordinary workflows. The table below identifies candidate mappings for a previous installation. It is a migration checklist. Treat every live parity claim as unverified until the operator checks it against their own data.
+Atlas can display an existing Supabase schema through a private configuration. The [full example workspace](workspace.md) uses ten fictional sources to exercise eight ordinary pages, including Morning planning, plus two optional integrations. The table lists what each Wick screen maps to and what to check before moving an existing installation. Actual account access, data, and privately configured integrations require separate verification.
 
-| Previous screen | Starting point | Check before cutover |
+| Wick URL | Current example route | Behavior and migration work |
 | --- | --- | --- |
-| Weight | Measurement form, history and line chart | Map date, units and precision. Compare chart range, missing dates, any smoothing, ordering and same-day behavior. |
-| People | People sample with guarded updates to approved columns | Verify the real primary key and a database-managed revision before granting updates. Review private details, history, check-in actions and delete requirements separately. |
-| Finance | One block per account, transaction, purchase or subscription view | Verify signs, zero values, currency, nulls and date sorting. Begin with read-only imports. |
-| Data | Explicit views over work items and task records | Reconcile source names, status values, timezone and due dates. |
-| Movies | A watchlist table | Verify optional descriptions, ordering, notes and detail fields. |
-| Logs | Independent decisions and events views | Verify chronology and how missing dates and long notes display. |
-| All tables | A Records page composed of individually approved views | Inventory required tables and fields. The sample Records page includes only two selected views. |
-| Database Map | Specialized schema visualization | Treat discovery, cross-project relationships and privileged metadata access as a separate integration milestone. |
-| CI/CD | Specialized project and pipeline integration | Check project allowlisting, provenance, freshness and read authorization separately. |
+| `/apps/weight` | `/pages/weight` | Add a decimal measurement, see the trend, and browse history. Match the unit to the source. Wick's seven-measurement average and same-date replacement were specific to the old view. A duplicate date in the example live schema returns a conflict. |
+| `/apps/people` | `/pages/people` | Create, inspect and edit contacts. Updates and deletes require a verified key and database-managed revision. The example records last-contact dates. A cadence-based check-in reminder needs an operator-specific implementation. |
+| `/apps/finance` | `/pages/finance` | Compare balances, transactions, spending by category and renewals. The sample uses USD and negative debits. Add a separate view and section for Amazon purchases if your installation keeps them in their own relation. |
+| `/apps/work` | `/pages/work` | The Data page shows the task list and work due today. Map separate imported Build, Create or Manage tables to additional sources and blocks as needed. |
+| `/apps/movies` | `/pages/movies` | Record films and viewing notes, inspect details and browse the list. Map the source's status values and field types. |
+| `/apps/logs` | `/pages/logs` | Write decisions, inspect prior events, and read notes entered on Morning planning. Confirm how the existing installation orders rows with matching dates. |
+| `/apps/tables` | `/pages/tables` | Choose among all ten configured sources in the example. Each section binds a selected view. Put each additional permitted relation in the operator's config explicitly. |
+| `/apps/schema` | `/modules/database-map` | Search relation metadata and follow relationships. The real connector inspects one configured project and schema. Existing cross-project discovery or cross-schema navigation needs a separate migration decision. |
+| `/apps/gitlab` | `/modules/ci-cd` | Inspect selected projects' default-branch pipelines, jobs and recent deployments. Configure the GitLab project IDs and read credential, then test the projects on the owner's signed-in installation. |
+
+### Preserve bookmarks
+
+Routes above are for the full example. A different configuration can use different page IDs. Update existing bookmarks and any Raybin launcher URL after verifying your installation. For an installation where the old URLs must continue to work, configure exact redirects at its reverse proxy using the verified mapping. Translate old `?table=` selections to each configured section ID individually. For example, the full workspace opens subscriptions at `/pages/finance?section=subscriptions` and morning notes at `/pages/tables?section=morning-notes`. The public demo includes a redirect for its earlier `/pages/records` link. Wick's old launch-token fragments, favorites and table-selection parameters have installation-specific meaning.
 
 ## Prepare and rehearse
 

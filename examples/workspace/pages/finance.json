@@ -1,0 +1,35 @@
+{
+  "id": "finance",
+  "title": "Finance",
+  "description": "Account balances, transactions and upcoming renewals in US dollars.",
+  "blocks": [
+    {
+      "id": "accounts",
+      "type": "table",
+      "title": "Account balances",
+      "view": "accounts"
+    },
+    {
+      "id": "purchases",
+      "type": "table",
+      "title": "Transactions",
+      "view": "spending"
+    },
+    {
+      "id": "categories",
+      "type": "breakdown",
+      "title": "Spending by category",
+      "view": "purchases",
+      "group": "category",
+      "value": "amount_usd",
+      "unit": "USD"
+    },
+    {
+      "id": "subscriptions",
+      "type": "table",
+      "title": "Upcoming renewals",
+      "view": "subscriptions"
+    }
+  ],
+  "layout": "sections"
+}
