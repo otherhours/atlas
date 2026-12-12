@@ -20,7 +20,7 @@ function hasIdentity(source, record) {
   return source.identity.every(field => record[field] != null);
 }
 
-function identity(source, record) {
+export function demoRowKey(source, record) {
   return JSON.stringify(source.identity.map(key => {
     const value = record[key];
     if (source.fields[key] === 'uuid') return value.toLowerCase();
@@ -29,7 +29,7 @@ function identity(source, record) {
   }));
 }
 
-export function createDemoAdapter(config, seed, { now = () => new Date(), persistCreate } = {}) {
+export function createDemoAdapter(config, seed, { now = () => new Date(), persistChange } = {}) {
   if (!seed || typeof seed !== 'object' || Array.isArray(seed)) throw new Error('Demo seed must be an object keyed by source ID.');
   const sources = new Map(config.sources.map(s => [s.id, s]));
   const data = new Map();
@@ -46,7 +46,7 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
         if (!Object.hasOwn(source.fields, field) || (value !== null && !matchesType(source.fields[field], value))) throw new Error(`Bad field in demo seed for ${source.id}.`);
       }
       if (source.versionField && !matchesType('uuid', row[source.versionField])) throw new Error(`Missing UUID version in demo seed for ${source.id}.`);
-      const key = identity(source, row);
+      const key = demoRowKey(source, row);
       if (identities.has(key)) throw new Error(`Duplicate identity in demo seed for ${source.id}.`);
       identities.add(key);
     }
@@ -55,8 +55,8 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
 
   function findCurrentRecord(source, key, version) {
     const records = data.get(source.id);
-    const target = identity(source, key);
-    const index = records.findIndex(row => identity(source, row) === target);
+    const target = demoRowKey(source, key);
+    const index = records.findIndex(row => demoRowKey(source, row) === target);
     if (index < 0 || records[index][source.versionField].toLowerCase() !== version.toLowerCase()) {
       throw requestError('Record changed or is no longer available. Refresh and retry.', 409);
     }
@@ -102,9 +102,9 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
       if (source.versionField) row[source.versionField] = globalThis.crypto.randomUUID();
       if (!hasIdentity(source, row)) throw requestError('Provide all non-generated identity fields.', 422);
       const records = data.get(source.id);
-      const key = identity(source, row);
-      if (records.some(item => identity(source, item) === key)) throw requestError('A record with this identity already exists.', 409);
-      persistCreate?.(source, row);
+      const key = demoRowKey(source, row);
+      if (records.some(item => demoRowKey(source, item) === key)) throw requestError('A record with this identity already exists.', 409);
+      persistChange?.(source, key, row);
       records.push(row);
       return { row: { ...row } };
     },
@@ -112,12 +112,14 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
       const valid = validateMutation(source, 'update', key, version, changes);
       const { records, index } = findCurrentRecord(source, valid.identity, valid.version);
       const row = { ...records[index], ...valid.changes, [source.versionField]: globalThis.crypto.randomUUID() };
+      persistChange?.(source, demoRowKey(source, row), row);
       records[index] = row;
       return { row: { ...row } };
     },
     async remove(source, key, version) {
       const valid = validateMutation(source, 'delete', key, version);
       const { records, index } = findCurrentRecord(source, valid.identity, valid.version);
+      persistChange?.(source, demoRowKey(source, records[index]), null);
       records.splice(index, 1);
       return { deleted: true };
     },

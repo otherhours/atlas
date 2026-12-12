@@ -12,7 +12,7 @@ function isPublicKey(key) {
   const parts = key.split('.');
   if (parts.length !== 3 || !parts.every(part => /^[a-zA-Z0-9_-]+$/.test(part))) return false;
   try {
-    return JSON.parse(Buffer.from(parts[1], 'base64url').toString()).role === 'anon';
+    return JSON.parse(atob(parts[1].replaceAll('-', '+').replaceAll('_', '/'))).role === 'anon';
   } catch {
     return false;
   }

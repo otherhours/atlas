@@ -1,6 +1,6 @@
 # Atlas
 
-Atlas is a self-hosted visual workspace for Supabase. Compose tables, charts and forms into pages using JSON files you keep in your own directory. A page can bring together several sources. The **Morning planning** example shows open tasks due today, the latest three decisions, and a form that writes a morning note.
+Atlas is a configurable visual workspace for Supabase. Run the app on Cloudflare Pages or on your own Node server. Compose tables, charts and forms into pages using JSON files you keep in your own directory. A page can bring together several sources. The **Morning planning** example shows open tasks due today, the latest three decisions, and a form that writes a morning note.
 
 ## Run the demo
 
@@ -12,7 +12,7 @@ npm run build
 npm run start:demo
 ```
 
-Open **http://127.0.0.1:4173**. Weight, Morning planning and Records share fictional in-memory records. Demo changes last until the process stops. No login or database account is needed. To try the same build with different pages, stop the process and run one of the following:
+Open **http://127.0.0.1:4173**. The full example includes Morning planning, Weight, People, Finance, Data, Movies, Logs, All tables, Database Map and CI/CD. Create a note in Morning planning and open Logs to see it. Use Finance’s section picker to switch between account balances, spending by category and renewals. Demo changes last until the process stops. No login or database account is needed. To try the same build with different pages, stop the process and run one of the following:
 
 ```sh
 ATLAS_CONFIG_DIR=examples/running npm run start:demo
@@ -23,7 +23,7 @@ Studio includes seven configured pages. The optional Database Map and CI/CD modu
 
 ## Cloudflare Pages demo
 
-The Pages build runs the fictional demo workspace in the visitor’s browser. Changes are scoped to the tab. It needs no Supabase account, API key, Pages Function or Node server at runtime. The authenticated self-hosted installation uses the separate server build below.
+The [public Atlas site](https://otherhours-atlas.pages.dev/) runs the complete fictional workspace in the visitor’s browser. Changes are scoped to the tab. It needs no Supabase account, API key, Pages Function or Node server at runtime. The authenticated self-hosted installation uses the separate server build below.
 
 Build with Node 24.15 or newer in the Node 24 LTS line:
 
@@ -34,6 +34,10 @@ npm run test:pages
 ```
 
 Deploy the contents of `dist-pages/` to a Cloudflare Pages project. For a Git-connected Pages build, use `npm run build:pages` as the build command and `dist-pages` as the output directory. Direct navigation to `/pages/morning-planning` works with Pages' single-page application routing.
+
+## Run a private workspace on Cloudflare Pages
+
+The private build uses the same UI with a Cloudflare Pages Worker that checks the signed-in operator before accessing data. The public demo and a private workspace can be deployed to separate Pages projects. See the [operator and connection guide](docs/live-pages.md).
 
 ## Use Docker
 

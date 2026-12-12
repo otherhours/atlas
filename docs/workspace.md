@@ -1,0 +1,58 @@
+# The Atlas workspace
+
+The workspace in `examples/workspace` puts eight configurable pages and two optional modules in one installation. It follows a fictional print studio through a week of work. Contacts, films, finances and measurements are invented.
+
+## Try it locally
+
+From the repository root with Node 24.15 or newer in the Node 24 line:
+
+```sh
+npm ci
+npm run config:check -- examples/workspace
+npm run build
+ATLAS_CONFIG_DIR=examples/workspace ATLAS_DEMO_MODULES=1 npm run start:demo
+```
+
+Open [the local workspace](http://127.0.0.1:4173). A local demo process keeps edits in memory until it stops. Fixture dates advance relative to the workspace's local calendar day.
+
+| Page | Try this |
+| --- | --- |
+| Weight | Add a measurement in kilograms. Compare the trend with the dated history. |
+| Morning planning | See open work due today in New York, read the three latest decisions and save a morning note. The note also appears in Logs. |
+| People | Create a contact and edit their discipline. If someone else edits the same record, review the current values before saving again. |
+| Finance | Switch between account balances, transactions, signed spending totals by category, and upcoming renewals. All amounts are USD. |
+| Data | Browse the complete task list. Compare it with the due-today view that also powers Morning planning. |
+| Movies | Add a film, its watching status and a viewing note to the film list. |
+| Logs | Record a studio decision, browse past events and review morning notes. |
+| All tables | Choose one of the ten sources to inspect the fields that the operator configured for display. |
+| Database Map | Inspect relation metadata and follow declared relationships. In this workspace, transactions and subscriptions refer to accounts. |
+| CI/CD | Browse the configured projects' pipeline, job and deployment information. Demo records are synthetic. |
+
+To change the workspace, copy its directory, edit the pages or source mappings, run `npm run config:check -- /path/to/your-copy`, and restart with `ATLAS_CONFIG_DIR` pointing to that copy. Display blocks can share a view across pages. For example, both Morning planning and Logs read the same saved notes. Removing a page from the configuration leaves the source records in place.
+
+## Connect a disposable Supabase project
+
+A real workspace uses the Supabase Data API with the authenticated operator's permissions. The install script creates ten new, prefixed relations in the `public` schema and grants column-level access to the configured operations. Applying it requires an administrator. Atlas never runs this script on startup.
+
+1. In a fresh disposable Supabase project, create an email/password Auth user and note its UUID. Use an email-confirmed account that can sign in.
+2. Open [disposable-schema.sql](../examples/workspace/disposable-schema.sql) in that project's SQL editor. Replace the single `REPLACE_WITH_DISPOSABLE_OWNER_UUID` placeholder with the Auth user's UUID. For fictional starter rows, also change `set_config('atlas.workspace_include_fixtures', 'false', true)` to `set_config('atlas.workspace_include_fixtures', 'true', true)`. The default creates empty tables.
+3. Run the entire script once. One transaction creates the tables, grants and owner-scoped policies together. A collision with an existing relation stops the transaction. The write-enabled People table assigns and advances its version in PostgreSQL.
+4. Create an untracked environment file outside the checkout containing the settings below. Use the project's public/publishable key. Supply the exact same Auth user UUID as in the SQL. Keep server credentials out of the example configuration and browser bundle.
+
+```dotenv
+ATLAS_MODE=supabase
+ATLAS_CONFIG_DIR=/absolute/path/to/examples/workspace
+ATLAS_OWNER_ID=REPLACE_WITH_DISPOSABLE_OWNER_UUID
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+5. Start the built server and sign in:
+
+```sh
+node --env-file=/absolute/path/to/atlas.env src/server/main.mjs
+```
+
+Verify a new note in both Morning planning and Logs, then restart Atlas and check that it is still there. To try optimistic concurrency, open a contact in two tabs, save in one, then try to save the older draft in the other. The second edit should require a refresh. Imported finance and work records are read-only in this configuration. Optional live integrations have their own operator settings. [Module setup](modules.md)
+
+For a disposable database initialized with starter rows and a second Auth user, run [the role checks](../examples/workspace/check-access.sql) as administrator. The checks switch database roles, test access to all ten relations and exercise all five writable sources. They roll back their test rows. Verify real sign-in and the Atlas HTTP path separately when connecting a hosted installation.

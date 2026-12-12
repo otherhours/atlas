@@ -11,7 +11,7 @@ async function send(app, url, {method='GET', value, headers={}}={}) {
   if (result.headers['Content-Type']?.startsWith('application/json')) result.json=JSON.parse(result.body);
   return result;
 }
-const demo = {ATLAS_MODE:'demo',ATLAS_DEMO_MODULES:'1'};
+const demo = {ATLAS_MODE:'demo',ATLAS_DEMO_MODULES:'1',ATLAS_CONFIG_DIR:'examples/demo'};
 
 test('route through a composite page, submit a morning note, and read it from another page',async()=>{
   const app=await createApp(demo,{fetchImpl:()=>assert.fail('demo made an upstream call')});

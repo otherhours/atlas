@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "title": "Atlas",
+  "timezone": "America/New_York",
+  "home": "weight",
+  "sources": [
+    {
+      "id": "weights",
+      "label": "Weight measurements",
+      "schema": "public",
+      "relation": "atlas_workspace_weights",
+      "fields": {
+        "id": "uuid",
+        "measured_on": "date",
+        "weight_kg": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "measured_on",
+        "weight_kg"
+      ]
+    },
+    {
+      "id": "collaborators",
+      "label": "People",
+      "schema": "public",
+      "relation": "atlas_workspace_collaborators",
+      "fields": {
+        "id": "uuid",
+        "contact_name": "text",
+        "discipline": "text",
+        "last_contact": "date",
+        "version_id": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "contact_name",
+        "discipline",
+        "last_contact"
+      ],
+      "versionField": "version_id"
+    },
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "schema": "public",
+      "relation": "atlas_workspace_accounts",
+      "fields": {
+        "id": "uuid",
+        "account": "text",
+        "balance_usd": "number",
+        "as_of": "date"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "spending",
+      "label": "Transactions",
+      "schema": "public",
+      "relation": "atlas_workspace_spending",
+      "fields": {
+        "id": "uuid",
+        "posted_on": "date",
+        "description": "text",
+        "category": "text",
+        "amount_usd": "number",
+        "account_id": "uuid",
+        "direction": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "subscriptions",
+      "label": "Subscriptions",
+      "schema": "public",
+      "relation": "atlas_workspace_subscriptions",
+      "fields": {
+        "id": "uuid",
+        "service": "text",
+        "cycle": "text",
+        "next_charge": "date",
+        "cost_usd": "number",
+        "account_id": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "work-items",
+      "label": "Work items",
+      "schema": "public",
+      "relation": "atlas_workspace_work_items",
+      "fields": {
+        "id": "uuid",
+        "task": "text",
+        "due_at": "timestamp",
+        "status": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "movies",
+      "label": "Movies",
+      "schema": "public",
+      "relation": "atlas_workspace_movies",
+      "fields": {
+        "id": "uuid",
+        "film": "text",
+        "state": "text",
+        "viewing_note": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "film",
+        "state",
+        "viewing_note"
+      ]
+    },
+    {
+      "id": "decisions",
+      "label": "Decisions",
+      "schema": "public",
+      "relation": "atlas_workspace_decisions",
+      "fields": {
+        "id": "uuid",
+        "decided_on": "date",
+        "decision": "text",
+        "reason": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "decided_on",
+        "decision",
+        "reason"
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "schema": "public",
+      "relation": "atlas_workspace_events",
+      "fields": {
+        "id": "uuid",
+        "held_on": "date",
+        "event": "text",
+        "outcome": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "morning-notes",
+      "label": "Morning notes",
+      "schema": "public",
+      "relation": "atlas_workspace_morning_notes",
+      "fields": {
+        "id": "uuid",
+        "written_on": "date",
+        "priority": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create"
+      ],
+      "writable": [
+        "written_on",
+        "priority"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "weight-history",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "weight-series",
+      "source": "weights",
+      "select": [
+        "measured_on",
+        "weight_kg"
+      ],
+      "order": [
+        {
+          "field": "measured_on",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "work-today",
+      "source": "work-items",
+      "select": [
+        "task",
+        "due_at",
+        "status"
+      ],
+      "order": [
+        {
+          "field": "due_at",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ],
+      "filters": [
+        {
+          "field": "due_at",
+          "op": "today"
+        },
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "Open"
+        }
+      ]
+    },
+    {
+      "id": "latest-decisions",
+      "source": "decisions",
+      "select": [
+        "decided_on",
+        "decision",
+        "reason"
+      ],
+      "order": [
+        {
+          "field": "decided_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ],
+      "limit": 3
+    },
+    {
+      "id": "all-work",
+      "source": "work-items",
+      "select": [
+        "task",
+        "due_at",
+        "status"
+      ],
+      "order": [
+        {
+          "field": "due_at",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "saved-notes",
+      "source": "morning-notes",
+      "select": [
+        "written_on",
+        "priority"
+      ],
+      "order": [
+        {
+          "field": "written_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "collaborators",
+      "source": "collaborators",
+      "select": [
+        "contact_name",
+        "discipline",
+        "last_contact",
+        "version_id",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "contact_name",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "source": "accounts",
+      "select": [
+        "account",
+        "balance_usd",
+        "as_of"
+      ],
+      "order": [
+        {
+          "field": "account",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "spending",
+      "source": "spending",
+      "select": [
+        "posted_on",
+        "description",
+        "category",
+        "amount_usd"
+      ],
+      "order": [
+        {
+          "field": "posted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "source": "subscriptions",
+      "select": [
+        "service",
+        "cycle",
+        "next_charge",
+        "cost_usd"
+      ],
+      "order": [
+        {
+          "field": "next_charge",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "watchlist",
+      "source": "movies",
+      "select": [
+        "film",
+        "state",
+        "viewing_note"
+      ],
+      "order": [
+        {
+          "field": "film",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "all-decisions",
+      "source": "decisions",
+      "select": [
+        "decided_on",
+        "decision",
+        "reason"
+      ],
+      "order": [
+        {
+          "field": "decided_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "source": "events",
+      "select": [
+        "held_on",
+        "event",
+        "outcome"
+      ],
+      "order": [
+        {
+          "field": "held_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "source": "spending",
+      "select": [
+        "category",
+        "amount_usd"
+      ],
+      "order": [
+        {
+          "field": "posted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ],
+      "filters": [
+        {
+          "field": "direction",
+          "op": "eq",
+          "value": "Debit"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "weight",
+    "morning-planning",
+    "people",
+    "finance",
+    "work",
+    "movies",
+    "logs",
+    "tables"
+  ]
+}

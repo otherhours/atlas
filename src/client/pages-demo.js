@@ -1,40 +1,67 @@
 import example from 'virtual:atlas-pages-example';
-import {createDemoAdapter} from '../server/demo.mjs';
+import {createDemoAdapter, demoRowKey} from '../server/demo.mjs';
 import {alignFixtureDates} from '../server/seed-dates.mjs';
 
-const key = 'atlas.pages.demo.v1';
+const storageKey = 'atlas.pages.workspace.v1';
 const {config, manifest} = example;
 let adapter;
+
+function restoreRows(seed, saved) {
+  const restored = {...seed};
+  for (const [id, entries] of Object.entries(saved)) {
+    const source = config.sources.find(item => item.id === id);
+    if (!source || !Array.isArray(entries) || entries.length > 500) throw new Error('Invalid saved workspace.');
+    const rows = new Map((seed[id] || []).map(row => [demoRowKey(source, row), row]));
+    for (const [key, row] of entries) {
+      if (typeof key !== 'string') throw new Error('Invalid saved identity.');
+      if (row === null) rows.delete(key);
+      else if (demoRowKey(source, row) === key) rows.set(key, row);
+      else throw new Error('Invalid saved record.');
+    }
+    restored[id] = [...rows.values()];
+  }
+  return restored;
+}
+
+function readChanges() {
+  const current = sessionStorage.getItem(storageKey);
+  if (current !== null) return JSON.parse(current);
+  // The original preview stored only newly created measurements and morning notes.
+  const previous = JSON.parse(sessionStorage.getItem('atlas.pages.demo.v1') || '{}');
+  const migrated = {};
+  for (const source of config.sources) {
+    const rows = previous?.[source.id];
+    if (Array.isArray(rows)) migrated[source.id] = rows.map(row => [demoRowKey(source, row), row]);
+  }
+  return migrated;
+}
 
 function rowsAdapter() {
   if (adapter) return adapter;
   const seed = alignFixtureDates(structuredClone(example.seed), config, example.anchor, new Date());
   let saved = {};
-  try {
-    const raw = sessionStorage.getItem(key);
-    if (raw) saved = JSON.parse(raw);
-  } catch {
-    // Read-only browsing remains available if session storage is unavailable.
-  }
-  const combined = {...seed};
-  for (const source of config.sources) {
-    if (Array.isArray(saved?.[source.id])) combined[source.id] = [...(seed[source.id] || []), ...saved[source.id]];
-  }
-  function persistCreate(source, row) {
-    const next = {...saved, [source.id]: [...(saved?.[source.id] || []), row]};
+
+  // Store each changed row once. Unmodified fictional records keep their relative dates.
+  function persistChange(source, key, row) {
+    const changes = new Map(saved[source.id]);
+    changes.set(key, row);
+    if (changes.size > 500) throw new Error('This tab has reached the demo limit of 500 changed records per source.');
+    const next = {...saved, [source.id]: [...changes]};
     try {
-      sessionStorage.setItem(key, JSON.stringify(next));
+      sessionStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       throw new Error('Unable to save to this tab. Free some browser storage and try again.');
     }
     saved = next;
   }
   try {
-    adapter = createDemoAdapter(config, combined, {persistCreate});
+    saved = readChanges();
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid saved workspace.');
+    adapter = createDemoAdapter(config, restoreRows(seed, saved), {persistChange});
   } catch {
-    // A stale, incompatible saved fixture must not break the public demo.
+    // Older or corrupted fixtures must not prevent loading the synthetic workspace.
     saved = {};
-    adapter = createDemoAdapter(config, seed, {persistCreate});
+    adapter = createDemoAdapter(config, seed, {persistChange});
   }
   return adapter;
 }
@@ -50,7 +77,11 @@ export async function api(path, options = {}) {
   const method = options.method || 'GET';
   if (method === 'GET' && url.pathname === '/api/manifest') return manifest;
   const [, prefix, kind, id, resource, extra] = url.pathname.split('/');
-  if (prefix !== 'api' || resource !== 'rows' || extra !== undefined) throw new Error('Unknown demo route.');
+  if (prefix !== 'api' || extra !== undefined) throw new Error('Unknown demo route.');
+  if (method === 'GET' && kind === 'modules' && resource === undefined && Object.hasOwn(example.modules, id)) {
+    return structuredClone(example.modules[id]);
+  }
+  if (resource !== 'rows') throw new Error('Unknown demo route.');
   if (method === 'GET' && kind === 'views') {
     const view = config.views.find(view => view.id === id);
     if (!view) throw new Error('Unknown demo view.');
@@ -61,10 +92,14 @@ export async function api(path, options = {}) {
     }
     return rowsAdapter().rows(view, page);
   }
-  if (method === 'POST' && kind === 'sources') {
+  if (kind === 'sources') {
     const source = config.sources.find(source => source.id === id);
     if (!source) throw new Error('Unknown demo source.');
-    return rowsAdapter().create(source, JSON.parse(options.body).record);
+    const {record, identity, version, changes} = JSON.parse(options.body || '{}');
+    const store = rowsAdapter();
+    if (method === 'POST') return store.create(source, record);
+    if (method === 'PATCH') return store.update(source, identity, version, changes);
+    if (method === 'DELETE') return store.remove(source, identity, version);
   }
   throw new Error('This demo does not support that operation.');
 }

@@ -155,6 +155,46 @@
           "uniqueItems": true
         }
       }
+    },
+    "breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "group",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "breakdown"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "group": {
+          "description": "Selected date or timestamp field.",
+          "$ref": "#/$defs/column"
+        },
+        "value": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
     }
   },
   "type": "object",
@@ -191,9 +231,18 @@
           },
           {
             "$ref": "#/$defs/form"
+          },
+          {
+            "$ref": "#/$defs/breakdown"
           }
         ]
       }
+    },
+    "layout": {
+      "enum": [
+        "dashboard",
+        "sections"
+      ]
     }
   }
 }

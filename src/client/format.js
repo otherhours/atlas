@@ -1,8 +1,83 @@
+const fieldUnits = new Map([
+  ['usd', 'USD'],
+  ['eur', 'EUR'],
+  ['gbp', 'GBP'],
+  ['cad', 'CAD'],
+  ['kg', 'kg'],
+  ['lb', 'lb'],
+  ['lbs', 'lb'],
+  ['km', 'km'],
+  ['cm', 'cm'],
+  ['mm', 'mm'],
+]);
+const acronyms = new Set(['id', 'uuid', 'url', 'api', 'utc', 'isbn', 'sku']);
+
 export function fieldLabel(name) {
-  const text = String(name ?? '')
-    .replace(/[_-]+/g, ' ')
-    .replace(/([a-z])([A-Z])/g, '$1 $2');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  const words = String(name ?? '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .split(/[ _-]+/)
+    .filter(Boolean);
+  const unit =
+    words.length > 1 ? fieldUnits.get(words.at(-1).toLowerCase()) : null;
+  if (unit) words.pop();
+  const label = words
+    .map((word, i) => {
+      if (acronyms.has(word.toLowerCase())) return word.toUpperCase();
+      return i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+    })
+    .join(' ');
+  return unit ? label + ' (' + unit + ')' : label;
+}
+
+export function isTechnicalField(name, source) {
+  return (
+    source.fields[name] === 'uuid' ||
+    name === source.versionField ||
+    (source.identity?.includes(name) && /(?:^|_)id$/i.test(name))
+  );
+}
+
+export function recordTitle(row, fields, types, timeZone) {
+  const textFields = fields.filter(
+    (key) => types[key] === 'text' && String(row[key] ?? '').trim(),
+  );
+  const nameField =
+    textFields.find((key) => /(?:^|[_ -])(title|name|label)$/i.test(key)) ??
+    textFields[0];
+  if (nameField) {
+    const title = String(row[nameField]).trim();
+    return title.length > 100 ? title.slice(0, 99).trimEnd() + '…' : title;
+  }
+  return (
+    fields
+      .filter((key) => types[key] !== 'uuid' && row[key] != null)
+      .slice(0, 2)
+      .map((key) => displayValue(row[key], types[key], timeZone))
+      .join(' · ') || 'Record details'
+  );
+}
+
+export function normalizeSearch(value) {
+  return String(value)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase()
+    .trim();
+}
+
+const textOrder = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: 'base',
+});
+export function compareValues(a, b, type, direction) {
+  const missing = (value) => value == null || value === '';
+  if (missing(a) || missing(b)) return Number(missing(a)) - Number(missing(b));
+  let order;
+  if (type === 'number' || type === 'boolean') order = Number(a) - Number(b);
+  else if (type === 'date' || type === 'timestamp')
+    order = dateValue(a, type) - dateValue(b, type);
+  else order = textOrder.compare(String(a), String(b));
+  return direction === 'descending' ? -order : order;
 }
 
 export function dateValue(value, type) {
@@ -38,7 +113,9 @@ export function displayValue(value, type, timeZone) {
     return displayDate(value, type, timeZone);
   if (type === 'boolean') return value ? 'Yes' : 'No';
   if (type === 'number' && Number.isFinite(Number(value)))
-    return formatNumber(Number(value));
+    return new Intl.NumberFormat(undefined, {
+      maximumSignificantDigits: 17,
+    }).format(Number(value));
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 }

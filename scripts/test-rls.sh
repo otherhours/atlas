@@ -66,3 +66,10 @@ sed 's/REPLACE_WITH_DISPOSABLE_OWNER_UUID/00000000-0000-4000-8000-000000000001/g
 run_sql -f "$sql_input"
 run_sql -f examples/check-disposable-access.sql
 echo 'PostgreSQL role, grant, RLS and revision checks passed.'
+
+sed -e 's/REPLACE_WITH_DISPOSABLE_OWNER_UUID/00000000-0000-4000-8000-000000000001/g' \
+    -e "s/'atlas.workspace_include_fixtures', 'false'/'atlas.workspace_include_fixtures', 'true'/" \
+    examples/workspace/disposable-schema.sql > "$sql_input"
+run_sql -f "$sql_input"
+run_sql -f examples/workspace/check-access.sql
+echo 'Workspace sample schema, fixture, and RLS checks passed.'

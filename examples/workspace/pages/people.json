@@ -1,0 +1,25 @@
+{
+  "id": "people",
+  "title": "People",
+  "description": "Studio contacts and the date of your last conversation.",
+  "blocks": [
+    {
+      "id": "contacts",
+      "type": "table",
+      "title": "Studio contacts",
+      "view": "collaborators"
+    },
+    {
+      "id": "add-contact",
+      "type": "form",
+      "title": "Add a contact",
+      "source": "collaborators",
+      "action": "create",
+      "fields": [
+        "contact_name",
+        "discipline",
+        "last_contact"
+      ]
+    }
+  ]
+}

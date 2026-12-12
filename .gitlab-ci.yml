@@ -30,6 +30,7 @@ verify:
     - npm run test:dom
     - npm run build:pages
     - npm run test:pages
+    - npm run build:live-pages
     - npx --no-install playwright install --with-deps chromium
     - npm run test:browser
   artifacts:

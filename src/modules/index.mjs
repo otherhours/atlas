@@ -17,6 +17,21 @@ const demoCI = {projects:[{id:'42', title:'example/trail-log', branch:'main', pi
   jobs:[{id:203,name:'Verify',stage:'test',status:'success'}],
   deployments:[{id:89,environment:'Preview',ref:'main',status:'success'}], issues:[]}]};
 
+// Mirrors the disposable workspace schema. The other example installations have
+// their own illustrative catalog and live mode always reads real metadata.
+function workspaceCatalog(config) {
+  const accounts = config.sources.find(source => source.id === 'accounts');
+  const sqlTypes = {number: 'numeric', timestamp: 'timestamptz', text: 'text', uuid: 'uuid', date: 'date', boolean: 'boolean'};
+  const tables = config.sources.map(source => ({
+    name: source.relation, kind: 'Table', rls: true,
+    columns: Object.keys(source.fields), types: Object.values(source.fields).map(type => sqlTypes[type]),
+    primary: [...source.identity], relationships: source.fields.account_id && accounts ? [{
+      name: source.relation + '_account_id_fkey', columns: ['account_id'], target: accounts.relation, targetColumns: ['id']
+    }] : []
+  }));
+  return {schema: 'public', truncated: false, tables};
+}
+
 async function boundedJSON(fetchImpl, url, options) {
   const response = await fetchImpl(url, {...options, signal:AbortSignal.timeout(8_000), redirect:'error'});
   if (!response.ok || !response.body) {
@@ -24,16 +39,17 @@ async function boundedJSON(fetchImpl, url, options) {
     throw new Error('Connector request failed.');
   }
   let size = 0;
-  const chunks = [];
+  const decoder = new TextDecoder();
+  let text = '';
   for await (const bytes of response.body) {
     size += bytes.length;
     if (size > 2_097_152) throw new Error('Connector response exceeded limit.');
-    chunks.push(Buffer.from(bytes));
+    text += decoder.decode(bytes, {stream: true});
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return JSON.parse(text + decoder.decode());
 }
 
-export function createModules(env = {}, fetchImpl = fetch) {
+export function createModules(env = {}, fetchImpl = fetch, { workspaceConfig } = {}) {
   const demo = env.ATLAS_MODE === 'demo' || !env.ATLAS_MODE;
   const enabled = definitions.filter(item => demo ? env.ATLAS_DEMO_MODULES === '1' : env.ATLAS_MODE === 'supabase' && env[item.flag] === '1');
   const cache = new Map();
@@ -41,7 +57,10 @@ export function createModules(env = {}, fetchImpl = fetch) {
   async function read(id) {
     const definition = enabled.find(item => item.id === id);
     if (!definition) throw Object.assign(new Error('Module unavailable.'), {status:404});
-    if (demo) return structuredClone(id === 'database-map' ? demoCatalog : demoCI);
+    if (demo) {
+      if (id === 'database-map' && workspaceConfig) return workspaceCatalog(workspaceConfig);
+      return structuredClone(id === 'database-map' ? demoCatalog : demoCI);
+    }
     if (cache.get(id)?.until > Date.now()) return cache.get(id).value;
     if (inflight.has(id)) return inflight.get(id);
     let reader;

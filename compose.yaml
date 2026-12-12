@@ -9,7 +9,7 @@ services:
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
       ATLAS_OWNER_ID: ${ATLAS_OWNER_ID:-}
-      ATLAS_DEMO_MODULES: ${ATLAS_DEMO_MODULES:-0}
+      ATLAS_DEMO_MODULES: ${ATLAS_DEMO_MODULES:-1}
       ATLAS_DATABASE_MAP: ${ATLAS_DATABASE_MAP:-0}
       ATLAS_MAP_PROJECT_REF: ${ATLAS_MAP_PROJECT_REF:-}
       ATLAS_MAP_SCHEMA: ${ATLAS_MAP_SCHEMA:-public}
@@ -19,6 +19,6 @@ services:
       ATLAS_CI_ORIGIN: ${ATLAS_CI_ORIGIN:-https://gitlab.com}
       ATLAS_CI_ACCESS_TOKEN: ${ATLAS_CI_ACCESS_TOKEN:-}
     volumes:
-      - "${ATLAS_WORKSPACE:-./examples/demo}:/workspace:ro"
+      - "${ATLAS_WORKSPACE:-./examples/workspace}:/workspace:ro"
     read_only: true
     restart: unless-stopped

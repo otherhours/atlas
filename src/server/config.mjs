@@ -119,7 +119,7 @@ function validateView(view, sources, path) {
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
   if (block.type === 'form') {
@@ -136,6 +136,14 @@ function validateBlock(block, views, sources, path) {
   if (!view) fail(path + '.view', 'unknown view');
   if (block.type === 'table') {
     shape(block, path, keys.concat('view'));
+    return;
+  }
+  if (block.type === 'breakdown') {
+    shape(block, path, keys.concat(['view', 'group', 'value']), ['unit']);
+    const source = sources.get(view.source);
+    if (!view.select.includes(block.group) || source.fields[block.group] !== 'text') fail(path + '.group', 'expected a selected text category');
+    if (!view.select.includes(block.value) || source.fields[block.value] !== 'number') fail(path + '.value', 'expected a selected numeric amount');
+    if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
     return;
   }
   shape(block, path, keys.concat(['view', 'x', 'y']), ['unit']);
@@ -218,9 +226,10 @@ export async function loadConfig(dir) {
   for (const id of config.pages) {
     const path = 'pages/' + id + '.json';
     const page = await readConfigFile(root, path);
-    shape(page, path, ['id', 'title', 'blocks'], ['description']);
+    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout']);
     if (page.id !== id) fail(path + '.id', 'must match page filename');
     label(page.title, path + '.title');
+    if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections'], path + '.layout');
     if (page.description !== undefined) label(page.description, path + '.description', 1000);
     array(page.blocks, path + '.blocks');
     page.blocks.forEach((block, i) => validateBlock(block, views, sources, path + '.blocks[' + i + ']'));
@@ -230,10 +239,4 @@ export async function loadConfig(dir) {
   return { ...config, pages };
 }
 
-export function publicManifest(config, mode) {
-  const sources = config.sources.map(({ id, label, fields, identity, versionField, permissions, writable }) => ({
-    id, label: label || id, fields, identity, ...(versionField ? { versionField } : {}), permissions, writable,
-  }));
-  const views = config.views.map(({ id, source, select, limit }) => ({ id, source, select, ...(limit ? { limit } : {}) }));
-  return { version: config.version, title: config.title, timezone: config.timezone, home: config.home, pages: config.pages, mode, sources, views };
-}
+export {publicManifest} from './manifest.mjs';

@@ -1,0 +1,436 @@
+{
+  "weights": [
+    {
+      "id": "597e5c17-0667-5a33-8d38-ac6a174736fd",
+      "measured_on": "2025-12-11",
+      "weight_kg": 72.8
+    },
+    {
+      "id": "b041b8bf-3894-561a-b485-c3fc82987cdd",
+      "measured_on": "2025-12-14",
+      "weight_kg": 72.4
+    },
+    {
+      "id": "a4f10a2c-afdd-53fe-a471-5509ac3521f6",
+      "measured_on": "2025-12-17",
+      "weight_kg": 72.6
+    },
+    {
+      "id": "f2822838-7bb5-5a49-80cc-72d7a29860f1",
+      "measured_on": "2025-12-20",
+      "weight_kg": 72.2
+    },
+    {
+      "id": "1dc38113-d46f-529a-983e-6d2a35a4aeba",
+      "measured_on": "2025-12-24",
+      "weight_kg": 72.3
+    },
+    {
+      "id": "87c1c58d-389a-5fdb-aa28-954a46773e54",
+      "measured_on": "2025-12-28",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "710b52c0-a90f-5bf2-a93e-b454f9578bba",
+      "measured_on": "2026-01-02",
+      "weight_kg": 72.1
+    },
+    {
+      "id": "c1b23b6f-3d1e-50e0-8f64-dde743a6ed63",
+      "measured_on": "2026-01-05",
+      "weight_kg": 71.8
+    },
+    {
+      "id": "86aaed5c-d3d5-5591-bd8c-3652e1fbd8e6",
+      "measured_on": "2026-01-09",
+      "weight_kg": 71.9
+    },
+    {
+      "id": "f9a8d11d-2094-501e-9a8d-2b60c3c5b0c1",
+      "measured_on": "2026-01-12",
+      "weight_kg": 71.6
+    },
+    {
+      "id": "b433b227-9c2a-549c-8ea4-24b8bed20305",
+      "measured_on": "2026-01-15",
+      "weight_kg": 71.7
+    },
+    {
+      "measured_on": "2025-10-15",
+      "weight_kg": 73.1,
+      "id": "5225a55c-f885-5f15-bd87-73a224f467c0"
+    },
+    {
+      "measured_on": "2025-10-17",
+      "weight_kg": 73.0,
+      "id": "29ea9c6a-0cd6-5233-9b84-fd7fb5c38335"
+    },
+    {
+      "measured_on": "2025-10-19",
+      "weight_kg": 73.2,
+      "id": "6ff579a5-de5c-5b28-bcb3-fd749dc9c309"
+    },
+    {
+      "measured_on": "2025-10-21",
+      "weight_kg": 72.9,
+      "id": "531670e7-4530-5852-b01b-14b0227a3371"
+    },
+    {
+      "measured_on": "2025-10-23",
+      "weight_kg": 73.0,
+      "id": "21f94bf9-d4fe-5391-9df3-f4ce98c4a3f5"
+    },
+    {
+      "measured_on": "2025-10-25",
+      "weight_kg": 72.8,
+      "id": "0eeaba86-4cf9-558b-b91f-fb1fc495da1e"
+    },
+    {
+      "measured_on": "2025-10-27",
+      "weight_kg": 73.1,
+      "id": "1a8dd56a-67d1-50eb-82d8-808ca935a08a"
+    },
+    {
+      "measured_on": "2025-10-29",
+      "weight_kg": 72.8,
+      "id": "7287123f-d4f0-5c4a-8c47-bcc8fdf5e455"
+    },
+    {
+      "measured_on": "2025-10-31",
+      "weight_kg": 72.9,
+      "id": "853bfd20-4bc6-5941-aecb-6bb7c9979467"
+    },
+    {
+      "measured_on": "2025-11-02",
+      "weight_kg": 72.7,
+      "id": "40cf06f1-4946-5b3d-9aff-580c29afe6a2"
+    },
+    {
+      "measured_on": "2025-11-04",
+      "weight_kg": 72.9,
+      "id": "a028c790-f363-5a15-a7a9-c717704d4cfa"
+    },
+    {
+      "measured_on": "2025-11-06",
+      "weight_kg": 72.5,
+      "id": "902bd404-ddb4-547c-bb57-31bd53d9e3e1"
+    },
+    {
+      "measured_on": "2025-11-08",
+      "weight_kg": 72.7,
+      "id": "c4c444c5-ac2f-5e4a-a3b3-b36f90c4c8ed"
+    },
+    {
+      "measured_on": "2025-11-10",
+      "weight_kg": 72.6,
+      "id": "9523f4b2-6d64-58dd-988a-efa25addaaf7"
+    },
+    {
+      "measured_on": "2025-11-12",
+      "weight_kg": 72.8,
+      "id": "8ca71f54-45fd-54aa-b22f-ea948cf438a6"
+    },
+    {
+      "measured_on": "2025-11-14",
+      "weight_kg": 72.6,
+      "id": "ab10437e-15ef-5ef2-bc0e-095b8b3f4295"
+    },
+    {
+      "measured_on": "2025-11-16",
+      "weight_kg": 72.7,
+      "id": "ce50fa85-23a0-5500-a7da-3d1f243ee42f"
+    },
+    {
+      "measured_on": "2025-11-18",
+      "weight_kg": 72.5,
+      "id": "08d3226a-0096-5d41-994b-cdda5937b18a"
+    },
+    {
+      "measured_on": "2025-11-20",
+      "weight_kg": 72.5,
+      "id": "a4a00ef8-515b-55eb-b474-5601213de54d"
+    },
+    {
+      "measured_on": "2025-11-22",
+      "weight_kg": 72.8,
+      "id": "0b5381a0-b970-5c05-960d-231443af8ebf"
+    }
+  ],
+  "collaborators": [
+    {
+      "id": "782a752c-d9a9-5236-9b98-fc155610bd20",
+      "contact_name": "June Vale",
+      "discipline": "Book design",
+      "last_contact": "2026-01-12",
+      "version_id": "3f4307e1-a4fe-55cd-b72d-0b7250876dcf"
+    },
+    {
+      "id": "3a8502cb-e0df-58dd-808d-37e0cfcf1505",
+      "contact_name": "Ellis Park",
+      "discipline": "Illustration",
+      "last_contact": "2026-01-08",
+      "version_id": "2e86743f-93f2-5d81-ac4a-838bcc3edf7f"
+    },
+    {
+      "id": "f1a38557-04f5-5c78-9356-9116dc4c5300",
+      "contact_name": "Ari Marsh",
+      "discipline": "Printing",
+      "last_contact": "2026-01-14",
+      "version_id": "bc43c4e4-9cbd-5fa5-895d-e3a3a95fa74b"
+    },
+    {
+      "contact_name": "Ira Finch",
+      "discipline": "Screen printing",
+      "last_contact": "2026-01-13",
+      "id": "a9c84c92-515b-5ff8-9703-197bc38b945c",
+      "version_id": "9f4af06d-103a-59a7-adb7-841706b3545f"
+    },
+    {
+      "contact_name": "Cleo Reed",
+      "discipline": "Photography",
+      "last_contact": "2026-01-08",
+      "id": "6dbcdd0d-f2c6-598a-a899-2396464bd642",
+      "version_id": "3cccc015-c3e7-520f-837d-940caf6fc966"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "86dd1f45-0c9a-5b51-8168-d8a6a83505ed",
+      "account": "Print fund",
+      "balance_usd": 340.5,
+      "as_of": "2026-01-14"
+    },
+    {
+      "id": "3b52e319-c17a-56c3-9fe3-7ec4dd1b8a41",
+      "account": "Materials fund",
+      "balance_usd": 125,
+      "as_of": "2026-01-12"
+    },
+    {
+      "account": "Workshop float",
+      "balance_usd": 185.42,
+      "as_of": "2026-01-14",
+      "id": "8c7f28ce-0447-5544-ad9d-c651674339ae"
+    }
+  ],
+  "spending": [
+    {
+      "posted_on": "2026-01-14",
+      "description": "Uncoated sample sheets",
+      "category": "Materials",
+      "amount_usd": -18.75,
+      "id": "b4f6cb27-70aa-5e83-ae48-ad7b8a5727b0",
+      "account_id": "86dd1f45-0c9a-5b51-8168-d8a6a83505ed",
+      "direction": "Debit"
+    },
+    {
+      "posted_on": "2026-01-13",
+      "description": "January print orders",
+      "category": "Sales",
+      "amount_usd": 92.5,
+      "id": "32da0aa0-365e-50f8-a692-f802048a7d56",
+      "account_id": "3b52e319-c17a-56c3-9fe3-7ec4dd1b8a41",
+      "direction": "Credit"
+    },
+    {
+      "posted_on": "2026-01-12",
+      "description": "Postage for sample packs",
+      "category": "Postage",
+      "amount_usd": -16.2,
+      "id": "11948e5e-2b29-546c-8f2b-524095034c3b",
+      "account_id": "8c7f28ce-0447-5544-ad9d-c651674339ae",
+      "direction": "Debit"
+    },
+    {
+      "posted_on": "2026-01-10",
+      "description": "Tape and envelopes",
+      "category": "Materials",
+      "amount_usd": -11.85,
+      "id": "8a7c5965-4965-51be-a66b-6e94db8a3844",
+      "account_id": "86dd1f45-0c9a-5b51-8168-d8a6a83505ed",
+      "direction": "Debit"
+    },
+    {
+      "posted_on": "2026-01-09",
+      "description": "Film room tickets",
+      "category": "Research",
+      "amount_usd": -21.0,
+      "id": "98f36580-25d8-5c85-a670-b347ca7267fa",
+      "account_id": "3b52e319-c17a-56c3-9fe3-7ec4dd1b8a41",
+      "direction": "Debit"
+    },
+    {
+      "posted_on": "2026-01-07",
+      "description": "Workshop ticket",
+      "category": "Sales",
+      "amount_usd": 38.0,
+      "id": "d9dc1d35-88c3-5d87-b848-e2cb3cad98d9",
+      "account_id": "8c7f28ce-0447-5544-ad9d-c651674339ae",
+      "direction": "Credit"
+    }
+  ],
+  "subscriptions": [
+    {
+      "service": "Type specimen library",
+      "cycle": "Monthly",
+      "next_charge": "2026-01-19",
+      "cost_usd": 8.5,
+      "id": "0e046e32-2938-5178-b048-8e80f7a67636",
+      "account_id": "86dd1f45-0c9a-5b51-8168-d8a6a83505ed"
+    },
+    {
+      "service": "Studio storage",
+      "cycle": "Monthly",
+      "next_charge": "2026-01-26",
+      "cost_usd": 6.0,
+      "id": "093a766b-b4f1-5088-acc4-a9dd19713bfa",
+      "account_id": "3b52e319-c17a-56c3-9fe3-7ec4dd1b8a41"
+    },
+    {
+      "service": "Independent Film Journal",
+      "cycle": "Annual",
+      "next_charge": "2026-02-10",
+      "cost_usd": 32.0,
+      "id": "12249bf6-e599-52be-a6d3-3a1257ee299d",
+      "account_id": "8c7f28ce-0447-5544-ad9d-c651674339ae"
+    }
+  ],
+  "work-items": [
+    {
+      "id": "85d6fc14-fd54-5aae-9e19-8ce782d48ce0",
+      "task": "Gather paper samples",
+      "due_at": "2026-01-14T15:00:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "dde30288-392d-5a2f-af30-30c8970378ea",
+      "task": "Review the cover proof",
+      "due_at": "2026-01-15T14:00:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "9f2aec1c-12be-5f07-ab3c-5cd72b64d0cd",
+      "task": "Deliver the revised layout",
+      "due_at": "2026-01-15T18:30:00Z",
+      "status": "Open"
+    },
+    {
+      "id": "0170bd9d-2156-53d7-b1c4-1a7f8b568167",
+      "task": "Confirm print dimensions",
+      "due_at": "2026-01-15T15:00:00Z",
+      "status": "Done"
+    },
+    {
+      "id": "e45fb438-3bac-593a-8439-6f6f6e617f3b",
+      "task": "Pick up the finished zines",
+      "due_at": "2026-01-16T16:00:00Z",
+      "status": "Open"
+    }
+  ],
+  "movies": [
+    {
+      "id": "0756ee47-0288-5f3d-af5d-44e5b08039ec",
+      "film": "The Indigo Kite",
+      "state": "Watched",
+      "viewing_note": "Study the opening color palette."
+    },
+    {
+      "id": "a8840c9a-203c-5043-a212-589984206077",
+      "film": "Silver Lathes",
+      "state": "Watchlist",
+      "viewing_note": ""
+    },
+    {
+      "film": "Blue Hour on Ferry Street",
+      "state": "To watch",
+      "viewing_note": "Recommended for its evening street photography.",
+      "id": "bfac8fee-8093-5c6b-90fa-0075cc3b738b"
+    },
+    {
+      "film": "The Lantern Room",
+      "state": "Watched",
+      "viewing_note": "The end titles use a narrow, hand-cut typeface.",
+      "id": "56600ff9-ddeb-5781-bffe-e4e9b27c133e"
+    },
+    {
+      "film": "Last Stop, Mill Street",
+      "state": "To watch",
+      "viewing_note": "Consider for the next studio screening.",
+      "id": "da9b28f8-796e-5ea2-bc2d-d4dcd969242e"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "a8e1a6dd-1a71-57c0-9c9d-2b0f936dc227",
+      "decided_on": "2026-01-14",
+      "decision": "Use recycled stock",
+      "reason": "The lighter sheet folds cleanly."
+    },
+    {
+      "id": "06b7c7ed-89c8-522d-8fab-f21cd6065187",
+      "decided_on": "2026-01-13",
+      "decision": "Keep a two-color cover",
+      "reason": "The sample stayed legible at thumbnail size."
+    },
+    {
+      "id": "0042e70c-6a21-593f-a746-a9a1e14e6201",
+      "decided_on": "2026-01-12",
+      "decision": "Print a short first run",
+      "reason": "Leave time for reader feedback."
+    },
+    {
+      "id": "bba0eae1-bfa5-595a-adb5-e10bfbad3b09",
+      "decided_on": "2026-01-10",
+      "decision": "Test the binding",
+      "reason": "The spine needs to open flat."
+    }
+  ],
+  "events": [
+    {
+      "id": "630b3ec2-6f19-5ea8-8307-ddfb6c0c65ef",
+      "held_on": "2026-01-14",
+      "event": "Proofing session",
+      "outcome": "The green cover reproduced cleanly."
+    },
+    {
+      "id": "46b5627b-9da1-561a-aa3f-e67998b3c1fe",
+      "held_on": "2026-01-09",
+      "event": "Paper delivery",
+      "outcome": "Two sample weights received."
+    },
+    {
+      "held_on": "2026-01-11",
+      "event": "Community print exchange",
+      "outcome": "Collected three examples of two-color registration.",
+      "id": "9c9d56a3-a658-5f43-858d-e67c5afb9fa2"
+    },
+    {
+      "held_on": "2026-01-06",
+      "event": "Studio screening",
+      "outcome": "Saved references for the film list.",
+      "id": "c04dde7e-7d00-513a-9f0a-989ac059fc6f"
+    }
+  ],
+  "morning-notes": [
+    {
+      "id": "9db927ee-50f1-55fc-8729-12ae4b9cbbc7",
+      "written_on": "2026-01-13",
+      "priority": "Finish the first layout before lunch."
+    },
+    {
+      "id": "0b2f2041-9156-5af1-ada1-bbe18b966567",
+      "written_on": "2026-01-14",
+      "priority": "Review the print samples in daylight."
+    },
+    {
+      "written_on": "2026-01-13",
+      "priority": "Compare cover proofs in daylight before choosing the paper.",
+      "id": "3df14995-bbd9-5551-9c27-0a83093ef767"
+    },
+    {
+      "written_on": "2026-01-14",
+      "priority": "Reserve the afternoon for folding and binding tests.",
+      "id": "5913f2df-e5a6-55eb-8987-39ecb7978fcc"
+    }
+  ]
+}

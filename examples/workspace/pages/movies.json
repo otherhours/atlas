@@ -1,0 +1,25 @@
+{
+  "id": "movies",
+  "title": "Movies",
+  "description": "Films to watch and notes from previous screenings.",
+  "blocks": [
+    {
+      "id": "watchlist",
+      "type": "table",
+      "title": "Film list",
+      "view": "watchlist"
+    },
+    {
+      "id": "add-film",
+      "type": "form",
+      "title": "Add a film",
+      "source": "movies",
+      "action": "create",
+      "fields": [
+        "film",
+        "state",
+        "viewing_note"
+      ]
+    }
+  ]
+}

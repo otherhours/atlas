@@ -1,6 +1,8 @@
 import React from 'react';
 
 const drawings = {
+  search: <><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></>,
+  pin: <><path d="M9 3h6l-1 6 3 4v2H7v-2l3-4zM12 15v6"/></>,
   chart: (
     <>
       <path d="M3 4v15h17M6 14l4-4 3 2 5-7" />

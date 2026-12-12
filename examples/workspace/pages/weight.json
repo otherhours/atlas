@@ -1,0 +1,33 @@
+{
+  "id": "weight",
+  "title": "Weight",
+  "description": "Review your measurements and record a new one.",
+  "blocks": [
+    {
+      "id": "trend",
+      "type": "line",
+      "title": "Weight over time",
+      "view": "weight-series",
+      "x": "measured_on",
+      "y": "weight_kg",
+      "unit": "kg"
+    },
+    {
+      "id": "entry",
+      "type": "form",
+      "title": "Log weight",
+      "source": "weights",
+      "action": "create",
+      "fields": [
+        "measured_on",
+        "weight_kg"
+      ]
+    },
+    {
+      "id": "history",
+      "type": "table",
+      "title": "Measurement history",
+      "view": "weight-history"
+    }
+  ]
+}

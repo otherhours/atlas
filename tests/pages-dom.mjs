@@ -74,13 +74,84 @@ test('direct planning link works, edits persist within the tab and stay isolated
   input.dispatchEvent(new win.Event('input', {bubbles: true}));
   input.form.dispatchEvent(new win.Event('submit', {bubbles: true, cancelable: true}));
   await until(() => doc.body.textContent.includes('Record saved.'), 'saved morning note');
-  navigate(doc, 'Records');
-  await until(() => hasCell(doc, note), 'saved note on Records');
+  navigate(doc, 'Logs');
+  await until(() => hasCell(doc, note), 'saved note on Logs');
 
   const storage = Object.entries(win.sessionStorage);
-  const reloaded = await mount(t, '/pages/records', storage);
+  const reloaded = await mount(t, '/pages/logs', storage);
   await until(() => hasCell(reloaded.document, note), 'note after reloading the same tab');
-  const visitor = await mount(t, '/pages/records');
+  const visitor = await mount(t, '/pages/logs');
   await until(() => hasCell(visitor.document, 'Review the print samples in daylight.'), 'independent visitor records');
   assert.ok(!hasCell(visitor.document, note), 'A fresh visitor must not see another tab’s note');
+});
+
+test('a contact edit survives reload and a confirmed delete affects only this tab', async t => {
+  let win = await mount(t, '/pages/people');
+  const row = () => [...win.document.querySelectorAll('tbody tr')].find(item => item.textContent.includes('June Vale'));
+  await until(() => row()?.querySelector('[aria-label="Edit record"]'), 'editable contact');
+  row().querySelector('[aria-label="Edit record"]').click();
+  await until(() => win.document.querySelector('dialog input[name="discipline"]'), 'contact editor');
+  const input = win.document.querySelector('dialog input[name="discipline"]');
+  Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set.call(input, 'Restoration');
+  input.dispatchEvent(new win.Event('input', {bubbles: true}));
+  input.form.dispatchEvent(new win.Event('submit', {bubbles: true, cancelable: true}));
+  await until(() => row()?.textContent.includes('Restoration'), 'updated contact');
+  win = await mount(t, '/pages/people', Object.entries(win.sessionStorage));
+  await until(() => row()?.textContent.includes('Restoration'), 'saved update after reload');
+  row().querySelector('[aria-label="Delete record"]').click();
+  await until(() => win.document.querySelector('dialog form'), 'delete confirmation');
+  win.document.querySelector('dialog form').dispatchEvent(new win.Event('submit', {bubbles: true, cancelable: true}));
+  await until(() => !win.document.querySelector('dialog') && !row(), 'deleted contact');
+  win = await mount(t, '/pages/people', Object.entries(win.sessionStorage));
+  await until(() => win.document.querySelector('tbody td'), 'remaining people');
+  assert.ok(!row());
+  win = await mount(t, '/pages/people');
+  await until(() => row()?.textContent.includes('Book design'), 'original fixture in another session');
+});
+
+test('Database Map and CI/CD direct routes expose interactive fixture data while offline', async t => {
+  const {document: doc} = await mount(t, '/modules/database-map');
+  await until(() => doc.querySelector('select option'), 'available relations');
+  const picker = doc.querySelector('select');
+  assert.ok(picker.options.length >= 8);
+  const relation = [...picker.options].find(o => o.value.includes('collaborators'));
+  assert.ok(relation);
+  picker.value = relation.value;
+  picker.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));
+  await until(() => hasCell(doc, 'contact_name'), 'selected relation columns');
+  picker.value = [...picker.options].find(o => o.value.endsWith('_spending')).value;
+  picker.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));
+  await until(() => doc.querySelector('[aria-label="Outgoing references"] button'), 'account reference');
+  doc.querySelector('[aria-label="Outgoing references"] button').click();
+  await until(() => hasCell(doc, 'balance_usd'), 'related account columns');
+  navigate(doc, 'CI/CD');
+  await until(() => hasCell(doc, 'Verify') && hasCell(doc, 'Preview'), 'synthetic jobs and deployments');
+});
+
+test('unreadable or obsolete saved workspace data does not block a deep link', async t => {
+  for (const value of ['[', '{"collaborators":[["unknown", {}]]}']) {
+    const {document: doc} = await mount(t, '/pages/people', [['atlas.pages.workspace.v1', value]]);
+    await until(() => hasCell(doc, 'June Vale'), 'undamaged fixture');
+  }
+});
+
+test('records entered in the original Pages preview remain available in the same tab', async t => {
+  const note = 'Fold the last set of proofs before noon.';
+  const data = {'morning-notes': [{id: '96e3a84e-b76a-43e6-8455-d8f12e645269', written_on: '2026-12-10', priority: note}]};
+  const {document: doc} = await mount(t, '/pages/logs', [['atlas.pages.demo.v1', JSON.stringify(data)]]);
+  await until(() => hasCell(doc, note), 'entry restored from the previous demo version');
+});
+
+test('Finance selects a new section, renders grouped spending and preserves the deep link', async t => {
+  const {document: doc} = await mount(t, '/pages/finance');
+  await until(() => hasCell(doc, 'Print fund'), 'account balances');
+  const picker = doc.querySelector('select');
+  assert.equal(picker.value, 'accounts');
+  picker.value = 'categories';
+  picker.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));
+  await until(() => doc.querySelector('dl[aria-label="Spending by category"]')?.textContent.includes('Materials'), 'expense category totals');
+  assert.equal(new URL(doc.location.href).searchParams.get('section'), 'categories');
+  const {document: renewed} = await mount(t, '/pages/finance?section=categories');
+  await until(() => renewed.querySelector('dl')?.textContent.includes('Postage'), 'grouped expenses after direct navigation');
+  assert.doesNotMatch(renewed.querySelector('dl').textContent, /Sales/);
 });

@@ -1,6 +1,10 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { api } from './session.js';
 import {
+  compareValues,
+  isTechnicalField,
+  normalizeSearch,
+  recordTitle,
   dateValue,
   displayDate,
   displayValue,
@@ -10,10 +14,12 @@ import {
 } from './format.js';
 import { Icon } from './Icons.jsx';
 import RecordEditor from './RecordEditor.jsx';
+import RecordDetails from './RecordDetails.jsx';
+import './records.css';
 
 const PAGE_SIZE = 25;
 const CHART_LIMIT = 5000;
-function useRows(viewId, offset, all, revision) {
+export function useRows(viewId, offset, all, revision) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ loading: true });
   useEffect(() => {
@@ -52,7 +58,7 @@ function useRows(viewId, offset, all, revision) {
   }, [viewId, offset, all, revision, attempt]);
   return { ...result, retry: () => setAttempt((previous) => previous + 1) };
 }
-function DataState({ result, empty = 'No records in this view.' }) {
+export function DataState({ result, empty = 'No records in this view.' }) {
   if (result.error)
     return (
       <div className="notice" role="alert">
@@ -109,83 +115,246 @@ export function TableBlock({
     );
   const canDelete = guarded && source.permissions.includes('delete');
   const result = useRows(view.id, offset, false, revision);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const scopeId = useId();
   const visibleFields = view.select.filter(
-    (name) => name !== source.versionField && !identity.includes(name),
+    (name) => !isTechnicalField(name, source),
   );
-  const columns =
-    block.fields || (visibleFields.length ? visibleFields : view.select);
+  // For an identifiers-only view the leading key still distinguishes its rows.
+  const columns = visibleFields.length
+    ? visibleFields
+    : view.select.filter((name) => name !== source.versionField);
+  const search = normalizeSearch(query);
+  const rows = (result.rows || []).map((row, index) => ({ row, index }));
+  const matches = rows.filter(
+    ({ row }) =>
+      !search ||
+      columns.some(
+        (name) =>
+          normalizeSearch(
+            displayValue(row[name], source.fields[name], timeZone),
+          ).includes(search) ||
+          normalizeSearch(row[name] ?? '').includes(search),
+      ),
+  );
+  if (sort)
+    matches.sort((a, b) =>
+      compareValues(
+        a.row[sort.name],
+        b.row[sort.name],
+        source.fields[sort.name],
+        sort.direction,
+      ),
+    );
+  const selectedIndex = matches.findIndex((item) => item.row === selected);
+  const guardedRow = (row) =>
+    [...identity, source.versionField].every((name) => row[name] != null);
+  function sortColumn(name) {
+    setSort((current) =>
+      current?.name !== name
+        ? { name, direction: 'ascending' }
+        : current.direction === 'ascending'
+          ? { name, direction: 'descending' }
+          : null,
+    );
+  }
+  function openEditor(row, operation) {
+    setSelected(null);
+    setAnnouncement('');
+    setEditor({ row, operation });
+  }
   return (
     <section className="panel table-panel">
       <Heading block={block} icon="grid" />
       {!result.rows?.length ? (
         <DataState result={result} />
       ) : (
-        <div className="table-scroll" tabIndex="0" aria-label={block.title}>
-          <table>
-            <thead>
-              <tr>
-                {columns.map((name) => (
-                  <th
-                    key={name}
-                    scope="col"
-                    className={
-                      source.fields[name] === 'number' ? 'numeric' : ''
-                    }
-                  >
-                    {fieldLabel(name)}
-                  </th>
-                ))}
-                {(canEdit || canDelete) && <th scope="col">Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((row, index) => (
-                <tr key={offset + index}>
-                  {columns.map((name) => (
-                    <td
-                      key={name}
-                      className={
-                        source.fields[name] === 'number' ? 'numeric' : ''
-                      }
-                    >
-                      {displayValue(row[name], source.fields[name], timeZone)}
-                    </td>
-                  ))}
-                  {(canEdit || canDelete) && (
-                    <td className="row-actions">
-                      {[...identity, source.versionField].every(
-                        (key) => row[key] != null,
-                      ) && (
-                        <>
-                          {canEdit && (
-                            <button
-                              aria-label="Edit record"
-                              onClick={() =>
-                                setEditor({ row, operation: 'update' })
-                              }
-                            >
-                              Edit
-                            </button>
+        <>
+          <div className="atlas-record-tools">
+            <label className="atlas-record-search">
+              <svg
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="8.5" cy="8.5" r="5.25" />
+                <path d="m12.5 12.5 4 4" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                placeholder="Search this page"
+                aria-label={'Search ' + block.title + ' on this page'}
+                aria-describedby={scopeId}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <span className="record-count" role="status">
+              {search
+                ? matches.length + ' of ' + rows.length + ' shown'
+                : rows.length +
+                  (rows.length === 1 ? ' record' : ' records') +
+                  ' on this page'}
+            </span>
+          </div>
+          <span className="atlas-a11y" id={scopeId}>
+            Search and column sorting apply to the records on this page.
+          </span>
+          {matches.length === 0 ? (
+            <div className="atlas-no-matches">
+              <p>No matching records on this page.</p>
+              <button type="button" onClick={() => setQuery('')}>
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <div
+              className="table-scroll"
+              tabIndex="0"
+              role="region"
+              aria-label={block.title}
+            >
+              <table aria-label={block.title}>
+                <thead>
+                  <tr>
+                    {columns.map((name) => (
+                      <th
+                        key={name}
+                        scope="col"
+                        className={
+                          source.fields[name] === 'number'
+                            ? 'numeric'
+                            : undefined
+                        }
+                        aria-sort={
+                          sort?.name === name ? sort.direction : undefined
+                        }
+                      >
+                        <button
+                          type="button"
+                          className="record-sort"
+                          onClick={() => sortColumn(name)}
+                          title={'Sort this page by ' + fieldLabel(name)}
+                          aria-describedby={scopeId}
+                        >
+                          {fieldLabel(name)}
+                          <span aria-hidden="true">
+                            {sort?.name === name
+                              ? sort.direction === 'ascending'
+                                ? ' ↑'
+                                : ' ↓'
+                              : ' ↕'}
+                          </span>
+                        </button>
+                      </th>
+                    ))}
+                    <th scope="col">
+                      <span className="atlas-a11y">Record actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {matches.map(({ row, index }) => {
+                    const title = recordTitle(
+                      row,
+                      columns,
+                      source.fields,
+                      timeZone,
+                    );
+                    return (
+                      <tr key={offset + index}>
+                        {columns.map((name) => (
+                          <td
+                            key={name}
+                            className={
+                              source.fields[name] === 'number'
+                                ? 'numeric'
+                                : source.fields[name] === 'uuid'
+                                  ? 'record-identifier'
+                                  : undefined
+                            }
+                          >
+                            {displayValue(
+                              row[name],
+                              source.fields[name],
+                              timeZone,
+                            )}
+                          </td>
+                        ))}
+                        <td className="row-actions">
+                          <button
+                            type="button"
+                            className="record-open"
+                            aria-label={'View details for ' + title}
+                            onClick={() => setSelected(row)}
+                          >
+                            View
+                          </button>
+                          {guardedRow(row) && (
+                            <>
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  aria-label="Edit record"
+                                  onClick={() => openEditor(row, 'update')}
+                                >
+                                  Edit
+                                </button>
+                              )}
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  aria-label="Delete record"
+                                  onClick={() => openEditor(row, 'delete')}
+                                >
+                                  Delete
+                                </button>
+                              )}
+                            </>
                           )}
-                          {canDelete && (
-                            <button
-                              aria-label="Delete record"
-                              onClick={() =>
-                                setEditor({ row, operation: 'delete' })
-                              }
-                            >
-                              Delete
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+      {selectedIndex >= 0 && (
+        <RecordDetails
+          title={recordTitle(selected, columns, source.fields, timeZone)}
+          group={block.title}
+          row={selected}
+          source={source}
+          fields={view.select}
+          timeZone={timeZone}
+          onClose={() => setSelected(null)}
+          onEdit={
+            canEdit && guardedRow(selected)
+              ? () => openEditor(selected, 'update')
+              : undefined
+          }
+          onPrevious={
+            selectedIndex > 0
+              ? () => setSelected(matches[selectedIndex - 1].row)
+              : undefined
+          }
+          onNext={
+            selectedIndex + 1 < matches.length
+              ? () => setSelected(matches[selectedIndex + 1].row)
+              : undefined
+          }
+          position={selectedIndex + 1}
+          total={matches.length}
+        />
       )}
       {(offset > 0 || result.more) && (
         <div className="table-foot">

@@ -16,3 +16,19 @@ verify-postgres-rls:
     ATLAS_DISPOSABLE_DB: atlas_rls_test
   script:
     - sh scripts/test-rls.sh
+
+verify-supabase-http:
+  stage: test
+  image: docker:28.5.2-cli
+  timeout: 10 minutes
+  services:
+    - name: docker:28.5.2-dind
+      alias: docker
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    HEALTHCHECK_TCP_PORT: "2375"
+    FF_NETWORK_PER_BUILD: "true"
+  script:
+    - sh scripts/ci/test-supabase-http.sh

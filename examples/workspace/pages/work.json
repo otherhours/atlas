@@ -1,0 +1,19 @@
+{
+  "id": "work",
+  "title": "Data",
+  "description": "Work imported from the studio planning board.",
+  "blocks": [
+    {
+      "id": "work-items",
+      "type": "table",
+      "title": "Work items",
+      "view": "all-work"
+    },
+    {
+      "id": "due",
+      "type": "table",
+      "title": "Due today",
+      "view": "work-today"
+    }
+  ]
+}
