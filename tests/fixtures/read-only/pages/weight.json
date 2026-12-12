@@ -1,0 +1,11 @@
+{
+  "id": "weight",
+  "title": "Weight",
+  "blocks": [
+    {
+      "id": "trend", "type": "line", "title": "Weight over time",
+      "view": "weights", "x": "Date", "y": "Weight", "dateFormat": "iso-or-english-month"
+    },
+    { "id": "history", "type": "table", "title": "Weight", "view": "weights" }
+  ]
+}

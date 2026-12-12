@@ -32,15 +32,21 @@ test('Morning planning saves a note and Records displays the same row', async ({
   await expect(page.getByRole('cell', { name: note, exact: true })).toBeVisible();
 });
 
-test('one unavailable view leaves other blocks usable', async ({ page }) => {
+test('an unavailable view leaves other blocks usable and recovers on retry', async ({ page }) => {
   await page.route('**/api/views/work-today/rows*', route => route.fulfill({
     status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Work unavailable' }),
-  }));
+  }), { times: 1 });
   await page.goto('/pages/morning-planning');
   await expect(page.getByRole('cell', { name: 'Use recycled stock', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Write a morning note' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Work unavailable');
   await expect(page.getByText('Review the cover proof', { exact: true })).toHaveCount(0);
+  const priority = page.getByLabel('Priority', { exact: true });
+  await priority.fill('Keep this draft');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('cell', { name: 'Review the cover proof', exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(priority).toHaveValue('Keep this draft');
 });
 
 test('another configuration uses the same bundle with its own fields and home page', async ({ page }) => {

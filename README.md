@@ -66,11 +66,23 @@ ATLAS_OWNER_ID=YOUR_EXISTING_AUTH_USER_UUID
 4. After building, start with `node --env-file=.env src/server/main.mjs` and sign in. For Compose, set `ATLAS_WORKSPACE` to the host config directory in the same environment file, then run `docker compose up -d`. Compose uses `/workspace` inside the container. Optional module settings are listed separately in [module setup](docs/modules.md).
 5. Verify a read, a denied action, and a permitted write in a disposable workspace first. Confirm the saved record after restarting. If a save result is uncertain, check the table before resubmitting.
 
+## Using the workspace
+
+The full example opens **Home** with measurements, balances, upcoming work and recent decisions. Use **Edit layout** to move blocks, change their widths or reset the page. The sidebar controls let you collapse the sidebar, organize pages into named groups, or pin the current page. Press Command-K or Ctrl-K to find a page. Layouts, groups, column settings and explicitly saved views stay in this browser. Saved views include filter values and search terms. Atlas does not save the query results with them.
+
+- **Weight** displays a seven-day moving average of recorded readings. Monthly change compares the latest calendar month's average with the previous month's average. A dash means there is no comparison. When a source does not declare its unit, select the stored unit first. Conversions affect charts only. Forms, history and database values retain their original units.
+- **All tables** opens one table at a time. Type part of a table name and press Enter, or choose from the list. Use **Columns** to hide fields, switch to compact rows or show long text in full. By default, long text takes up to two lines. On narrow screens, wider tables switch to a list. Use **Table** to compare columns and **List** to return. Search and sort order carry over. In the table, drag a header divider to resize a column. The divider also accepts the arrow keys. Double-click or press Enter to reset its width. Select a row to open its details. Escape returns focus to the table.
+- **Filter** applies to the current page by default. Change scope to load up to 5,000 rows from that configured view, then search, sort or filter them together. **Views** saves a named combination of the controls. Use **Search all tables** for a wider search. It reads the configured table projections on demand in batches of 100, pausing after 20 batches or a batch bringing the total to 50 or more matches. **Search more rows** continues the scan. Only rows accessible through configured views are available.
+- **Capture** collects existing entry forms. It uses the same field validation and write permissions as each original page. A read-only workspace with no forms displays an empty state.
+
+The full workspace layout is recognized by the page IDs `weight`, `morning-planning`, `finance` and `tables`. When the configured start is `weight`, Atlas opens the generated Home page. Existing `/pages/weight` links still work. Other configured start pages keep their original behavior. A supplied `home` or `capture` page takes precedence over generation of that page.
+
 ## Define a page
 
 - **Sources** declare a schema, relation, field types, identity and permitted operations. A form writes to a named source.
 - **Views** select fields, filters and ordering from one source. Two blocks can display the same view. Limits cap the total results across pages.
 - **Pages** live under `pages/<slug>.json`. Each lists its table, line-chart, category breakdown or form blocks. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
+- **Layouts** support `dashboard` (the default), `sections` (one block at a time), `database` (a searchable table picker) and `capture` (one entry form at a time). Database pages accept table blocks and capture pages accept form blocks. Table-only pages named `tables` and untyped table-only `finance` pages use the database picker automatically. Specify `"layout": "dashboard"` to stack those tables.
 - **Modules** add compiled capabilities. They require explicit operator settings and are separate from configuration-only pages.
 
 Start with the [Running and Morning planning recipes](docs/recipes.md). The example directories are executable configurations. For editor completion, associate atlas.json with [the workspace schema](schema/atlas.schema.json) and pages/*.json with [the page schema](schema/page.schema.json) in your editor settings. For synthetic timelines, an optional `seed-anchor.json` containing an ISO date moves demo fixture dates forward to today's date in the workspace timezone. Without it, the demo preserves dates literally. The live adapter ignores fixture files.
@@ -87,4 +99,16 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The unit and request suites use synthetic data and an injected upstream. A separate opt-in Data API test accepts disposable credentials to check actual RLS. The in-process DOM suite exercises the shipped client and the application HTTP handler without a listening port. The browser suite launches two example installations and tests the built client. GitLab CI also runs security scans.
+The unit and request suites use synthetic data and an injected upstream. A separate opt-in Data API test accepts disposable credentials to check actual RLS. The in-process DOM suite exercises the shipped client and the application HTTP handler without a listening port. GitLab CI also runs security scans.
+
+### Local browser tests
+
+`npm run test:browser` runs Chromium against the built client. Playwright starts the Demo, Running and Workspace examples on loopback ports 48137–48139. The private tests route browser requests directly to a fresh Atlas Node handler with simulated Supabase Auth and Data API responses. They cover owner access, session refresh and expiry, read-only measurement history, chart ranges and the schema snapshot. No Cloudflare deployment or Supabase credentials are required.
+
+To check your own page definitions after building, point the configured workspace test at the directory containing `atlas.json` and `pages/`. This test signs in as a fixture owner and opens each page and section with generated rows. It leaves the configuration and database untouched.
+
+```sh
+ATLAS_TEST_CONFIG_DIR=/absolute/path/to/config npm run test:browser -- --grep "configured workspace"
+```
+
+If Chromium or local ports are unavailable, run `ATLAS_TEST_CONFIG_DIR=/absolute/path/to/config npm run test:dom` for the in-process checks. These cover the configured blocks with synthetic data. Browser layout checks and database permissions require the browser and disposable Data API suites respectively.

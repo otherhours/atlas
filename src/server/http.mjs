@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {extname, join} from 'node:path';
 import {allowMethod, createApi, errorResult, pagePath, securityHeaders} from './api.mjs';
+import {workspacePages} from './navigation.mjs';
 import {requestError} from './query.mjs';
 
 const mime = {
@@ -14,6 +15,7 @@ function json(res, status, payload) {
 }
 
 export function handler({config, adapter, session, modules, dist}) {
+  const pages = workspacePages(config.pages);
   const routeApi = createApi({config,adapter,session,modules});
   return async (req, res) => {
     for (const [key,value] of Object.entries(securityHeaders(session))) res.setHeader(key,value);
@@ -26,7 +28,7 @@ export function handler({config, adapter, session, modules, dist}) {
       }
       allowMethod(req.method,'GET','HEAD');
       const route = pagePath.exec(pathname);
-      const known = !route || (route[1] === 'pages' ? config.pages : modules.list()).some(page => page.id === route[2]);
+      const known = !route || (route[1] === 'pages' ? pages : modules.list()).some(page => page.id === route[2]);
       const shell = pathname === '/' || Boolean(route);
       if (!shell && !/^\/assets\/[a-zA-Z0-9_.-]+$/.test(pathname) && pathname !== '/favicon.svg') {
         throw requestError('Page or asset not found.',404);

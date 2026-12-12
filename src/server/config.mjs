@@ -252,10 +252,12 @@ export async function loadConfig(dir) {
     shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout']);
     if (page.id !== id) fail(path + '.id', 'must match page filename');
     label(page.title, path + '.title');
-    if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections'], path + '.layout');
+    if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections', 'database', 'capture'], path + '.layout');
     if (page.description !== undefined) label(page.description, path + '.description', 1000);
     array(page.blocks, path + '.blocks');
     page.blocks.forEach((block, i) => validateBlock(block, views, sources, path + '.blocks[' + i + ']'));
+    if (page.layout === 'capture' && page.blocks.some(block => block.type !== 'form')) fail(path, 'capture requires form blocks');
+    if (page.layout === 'database' && page.blocks.some(block => block.type !== 'table')) fail(path, 'database requires table blocks');
     unique(page.blocks.map(b => b.id), path + '.blocks');
     pages.push(page);
   }

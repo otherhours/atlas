@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "title": "Read-only measurements",
+  "timezone": "America/New_York",
+  "home": "weight",
+  "sources": [{
+    "id": "weights",
+    "schema": "public",
+    "relation": "Weight",
+    "fields": { "Date": "text", "Weight": "number" },
+    "identity": ["Date"],
+    "permissions": ["read"],
+    "writable": []
+  }],
+  "views": [{
+    "id": "weights",
+    "source": "weights",
+    "select": ["Date", "Weight"],
+    "order": [{ "field": "Date", "direction": "desc" }]
+  }],
+  "pages": ["weight"]
+}

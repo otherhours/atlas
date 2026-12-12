@@ -55,8 +55,11 @@ function hasCell(doc, text) {
   return [...doc.querySelectorAll('tbody td')].some(cell => cell.textContent === text);
 }
 
-test('Pages demo opens Weight and includes a visible measurement history and chart', async t => {
+test('Home summarizes the workspace and links to the Weight chart and history', async t => {
   const {document: doc} = await mount(t, '/');
+  await until(() => doc.querySelector('.preview-accounts li') && doc.querySelector('.preview-tasks li') && doc.querySelector('.preview-decisions li') && doc.querySelector('svg[role="img"]'), 'Home summary');
+  assert.equal(doc.querySelector('h1').textContent, 'Home');
+  navigate(doc, 'Weight');
   await until(() => doc.querySelector('tbody td') && doc.querySelector('svg[role="img"]'), 'Weight chart and history');
   assert.equal(doc.querySelector('h1').textContent, 'Weight');
   assert.match(doc.querySelector('svg[role="img"]').getAttribute('aria-label'), /Weight over time/);

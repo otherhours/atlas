@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const configs = [
   { name: 'demo', port: 48137 },
   { name: 'running', port: 48138 },
+  { name: 'workspace', port: 48139 },
 ];
 
 export default defineConfig({

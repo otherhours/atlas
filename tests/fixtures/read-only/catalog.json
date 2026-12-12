@@ -1,0 +1,9 @@
+{
+  "schema": "public",
+  "capturedAt": "2026-12-01T00:00:00Z",
+  "tables": [{
+    "name": "Weight", "kind": "Table", "rls": true,
+    "columns": ["Date", "Weight"], "types": ["text", "double precision"],
+    "primary": ["Date"], "relationships": []
+  }]
+}

@@ -46,6 +46,8 @@ for (const [name, mutate, file, expected] of [
   ['equivalent instants as range bounds', c => { c.views.find(v => v.id === 'work-today').filters = [{ field: 'due_at', op: 'range', from: '2026-02-01T00:00:00.000012Z', until: '2026-01-31T19:00:00.000012-05:00' }]; }, 'atlas.json', /later than from/],
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
+  ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],
+  ['non-form in capture layout', p => { p.layout='capture'; }, 'pages/weight.json', /requires form blocks/],
   ['unknown block kind', p => { p.blocks[0].type = 'html'; }, 'pages/weight.json', /type/],
 ]) {
   test('config rejects ' + name, async t => {
@@ -150,5 +152,16 @@ test('unkeyed sources accept only read-only permissions; literal hyphens never e
     await writeFile(file, JSON.stringify(config));
     await assert.rejects(loadConfig(dir), /invalid identifier/);
     delete imported.fields[expression];
+  }
+});
+
+test('database and capture layouts accept dedicated tables and forms', async t => {
+  const {dir}=await copyConfig(t);
+  const file=join(dir,'pages/weight.json');
+  const page=JSON.parse(await readFile(file,'utf8'));
+  for(const [layout,type] of [['database','table'],['capture','form']]){
+    await writeFile(file,JSON.stringify({...page,layout,blocks:page.blocks.filter(block=>block.type===type)}));
+    const config=await loadConfig(dir);
+    assert.equal(config.pages.find(item=>item.id==='weight').layout,layout);
   }
 });
