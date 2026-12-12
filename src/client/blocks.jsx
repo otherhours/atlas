@@ -1,4 +1,6 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { convertWeight, measurementStats } from './measurements.js';
+import { usePreference } from './preferences.js';
 import { api } from './session.js';
 import {
   compareValues,
@@ -15,6 +17,12 @@ import {
 import { Icon } from './Icons.jsx';
 import RecordEditor from './RecordEditor.jsx';
 import RecordDetails from './RecordDetails.jsx';
+import {
+  TableTools,
+  NarrowTableTools,
+  ColumnHandle,
+  rowMatches,
+} from './TableTools.jsx';
 import './records.css';
 
 const PAGE_SIZE = 25;
@@ -87,6 +95,52 @@ function Heading({ block, icon, extra }) {
     </div>
   );
 }
+// Use styling only for known field types and labels. Imported values stay intact.
+function columnKind(name, type) {
+  if (type === 'number' || /^(amount|cost|current balance)$/i.test(name))
+    return 'numeric';
+  if (type === 'uuid') return 'record-identifier';
+  if (
+    type === 'date' ||
+    type === 'timestamp' ||
+    /^(date|do date|next pay|last check-in|publish date)$/i.test(name)
+  )
+    return 'calendar';
+  if (/^(status|state)$/i.test(name)) return 'status';
+  return 'text';
+}
+
+function CellValue({ kind, value, type, timeZone }) {
+  const label = displayValue(value, type, timeZone);
+  if (value == null || value === '')
+    return <span className="empty-value">{label}</span>;
+  if (kind === 'status' && label.length <= 30) {
+    const state = label.trim().toLowerCase();
+    const tone = [
+      'complete',
+      'completed',
+      'done',
+      'watched',
+      'closed',
+    ].includes(state)
+      ? 'complete'
+      : ['in progress', 'active', 'open', 'watching'].includes(state)
+        ? 'active'
+        : ['pending', 'waiting', 'on hold'].includes(state)
+          ? 'pending'
+          : 'neutral';
+    return <span className={'record-status ' + tone}>{label}</span>;
+  }
+  if (kind === 'text' || kind === 'record-identifier') {
+    return (
+      <span className="cell-text" title={label}>
+        {label}
+      </span>
+    );
+  }
+  return label;
+}
+
 export function TableBlock({
   block,
   view,
@@ -94,6 +148,7 @@ export function TableBlock({
   revision,
   timeZone,
   onSave,
+  scope,
 }) {
   const [offsets, setOffsets] = useState([0]);
   const offset = offsets.at(-1);
@@ -116,7 +171,20 @@ export function TableBlock({
         name !== source.versionField,
     );
   const canDelete = guarded && source.permissions.includes('delete');
-  const result = useRows(view.id, offset, false, revision);
+  const pref = scope + ':table:' + view.id + ':' + view.select.join(',');
+  const [config, setConfig] = usePreference(pref + ':columns', {});
+  const [storedViews, saveViews] = usePreference(pref + ':views', []);
+  const views = storedViews.filter(
+    (v) => v && typeof v.name === 'string' && v.config,
+  );
+  const [filter, setFilter] = useState(null);
+  const [full, setAll] = useState(false);
+  function setFull(value) {
+    setAll(value);
+    setOffsets([0]);
+    setSelected(null);
+  }
+  const result = useRows(view.id, full ? 0 : offset, full, revision);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -125,21 +193,56 @@ export function TableBlock({
     (name) => !isTechnicalField(name, source),
   );
   // For an identifiers-only view the leading key still distinguishes its rows.
-  const columns = visibleFields.length
+  const available = visibleFields.length
     ? visibleFields
     : view.select.filter((name) => name !== source.versionField);
+  const shown = available.filter(
+    (field) => !Array.isArray(config.hidden) || !config.hidden.includes(field),
+  );
+  const columns = shown.length ? shown : available;
+  const kinds = columns.map((name) => columnKind(name, source.fields[name]));
+  const primary = Math.max(0, kinds.indexOf('text'));
+  const summary = columns.findIndex(
+    (name, i) =>
+      i !== primary &&
+      (kinds[i] === 'status' ||
+        /^(amount|cost|balance|current balance)(_(usd|eur|gbp|cad))?$/i.test(
+          name,
+        )),
+  );
+  const adaptive = columns.length > 2 || canEdit || canDelete;
+  const list = adaptive && !config.grid;
+  const resized = columns.some((key) => config.widths?.[key]);
+  const columnWidth = (key) =>
+    Number.isFinite(config.widths?.[key]) ? config.widths[key] : 180;
+  const actionWidth = 56 + (canEdit ? 34 : 0) + (canDelete ? 34 : 0);
+  const current = { config, query, sort, filter, full };
+  function apply(saved) {
+    setConfig(saved.config || {});
+    setQuery(typeof saved.query === 'string' ? saved.query : '');
+    setSort(available.includes(saved.sort?.name) ? saved.sort : null);
+    setFilter(available.includes(saved.filter?.field) ? saved.filter : null);
+    setFull(!!saved.full);
+  }
+  function resize(name, width) {
+    const widths = { ...config.widths };
+    if (width === null) delete widths[name];
+    else widths[name] = Math.min(720, Math.max(96, Math.round(width)));
+    setConfig({ ...config, widths });
+  }
   const search = normalizeSearch(query);
   const rows = (result.rows || []).map((row, index) => ({ row, index }));
   const matches = rows.filter(
     ({ row }) =>
-      !search ||
-      columns.some(
-        (name) =>
-          normalizeSearch(
-            displayValue(row[name], source.fields[name], timeZone),
-          ).includes(search) ||
-          normalizeSearch(row[name] ?? '').includes(search),
-      ),
+      rowMatches(row, filter, source) &&
+      (!search ||
+        columns.some(
+          (name) =>
+            normalizeSearch(
+              displayValue(row[name], source.fields[name], timeZone),
+            ).includes(search) ||
+            normalizeSearch(row[name] ?? '').includes(search),
+        )),
   );
   if (sort)
     matches.sort((a, b) =>
@@ -150,7 +253,13 @@ export function TableBlock({
         sort.direction,
       ),
     );
-  const selectedIndex = matches.findIndex((item) => item.row === selected);
+  useEffect(() => {
+    if (full && result.rows && offset && offset >= matches.length)
+      setOffsets([0]);
+  }, [full, result.rows, offset, matches.length]);
+  const pageRows = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
+  const more = full ? offset + PAGE_SIZE < matches.length : result.more;
+  const selectedIndex = pageRows.findIndex((item) => item.row === selected);
   const guardedRow = (row) =>
     [...identity, source.versionField].every((name) => row[name] != null);
   function sortColumn(name) {
@@ -165,176 +274,302 @@ export function TableBlock({
   function openEditor(row, operation) {
     setSelected(null);
     setAnnouncement('');
-    setEditor({ row, operation });
+    const pageStart = full
+      ? Math.floor(result.rows.indexOf(row) / PAGE_SIZE) * PAGE_SIZE
+      : offset;
+    setEditor({ row, operation, offset: pageStart });
   }
   return (
     <section className="panel table-panel">
-      <Heading block={block} icon="grid" />
+      <div className="atlas-record-tools">
+        <div className="table-title">
+          <h2>{block.title}</h2>
+          <span className="record-count" role="status">
+            {result.rows &&
+              (full && result.more
+                ? matches.length + ' of ' + rows.length + ' loaded · partial'
+                : search || filter
+                  ? matches.length +
+                    ' of ' +
+                    rows.length +
+                    (full ? '' : ' on this page')
+                  : !full && (offset || more)
+                    ? rows.length + ' on this page'
+                    : rows.length +
+                      (rows.length === 1 ? ' record' : ' records'))}
+          </span>
+          {adaptive && (
+            <NarrowTableTools
+              title={block.title}
+              columns={columns}
+              grid={config.grid}
+              toggle={() => setConfig({ ...config, grid: !config.grid })}
+              sort={sort}
+              onSort={(value) => {
+                setSort(value);
+                if (full) setOffsets([0]);
+              }}
+            />
+          )}
+        </div>
+        <label className="atlas-record-search">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            value={query}
+            placeholder={full ? 'Search loaded rows' : 'Search page'}
+            aria-label={
+              'Search ' +
+              block.title +
+              (full ? ' in loaded rows' : ' on this page')
+            }
+            aria-describedby={scopeId}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              if (full) setOffsets([0]);
+            }}
+          />
+        </label>
+        <TableTools
+          {...{
+            source,
+            config,
+            setConfig,
+            filter,
+            full,
+            setFull,
+            views,
+            saveViews,
+            apply,
+            current,
+          }}
+          columns={available}
+          visible={columns}
+          reset={() => apply({})}
+          setFilter={(value) => {
+            setFilter(value);
+            if (full) setOffsets([0]);
+          }}
+        />
+      </div>
       {!identity.length && (
-        <p className="notice muted">
+        <p className="table-note">
           Read-only view without a unique key. Changes to the source can shift
           records between pages.
         </p>
       )}
+      {filter && (
+        <button
+          className="filter-chip"
+          onClick={() => {
+            setFilter(null);
+            if (full) setOffsets([0]);
+          }}
+        >
+          {fieldLabel(filter.field)} · {filter.op} {filter.value}
+          <Icon name="close" size={13} />
+        </button>
+      )}
+      <span className="atlas-a11y" id={scopeId}>
+        {full
+          ? 'Search and sorting apply to all loaded rows.'
+          : 'Search and column sorting apply to the records on this page.'}
+      </span>
       {!result.rows?.length ? (
         <DataState result={result} />
+      ) : matches.length === 0 ? (
+        <div className="atlas-no-matches">
+          <p>
+            {full
+              ? 'No matching records in loaded rows.'
+              : 'No matching records on this page.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setFilter(null);
+              setOffsets([0]);
+            }}
+          >
+            Clear search
+          </button>
+        </div>
       ) : (
-        <>
-          <div className="atlas-record-tools">
-            <label className="atlas-record-search">
-              <svg
-                viewBox="0 0 20 20"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <circle cx="8.5" cy="8.5" r="5.25" />
-                <path d="m12.5 12.5 4 4" />
-              </svg>
-              <input
-                type="search"
-                value={query}
-                placeholder="Search this page"
-                aria-label={'Search ' + block.title + ' on this page'}
-                aria-describedby={scopeId}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <span className="record-count" role="status">
-              {search
-                ? matches.length + ' of ' + rows.length + ' shown'
-                : rows.length +
-                  (rows.length === 1 ? ' record' : ' records') +
-                  ' on this page'}
-            </span>
-          </div>
-          <span className="atlas-a11y" id={scopeId}>
-            Search and column sorting apply to the records on this page.
-          </span>
-          {matches.length === 0 ? (
-            <div className="atlas-no-matches">
-              <p>No matching records on this page.</p>
-              <button type="button" onClick={() => setQuery('')}>
-                Clear search
-              </button>
-            </div>
-          ) : (
-            <div
-              className="table-scroll"
-              tabIndex="0"
-              role="region"
-              aria-label={block.title}
-            >
-              <table aria-label={block.title}>
-                <thead>
-                  <tr>
-                    {columns.map((name) => (
-                      <th
+        <div
+          className={
+            'table-scroll' +
+            (list ? ' narrow-list' : '') +
+            (config.compact ? ' compact-rows' : '') +
+            (config.wrap ? ' full-text' : '')
+          }
+          tabIndex="0"
+          role="region"
+          aria-label={block.title}
+        >
+          <table
+            role="table"
+            aria-label={block.title}
+            className={resized ? 'sized-table' : ''}
+            style={
+              resized
+                ? {
+                    width: columns.reduce(
+                      (total, key) => total + columnWidth(key),
+                      actionWidth,
+                    ),
+                  }
+                : undefined
+            }
+          >
+            <colgroup>
+              {columns.map((name) => (
+                <col
+                  key={name}
+                  style={resized ? { width: columnWidth(name) } : undefined}
+                />
+              ))}
+              <col style={{ width: actionWidth }} />
+            </colgroup>
+            <thead>
+              <tr>
+                {columns.map((name, i) => (
+                  <th
+                    key={name}
+                    scope="col"
+                    className={kinds[i]}
+                    aria-sort={sort?.name === name ? sort.direction : undefined}
+                  >
+                    <button
+                      type="button"
+                      className="record-sort"
+                      onClick={() => {
+                        sortColumn(name);
+                        if (full) setOffsets([0]);
+                      }}
+                      title={
+                        'Sort ' +
+                        (full ? 'loaded records' : 'this page') +
+                        ' by ' +
+                        fieldLabel(name)
+                      }
+                      aria-describedby={scopeId}
+                    >
+                      {fieldLabel(name)}
+                      <Icon
+                        size={14}
+                        name={
+                          sort?.name === name
+                            ? sort.direction === 'ascending'
+                              ? 'up'
+                              : 'down'
+                            : 'sort'
+                        }
+                      />
+                    </button>
+                    <ColumnHandle
+                      name={name}
+                      resize={(width) => resize(name, width)}
+                    />
+                  </th>
+                ))}
+                <th scope="col">
+                  <span className="atlas-a11y">Record actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {pageRows.map(({ row, index }) => {
+                const title = recordTitle(
+                  row,
+                  columns,
+                  source.fields,
+                  timeZone,
+                );
+                return (
+                  <tr
+                    role="row"
+                    key={index}
+                    onClick={(e) => {
+                      if (
+                        e.target.closest('button') ||
+                        window.getSelection()?.toString()
+                      )
+                        return;
+                      e.currentTarget.querySelector('.record-open')?.focus();
+                      setSelected(row);
+                    }}
+                  >
+                    {columns.map((name, i) => (
+                      <td
                         key={name}
-                        scope="col"
-                        className={
-                          source.fields[name] === 'number'
-                            ? 'numeric'
+                        role="cell"
+                        data-field={fieldLabel(name)}
+                        data-unit={
+                          i === summary
+                            ? name
+                                .match(/_(usd|eur|gbp|cad)$/i)?.[1]
+                                .toUpperCase()
                             : undefined
                         }
-                        aria-sort={
-                          sort?.name === name ? sort.direction : undefined
+                        className={
+                          kinds[i] +
+                          (i === primary
+                            ? ' primary-field'
+                            : i === summary
+                              ? ' summary-field'
+                              : ' detail-field')
                         }
                       >
-                        <button
-                          type="button"
-                          className="record-sort"
-                          onClick={() => sortColumn(name)}
-                          title={'Sort this page by ' + fieldLabel(name)}
-                          aria-describedby={scopeId}
-                        >
-                          {fieldLabel(name)}
-                          <span aria-hidden="true">
-                            {sort?.name === name
-                              ? sort.direction === 'ascending'
-                                ? ' ↑'
-                                : ' ↓'
-                              : ' ↕'}
-                          </span>
-                        </button>
-                      </th>
+                        <CellValue
+                          kind={kinds[i]}
+                          value={row[name]}
+                          type={source.fields[name]}
+                          timeZone={timeZone}
+                        />
+                      </td>
                     ))}
-                    <th scope="col">
-                      <span className="atlas-a11y">Record actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {matches.map(({ row, index }) => {
-                    const title = recordTitle(
-                      row,
-                      columns,
-                      source.fields,
-                      timeZone,
-                    );
-                    return (
-                      <tr key={offset + index}>
-                        {columns.map((name) => (
-                          <td
-                            key={name}
-                            className={
-                              source.fields[name] === 'number'
-                                ? 'numeric'
-                                : source.fields[name] === 'uuid'
-                                  ? 'record-identifier'
-                                  : undefined
-                            }
-                          >
-                            {displayValue(
-                              row[name],
-                              source.fields[name],
-                              timeZone,
-                            )}
-                          </td>
-                        ))}
-                        <td className="row-actions">
-                          <button
-                            type="button"
-                            className="record-open"
-                            aria-label={'View details for ' + title}
-                            onClick={() => setSelected(row)}
-                          >
-                            View
-                          </button>
-                          {guardedRow(row) && (
-                            <>
-                              {canEdit && (
-                                <button
-                                  type="button"
-                                  aria-label="Edit record"
-                                  onClick={() => openEditor(row, 'update')}
-                                >
-                                  Edit
-                                </button>
-                              )}
-                              {canDelete && (
-                                <button
-                                  type="button"
-                                  aria-label="Delete record"
-                                  onClick={() => openEditor(row, 'delete')}
-                                >
-                                  Delete
-                                </button>
-                              )}
-                            </>
+                    <td role="cell" className="row-actions">
+                      {guardedRow(row) && (
+                        <>
+                          {canEdit && (
+                            <button
+                              type="button"
+                              title="Edit record"
+                              aria-label="Edit record"
+                              onClick={() => openEditor(row, 'update')}
+                            >
+                              <Icon name="edit" size={15} />
+                            </button>
                           )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              title="Delete record"
+                              aria-label="Delete record"
+                              onClick={() => openEditor(row, 'delete')}
+                            >
+                              <Icon name="trash" size={16} />
+                            </button>
+                          )}
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="record-open"
+                        title="View details"
+                        aria-label={'View details for ' + title}
+                        onClick={() => setSelected(row)}
+                      >
+                        <Icon name="arrow" size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       {selectedIndex >= 0 && (
         <RecordDetails
@@ -352,23 +587,26 @@ export function TableBlock({
           }
           onPrevious={
             selectedIndex > 0
-              ? () => setSelected(matches[selectedIndex - 1].row)
+              ? () => setSelected(pageRows[selectedIndex - 1].row)
               : undefined
           }
           onNext={
-            selectedIndex + 1 < matches.length
-              ? () => setSelected(matches[selectedIndex + 1].row)
+            selectedIndex + 1 < pageRows.length
+              ? () => setSelected(pageRows[selectedIndex + 1].row)
               : undefined
           }
           position={selectedIndex + 1}
-          total={matches.length}
+          total={pageRows.length}
         />
       )}
-      {(offset > 0 || result.more) && (
+      {(offset > 0 || more) && (
         <div className="table-foot">
           <span>
             {result.rows?.length
-              ? 'Rows ' + (offset + 1) + '–' + (offset + result.rows.length)
+              ? 'Rows ' +
+                (offset + 1) +
+                '–' +
+                (offset + (full ? pageRows.length : result.rows.length))
               : 'Page ' + (Math.floor(offset / PAGE_SIZE) + 1)}
           </span>
           <div className="pager">
@@ -383,11 +621,11 @@ export function TableBlock({
             <button
               type="button"
               aria-label={'Next page of ' + block.title}
-              disabled={!result.more || !result.rows?.length || result.loading}
+              disabled={!more || !result.rows?.length || result.loading}
               onClick={() =>
                 setOffsets((previous) => [
                   ...previous,
-                  offset + result.rows.length,
+                  offset + (full ? PAGE_SIZE : result.rows.length),
                 ])
               }
             >
@@ -407,7 +645,7 @@ export function TableBlock({
           initial={editor.row}
           source={source}
           view={view}
-          offset={offset}
+          offset={editor.offset}
           limit={PAGE_SIZE}
           timeZone={timeZone}
           onClose={() => {
@@ -417,7 +655,7 @@ export function TableBlock({
           onSaved={(deleted) => {
             setEditor(null);
             setAnnouncement(deleted ? 'Record deleted.' : 'Changes saved.');
-            if (deleted && result.rows?.length === 1 && offsets.length > 1)
+            if (deleted && pageRows.length === 1 && offsets.length > 1)
               setOffsets((prev) => prev.slice(0, -1));
             onSave(source.id);
           }}
@@ -543,18 +781,31 @@ export function FormBlock({ block, source, onSave, timeZone }) {
   );
 }
 
-function Plot({ points, type, unit, timeZone, title }) {
+function Plot({ points, type, unit, timeZone, title, trend, compact }) {
+  const chart = useRef(null);
+  const [width, setWidth] = useState(656);
+  useEffect(() => {
+    if (!window.ResizeObserver) return;
+    const observer = new ResizeObserver((entries) => {
+      const next = Math.round(entries[0].contentRect.width);
+      if (next) setWidth(next);
+    });
+    observer.observe(chart.current);
+    return () => observer.disconnect();
+  }, []);
   const [hovered, setHovered] = useState(null);
   const gid = useId().replace(/:/g, '');
-  const W = 720,
-    H = 230,
+  const W = Math.max(width, 260),
+    H = compact ? 180 : width < 450 ? 200 : 245,
     left = 53,
     right = 17,
     top = 14,
     bottom = 31;
   const x0 = points[0].x,
     x1 = points[points.length - 1].x;
-  const ys = points.map((point) => point.y);
+  const ys = trend
+    ? points.flatMap((point) => [point.y, point.average])
+    : points.map((point) => point.y);
   const min = Math.min(...ys),
     max = Math.max(...ys);
   const padding = (max - min) * 0.12 || Math.max(Math.abs(min) * 0.015, 1);
@@ -578,6 +829,17 @@ function Plot({ points, type, unit, timeZone, title }) {
         coordY(point.y).toFixed(2),
     )
     .join(' ');
+  const averageLine =
+    trend &&
+    points
+      .map(
+        (p, i) =>
+          (i ? 'L' : 'M') +
+          coordX(p.x).toFixed(2) +
+          ',' +
+          coordY(p.average).toFixed(2),
+      )
+      .join(' ');
   const area =
     line +
     ' L' +
@@ -615,6 +877,7 @@ function Plot({ points, type, unit, timeZone, title }) {
   );
   return (
     <div
+      ref={chart}
       className="plot"
       tabIndex="0"
       role="group"
@@ -645,6 +908,7 @@ function Plot({ points, type, unit, timeZone, title }) {
           ' to ' +
           displayDate(x1, type, timeZone)
         }
+        onPointerDown={pointAt}
         onPointerMove={pointAt}
         onPointerLeave={() => setHovered(null)}
       >
@@ -663,37 +927,61 @@ function Plot({ points, type, unit, timeZone, title }) {
                 className="grid-line"
               />
               <text x={left - 10} y={y + 4} textAnchor="end">
-                {formatNumber(high - ((high - low) * i) / 4)}
+                {formatNumber(
+                  Number((high - ((high - low) * i) / 4).toPrecision(4)),
+                )}
               </text>
             </g>
           );
         })}
         <path d={area} fill={'url(#' + gid + ')'} />
         <path d={line} className="series-line" />
+        {averageLine && <path d={averageLine} className="average-line" />}
+        {hovered !== null && (
+          <path
+            className="cursor-line"
+            d={'M' + coordX(active.x) + ' ' + top + 'V' + floor}
+          />
+        )}
+        <circle
+          fill="#28684b"
+          opacity=".15"
+          cx={coordX(active.x)}
+          cy={coordY(active.y)}
+          r="9"
+        />
         <circle
           cx={coordX(active.x)}
           cy={coordY(active.y)}
           r="4.2"
           className="series-dot"
         />
-        {ticks.map((i) => (
-          <text
-            key={i}
-            x={coordX(points[i].x)}
-            y={H - 4}
-            textAnchor={
-              ticks.length === 1
-                ? 'middle'
-                : i === 0
-                  ? 'start'
-                  : i === points.length - 1
-                    ? 'end'
-                    : 'middle'
-            }
-          >
-            {displayDate(points[i].x, type, timeZone, true)}
-          </text>
-        ))}
+        {ticks
+          .filter(
+            (i) =>
+              i === 0 ||
+              i === points.length - 1 ||
+              (coordX(points[i].x) - left > 75 &&
+                W - right - coordX(points[i].x) > 75),
+          )
+          .map((i) => (
+            <text
+              key={i}
+              x={coordX(points[i].x)}
+              y={H - 4}
+              textAnchor={
+                ticks.length === 1
+                  ? 'middle'
+                  : i === 0
+                    ? 'start'
+                    : i === points.length - 1
+                      ? 'end'
+                      : 'middle'
+              }
+            >
+              {displayDate(points[i].x, type, timeZone, true)}
+            </text>
+          ))}
       </svg>
       <div className="plot-caption" aria-live="polite">
         <span className="legend-line" />
@@ -701,15 +989,48 @@ function Plot({ points, type, unit, timeZone, title }) {
         <b>
           {formatNumber(active.y)} {unit || ''}
         </b>
+        {trend && (
+          <span className="average-key">
+            7-day avg{' '}
+            <b>
+              {formatNumber(Math.round(active.average * 100) / 100)}{' '}
+              {unit || ''}
+            </b>
+          </span>
+        )}
       </div>
     </div>
   );
 }
-export function LineBlock({ block, view, source, revision, timeZone }) {
+export function LineBlock({
+  block,
+  view,
+  source,
+  revision,
+  timeZone,
+  scope,
+  go,
+}) {
   const result = useRows(view.id, 0, true, revision);
   const [days, setDays] = useState(0);
   const type = source.fields[block.x];
-  const points = useMemo(
+  const weight = /^weight(?:[ _-](?:kg|lbs?))?$/i.test(block.y);
+  const [settings, setSettings] = usePreference(
+    scope + ':weight:' + source.id + ':' + block.y,
+    {},
+  );
+  const known = block.unit === 'lbs' ? 'lb' : block.unit;
+  const stored =
+    known || (['lb', 'kg'].includes(settings.stored) ? settings.stored : '');
+  const convertible = weight && ['lb', 'kg'].includes(stored);
+  const unit =
+    convertible && ['lb', 'kg'].includes(settings.display)
+      ? settings.display
+      : stored;
+  const trend = weight && settings.trend !== false;
+  const axis = block.dateFormat ? 'date' : type;
+  const compact = !!block.page;
+  const raw = useMemo(
     () =>
       (result.rows || [])
         .filter(
@@ -720,12 +1041,19 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
         )
         .map((row) => ({
           x: chartDate(row[block.x], type, block.dateFormat),
-          y: Number(row[block.y]),
+          y: convertWeight(Number(row[block.y]), stored, unit),
         }))
         .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
         .sort((a, b) => a.x - b.x),
-    [result.rows, block.x, block.y, block.dateFormat, type],
+    [result.rows, block.x, block.y, block.dateFormat, type, stored, unit],
   );
+  const stats = useMemo(
+    () => (weight ? measurementStats(raw, axis, timeZone) : { series: raw }),
+    [raw, axis, timeZone, weight],
+  );
+  const points = stats.series;
+  const number = (value) =>
+    formatNumber(weight ? Math.round(value * 100) / 100 : value);
   const last = points.at(-1);
   const visible =
     days && last
@@ -733,21 +1061,34 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
       : points;
   const change = last && visible.length > 1 ? last.y - visible[0].y : null;
   return (
-    <section className="panel chart-panel">
+    <section
+      className={'panel chart-panel' + (compact ? ' compact-chart' : '')}
+    >
       <Heading
         block={block}
         icon="chart"
         extra={
-          <div className="range" aria-label="Chart range">
-            {[30, 90, 0].map((d) => (
-              <button
-                key={d}
-                aria-pressed={days === d}
-                onClick={() => setDays(d)}
+          <div className="chart-actions">
+            <div className="range" aria-label="Chart range">
+              {[30, 90, 0].map((d) => (
+                <button
+                  key={d}
+                  aria-pressed={days === d}
+                  onClick={() => setDays(d)}
+                >
+                  {d ? d + 'D' : 'All'}
+                </button>
+              ))}
+            </div>
+            {compact && (
+              <a
+                href={'/pages/' + block.page}
+                aria-label="Open weight history"
+                onClick={go}
               >
-                {d ? d + 'D' : 'All'}
-              </button>
-            ))}
+                <Icon name="external" size={17} />
+              </a>
+            )}
           </div>
         }
       />
@@ -765,14 +1106,38 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
             <div>
               <span className="stat-label">
                 {result.more ? 'Latest loaded' : 'Latest'}{' '}
-                {fieldLabel(block.y).toLowerCase()}
+                {weight ? 'weight' : fieldLabel(block.y).toLowerCase()}
               </span>
               <strong>
-                {formatNumber(last.y)}
-                <small>{block.unit}</small>
+                {number(last.y)}
+                <small>{unit}</small>
               </strong>
             </div>
-            {change !== null && (
+            {weight && (
+              <div className="average-stat">
+                <span className="stat-label">7-day average</span>
+                <b>
+                  {number(last.average)} {unit}
+                </b>
+              </div>
+            )}
+            {weight && (
+              <div
+                className="month-stat"
+                title="Average of readings in the latest calendar month minus the prior month's average"
+              >
+                <span className="stat-label">Monthly change</span>
+                <b>
+                  {stats.monthly === null
+                    ? '—'
+                    : (stats.monthly > 0 ? '+' : '') +
+                      number(stats.monthly) +
+                      ' ' +
+                      unit}
+                </b>
+              </div>
+            )}
+            {!weight && change !== null && (
               <div className="change-stat">
                 <span className="stat-label">
                   {result.more ? 'Change in loaded period' : 'Period change'}
@@ -788,10 +1153,60 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
             key={days}
             points={visible}
             title={block.title}
-            type={block.dateFormat ? 'date' : type}
-            unit={block.unit}
+            type={axis}
+            unit={unit}
+            trend={trend}
+            compact={compact}
             timeZone={timeZone}
           />
+          {weight && !compact && (
+            <div className="weight-options">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={trend}
+                  onChange={() => setSettings({ ...settings, trend: !trend })}
+                />
+                7-day trend
+              </label>
+              {!known && (
+                <label>
+                  Stored unit
+                  <select
+                    value={stored}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        stored: e.target.value,
+                        display: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Unspecified</option>
+                    <option value="lb">lb</option>
+                    <option value="kg">kg</option>
+                  </select>
+                </label>
+              )}
+              {convertible && (
+                <label>
+                  Chart unit
+                  <select
+                    value={unit}
+                    onChange={(e) =>
+                      setSettings({ ...settings, display: e.target.value })
+                    }
+                  >
+                    <option value="kg">kg</option>
+                    <option value="lb">lb</option>
+                  </select>
+                </label>
+              )}
+              {unit && unit !== stored && (
+                <span>Records stay in {stored}.</span>
+              )}
+            </div>
+          )}
           {result.more && (
             <p className="chart-note">
               Chart limited to the first {CHART_LIMIT.toLocaleString()} rows in
@@ -800,7 +1215,7 @@ export function LineBlock({ block, view, source, revision, timeZone }) {
           )}
         </>
       )}
-      {result.rows && block.dateFormat && !block.unit && (
+      {result.rows && block.dateFormat && !stored && (
         <p className="chart-note">Unit unspecified.</p>
       )}
       {result.rows && points.length < result.rows.length && (

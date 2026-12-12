@@ -9,75 +9,6 @@
   white-space: nowrap;
   border: 0;
 }
-.atlas-record-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 10px 22px;
-  border-bottom: 1px solid var(--border);
-}
-.atlas-record-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  color: var(--muted);
-  min-height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  background: var(--paper);
-  border-radius: 6px;
-}
-.atlas-record-search input {
-  font: inherit;
-  font-size: 13px;
-  width: 14em;
-  max-width: 100%;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  color: var(--ink);
-  padding: 5px 0;
-}
-.atlas-record-search:focus-within {
-  outline: 2px solid var(--green);
-  outline-offset: 1px;
-}
-.atlas-record-search input:focus {
-  outline: none;
-}
-.record-count {
-  font-size: 12px;
-  color: var(--muted);
-}
-th .record-sort {
-  border: 0;
-  padding: 3px 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-align: inherit;
-}
-th .record-sort:hover:enabled {
-  background: transparent;
-  text-decoration: underline;
-}
-.record-sort span {
-  letter-spacing: 0;
-  margin-inline-start: 1px;
-}
-.table-panel .row-actions {
-  text-align: end;
-  vertical-align: middle;
-}
-.table-panel .record-open {
-  color: var(--green);
-  font-weight: 600;
-}
 .atlas-no-matches {
   display: flex;
   align-items: center;
@@ -157,15 +88,4 @@ th .record-sort:hover:enabled {
 .atlas-details-footer div {
   display: flex;
   gap: 6px;
-}
-@media (max-width: 600px) {
-  .atlas-record-tools {
-    padding-inline: 14px;
-  }
-  .atlas-record-tools .record-count {
-    font-size: 11px;
-  }
-  .atlas-record-search input {
-    width: 11em;
-  }
 }

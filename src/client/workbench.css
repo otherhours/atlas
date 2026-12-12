@@ -441,9 +441,6 @@ nav + nav {
   place-items: center;
   padding: 5px;
 }
-.table-panel .panel-head {
-  border-bottom: 1px solid var(--border);
-}
 .table-scroll {
   overflow: auto;
   max-width: 100%;
@@ -658,14 +655,6 @@ tbody tr:hover {
   display: block;
   font-size: 10px;
   color: var(--muted);
-}
-.row-actions {
-  white-space: nowrap;
-}
-.row-actions button {
-  padding: 4px 9px;
-  font-size: 12px;
-  margin-right: 5px;
 }
 .record-dialog {
   padding: 0;
