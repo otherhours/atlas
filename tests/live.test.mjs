@@ -1,3 +1,4 @@
+import {fixtureToken} from './helpers/assurance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLiveAdapter, liveSettings } from '../src/server/live.mjs';
@@ -37,13 +38,13 @@ test('verify the caller with Auth before comparing the subject to the configured
     assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
     calls.push(options.headers.Authorization);
     if (options.headers.Authorization === 'Bearer invalid') return data({}, 401);
-    return data({ id: options.headers.Authorization === 'Bearer owner-token' ? owner : 'another-user' });
+    return data({ id: options.headers.Authorization === 'Bearer ' + fixtureToken(owner) ? owner : 'another-user' });
   });
   await assert.rejects(adapter.authorize({ headers: {} }), { status: 401 });
   assert.deepEqual(calls, []);
   await assert.rejects(adapter.authorize({ headers: { authorization: 'Bearer invalid' } }), { status: 401 });
   await assert.rejects(adapter.authorize({ headers: { authorization: 'Bearer other-token' } }), { status: 403 });
-  assert.equal(await adapter.authorize({ headers: { authorization: 'Bearer owner-token' } }), 'owner-token');
+  assert.equal(await adapter.authorize({ headers: { authorization: 'Bearer ' + fixtureToken(owner) } }), fixtureToken(owner));
 });
 
 test('PostgREST receives a parameterized relation, selected fields, typed filters and stable order', async () => {

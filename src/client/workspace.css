@@ -220,3 +220,11 @@ nav > h2.nav-heading { padding: var(--primer-space-2) var(--primer-space-3); }
   .page-head:has(.today) > div { flex-basis: max-content; }
   .page-head button { padding-inline: var(--primer-space-2); }
 }
+
+.auth-instructions { font-size: var(--primer-font-size-body); }
+.auth-instructions code {
+  display: block;
+  margin-top: var(--primer-space-large-100);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

@@ -68,7 +68,7 @@ test('read-only Weight charts the full history, switches ranges and pages throug
   await expect(history.getByRole('cell', { name: 'December 11, 2026', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(Save|Edit|Delete) record$/ })).toHaveCount(0);
   const write = await workspace.request('/api/sources/weights/rows', {
-    method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: 'Bearer ' + workspace.verified, 'Content-Type': 'application/json' },
     body: JSON.stringify({ record: { Date: '2026-12-12', Weight: 150 } }),
   });
   expect(write.status).toBe(403);
@@ -99,7 +99,7 @@ test('parallel chart and table reads share a token refresh, then clear expired a
   const chart = page.getByRole('img', { name: /^Weight over time/ });
   await expect(history).toBeVisible();
   await expect(chart).toBeVisible();
-  await page.clock.setFixedTime(new Date('2026-12-12T13:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-12-12T12:11:00Z'));
   const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
   await refresh.click();
   await expect.poll(() => workspace.state.refreshes).toBe(1);
@@ -141,4 +141,94 @@ test.describe('configured workspace', () => {
       });
     }
   });
+});
+
+for (const enroll of [true, false]) {
+  test(enroll ? 'first owner pairs an authenticator' : 'returning owner completes MFA', async ({page, workspace}) => {
+    workspace.state.mfa = true;
+    workspace.state.enroll = enroll;
+    await page.goto('/');
+    await signIn(page);
+    const input = page.getByLabel('Authenticator code');
+    await expect(input).toBeVisible();
+    await expect(page.getByText('synthetic-setup-marker')).toHaveCount(enroll ? 1 : 0);
+    expect(workspace.state.reads).toHaveLength(0);
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    await input.fill('000000');
+    await page.getByRole('button',{name:'Verify code'}).click();
+    await expect(page.getByRole('alert')).toContainText('Code not accepted');
+    expect(workspace.state.reads).toHaveLength(0);
+    if (enroll) await page.getByRole('checkbox',{name:/Sign out other sessions/}).check();
+    await input.fill('123456');
+    await page.getByRole('button',{name:'Verify code'}).click();
+    await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+    expect(workspace.state.logoutScopes).toEqual(enroll ? ['others'] : []);
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage).includes('synthetic-setup-marker'))).toBe(false);
+  });
+}
+
+test('cancelled verification revokes only the provisional session', async ({page, workspace}) => {
+  workspace.state.mfa = true;
+  await page.goto('/');
+  await signIn(page);
+  await page.getByRole('button',{name:'Cancel'}).click();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local']);
+  expect(workspace.state.reads).toHaveLength(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('idle workspace signs out on return', async ({page, workspace}) => {
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await page.goto('/');
+  await signIn(page);
+  await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-12T12:31:00Z'));
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.getByLabel('Email')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local']);
+});
+async function openWorkspace(page) {
+  await page.goto('/pages/weight');
+  await signIn(page);
+  await expect(page.getByRole('table', { name: 'Weight' })).toBeVisible();
+}
+async function logout(page) {
+  await page.getByRole('button',{name:'Sign out', exact:true}).click();
+  await expect(page.getByLabel('Email',{exact:true})).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
+}
+test('logout with service unavailable clears local state and displays warning', async ({page,workspace}) => {
+  let called=0;
+  await page.route('**/auth/v1/logout*', route=>{called++;return route.fulfill({status:503,json:{}})});
+  await openWorkspace(page);
+  await logout(page);
+  await expect.poll(() => called).toBe(1);
+  await expect(page.getByText(/could not confirm session revocation/i)).toBeVisible({timeout:1700});
+});
+test('saved view omits private search and filter text after logout',async ({page,workspace})=>{
+  await openWorkspace(page);
+  await page.getByRole('searchbox',{name:'Search Weight on this page'}).fill('synthetic-query-297');
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
+  await page.getByLabel('Filter value',{exact:true}).fill('synthetic-filter-457');
+  await page.getByRole('button',{name:'Views',exact:true}).click();
+  await page.getByLabel('View name',{exact:true}).fill('synthetic-view-896');
+  await page.getByRole('button',{name:'Save view',exact:true}).click();
+  await expect(page.getByRole('button',{name:'synthetic-view-896',exact:true})).toBeVisible();
+  await logout(page);
+  const state = await page.evaluate(()=>['synthetic-query-297','synthetic-filter-457','synthetic-view-896'].map(item=>JSON.stringify(localStorage).includes(item)));
+
+  expect(state).toEqual([false,false,false]);
+});
+test('rejected valid login leaves no cached tokens and requests local-scope logout',async ({page,workspace})=>{
+  let called=0;
+  await page.route('**/auth/v1/logout*',route=>{called++;return route.fulfill({status:204})});
+  await page.goto('/pages/weight');
+  await signIn(page,'guest@example.invalid');
+  await expect(page.getByRole('alert')).toContainText('does not own');
+  expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
+  expect(workspace.state.reads).toHaveLength(0);
+  await expect.poll(() => called).toBe(1);
 });
