@@ -43,15 +43,15 @@ export function useRows(viewId, offset, all, revision) {
       const limit = all ? 100 : PAGE_SIZE;
       let more = true;
       while (more) {
-        const params = new URLSearchParams({
-          offset: String(offset + rows.length),
-          limit: String(
-            all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
-          ),
-        });
         const data = await api(
-          '/api/views/' + encodeURIComponent(viewId) + '/rows?' + params,
-          { signal: controller.signal },
+          '/api/views/' + encodeURIComponent(viewId) + '/rows',
+          {
+            signal: controller.signal,
+            page: {
+              offset: offset + rows.length,
+              limit: all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
+            },
+          },
         );
         if (!active) return;
         if (!Array.isArray(data.rows))
