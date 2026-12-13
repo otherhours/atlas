@@ -7,9 +7,15 @@ if [[ ${CI_PROJECT_ID:-} != 90213969 || ${CI_PROJECT_PATH:-} != otherhours/atlas
   echo "Deployment requires the Atlas production job on protected main." >&2
   exit 1
 fi
-: "${CLOUDFLARE_ACCOUNT_ID:?Missing production account ID}"
-: "${CLOUDFLARE_API_TOKEN:?Missing production Pages token}"
-: "${ATLAS_WORKSPACE_B64:?Missing private workspace}"
+missing=()
+for key in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN ATLAS_WORKSPACE_B64; do
+  if [[ -z ${!key:-} ]]; then missing+=("$key"); fi
+done
+if (( ${#missing[@]} )); then
+  echo "Missing production CI/CD variables: ${missing[*]}" >&2
+  echo "Check protected variables scoped to production in GitLab. See docs/live-pages.md." >&2
+  exit 1
+fi
 : "${CI_COMMIT_SHA:?Missing commit SHA}"
 
 # Keep credentials out of the dependency installs and application build.

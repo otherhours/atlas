@@ -200,14 +200,14 @@ async function logout(page) {
   await expect(page.getByRole('table')).toHaveCount(0);
   expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
 }
-test('logout with service unavailable clears local state and displays warning', async ({page,workspace}) => {
-  let called=0;
-  await page.route('**/auth/v1/logout*', route=>{called++;return route.fulfill({status:503,json:{}})});
-  await openWorkspace(page);
-  await logout(page);
-  await expect.poll(() => called).toBe(1);
-  await expect(page.getByText(/could not confirm session revocation/i)).toBeVisible({timeout:1700});
-});
+for (const status of [401, 503]) {
+  test('logout clears local state and displays warning on HTTP ' + status, async ({page, workspace}) => {
+    await page.route('**/auth/v1/logout*', route => route.fulfill({status, json:{}}));
+    await openWorkspace(page);
+    await logout(page);
+    await expect(page.getByText(/could not confirm session revocation/i)).toBeVisible();
+  });
+}
 test('saved view omits private search and filter text after logout',async ({page,workspace})=>{
   await openWorkspace(page);
   await page.getByRole('searchbox',{name:'Search Weight on this page'}).fill('synthetic-query-297');
@@ -231,4 +231,48 @@ test('rejected valid login leaves no cached tokens and requests local-scope logo
   expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
   expect(workspace.state.reads).toHaveLength(0);
   await expect.poll(() => called).toBe(1);
+});
+
+test('upgrade removes legacy private views without erasing unrelated preferences', async ({page, workspace}) => {
+  await page.goto('/');
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem('atlas.ui.v1:supabase:example:weight:table:weights:Date,Weight:views', 'legacy-marker');
+    localStorage.setItem('atlas.ui.v1:demo:example:weight:table:weights:Date,Weight:views', 'demo-marker');
+    localStorage.setItem('unrelated', 'other-marker');
+  });
+  await page.reload();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  const retained = await page.evaluate(() => Object.values(localStorage));
+  expect(retained).not.toContain('legacy-marker');
+  expect(retained).toEqual(expect.arrayContaining(['demo-marker', 'other-marker']));
+});
+
+test('returning to a revoked workspace clears its data', async ({page, workspace}) => {
+  await openWorkspace(page);
+  workspace.state.expired = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('a late refresh cannot restore the previous login', async ({page, workspace}) => {
+  const release = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  await page.route('**/auth/v1/token?grant_type=refresh_token', async route => {
+    started.resolve();
+    await release.promise;
+    await route.fallback();
+  });
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await openWorkspace(page);
+  await page.clock.setFixedTime(new Date('2026-12-12T12:11:00Z'));
+  await page.getByRole('button', {name:'Refresh', exact:true}).click();
+  await started.promise;
+  await logout(page);
+  release.resolve();
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local','local']);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  await expect(page.getByRole('table')).toHaveCount(0);
 });

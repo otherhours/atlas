@@ -89,6 +89,10 @@ test('only the protected production job with the current main SHA can upload', a
     assert.notEqual(run.status,0);
     assert.match(run.stderr,/Deployment requires|Only the current|Missing/);
   }
+  const missing = spawnSync('bash', deploy, {env: {...env, CLOUDFLARE_ACCOUNT_ID:'',
+    CLOUDFLARE_API_TOKEN:'', ATLAS_WORKSPACE_B64:''}, encoding:'utf8'});
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN ATLAS_WORKSPACE_B64/);
   const output = execFileSync('bash',deploy,{env,encoding:'utf8'});
   assert.match(output,/confirmed Atlas production commit/);
   assert.ok(!output.includes(env.ATLAS_WORKSPACE_B64) && !output.includes(env.CLOUDFLARE_API_TOKEN));

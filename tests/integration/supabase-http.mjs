@@ -108,6 +108,11 @@ async function verify() {
     assert.equal(blocked.status, 403);
     assert.equal((await blocked.json()).code, 'MFA_REQUIRED');
     const owner = await enrollFixture(router.origin, passwordOnly.authorization.slice(7));
+    const returning = await login('owner');
+    const choices = await prepareFactor({url:router.origin, publishableKey:settings.SUPABASE_PUBLISHABLE_KEY},
+      returning.authorization.slice(7));
+    assert.equal(choices.choices.length, 1);
+    assert.ok(!choices.secret, 'Existing owners must be challenged instead of enrolling a new factor');
     const manifest = await fetch(atlas.origin + '/api/manifest',{headers:owner});
     assert.equal(manifest.status,200);
     for (const view of (await manifest.json()).views) {

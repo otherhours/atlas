@@ -80,11 +80,19 @@ export function watchSession() {
   let cleanup;
   void settings().then(config => {
     if (stopped || config.mode !== 'supabase') return;
+    let rechecking = false;
     function check(event) {
       const session = saved(config);
       if (!session) return;
       if (stale(session)) {
         void signOut().catch(error => window.dispatchEvent(new CustomEvent('atlas:logout-warning', {detail: error.message})));
+      } else if (event?.type === 'pageshow' || (event?.type === 'visibilitychange' && !document.hidden)) {
+        // A tab restored from the back/forward cache may outlive its Auth session.
+        // The regular API handler clears denied sessions. A network error is inconclusive.
+        if (!rechecking) {
+          rechecking = true;
+          void api('/api/manifest').catch(() => {}).finally(() => { rechecking = false; });
+        }
       } else if (event?.isTrusted && ['pointerdown','keydown','wheel'].includes(event.type) &&
                  Date.now() - session.active >= 10000) {
         sessionStorage.setItem(storageKey(config), JSON.stringify({...session, active: Date.now()}));
@@ -114,7 +122,10 @@ async function current(config) {
   const version = generation;
   const pending = exchange(config, 'refresh_token', { refresh_token: previous.refresh })
     .then(next => {
-      if (version !== generation) throw problem(401, 'Your session has ended.');
+      if (version !== generation) {
+        void revoke(config, next.token);
+        throw problem(401, 'Your session has ended.');
+      }
       const stored = saved(config);
       if (!stored || stale(stored)) {
         endSession(config);
