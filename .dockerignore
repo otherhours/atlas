@@ -7,4 +7,5 @@
 !scripts/check-config.mjs
 !examples/
 !examples/**
+!LICENSE
 !THIRD-PARTY-NOTICES.txt

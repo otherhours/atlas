@@ -1,5 +1,6 @@
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
+import {copyFile} from 'node:fs/promises';
 import {build} from 'vite';
 import {loadConfig, loadCatalogSnapshot} from '../src/server/config.mjs';
 
@@ -12,6 +13,9 @@ export async function buildLivePages({configDir, outDir = resolve(root,'dist-liv
   // Do not load VITE_* or runtime credentials from project .env files.
   const common = {root, configFile:false, envDir:false, publicDir:false, logLevel};
   await build({...common, build:{outDir,emptyOutDir:true}});
+  // The Worker serves public files only from the client assets directory.
+  await copyFile(resolve(root,'LICENSE'), resolve(outDir,'assets/LICENSE.txt'));
+  await copyFile(resolve(root,'THIRD-PARTY-NOTICES.txt'), resolve(outDir,'assets/THIRD-PARTY-NOTICES.txt'));
   const virtual = 'virtual:atlas-live-workspace';
   await build({
     ...common,

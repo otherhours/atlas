@@ -8,6 +8,11 @@ import { JSDOM } from 'jsdom';
 const output = new URL('../dist-pages/', import.meta.url);
 const origin = 'https://atlas.example';
 
+test('the static demo ships the Atlas license and third-party notices', async () => {
+  assert.deepEqual(await readFile(new URL('LICENSE.txt', output)), await readFile('LICENSE'));
+  assert.deepEqual(await readFile(new URL('THIRD-PARTY-NOTICES.txt', output)), await readFile('THIRD-PARTY-NOTICES.txt'));
+});
+
 async function mount(t, pathname, saved = []) {
   const html = await readFile(new URL('index.html', output), 'utf8');
   const dom = new JSDOM(html, {url: origin + pathname, pretendToBeVisual: true, runScripts: 'outside-only'});
