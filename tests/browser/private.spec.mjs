@@ -68,7 +68,7 @@ test('read-only Weight charts the full history, switches ranges and pages throug
   await expect(history.getByRole('cell', { name: 'December 11, 2026', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(Save|Edit|Delete) record$/ })).toHaveCount(0);
   const write = await workspace.request('/api/sources/weights/rows', {
-    method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: 'Bearer ' + workspace.verified, 'Content-Type': 'application/json' },
     body: JSON.stringify({ record: { Date: '2026-12-12', Weight: 150 } }),
   });
   expect(write.status).toBe(403);
@@ -99,7 +99,7 @@ test('parallel chart and table reads share a token refresh, then clear expired a
   const chart = page.getByRole('img', { name: /^Weight over time/ });
   await expect(history).toBeVisible();
   await expect(chart).toBeVisible();
-  await page.clock.setFixedTime(new Date('2026-12-12T13:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-12-12T12:11:00Z'));
   const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
   await refresh.click();
   await expect.poll(() => workspace.state.refreshes).toBe(1);
@@ -141,4 +141,138 @@ test.describe('configured workspace', () => {
       });
     }
   });
+});
+
+for (const enroll of [true, false]) {
+  test(enroll ? 'first owner pairs an authenticator' : 'returning owner completes MFA', async ({page, workspace}) => {
+    workspace.state.mfa = true;
+    workspace.state.enroll = enroll;
+    await page.goto('/');
+    await signIn(page);
+    const input = page.getByLabel('Authenticator code');
+    await expect(input).toBeVisible();
+    await expect(page.getByText('synthetic-setup-marker')).toHaveCount(enroll ? 1 : 0);
+    expect(workspace.state.reads).toHaveLength(0);
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    await input.fill('000000');
+    await page.getByRole('button',{name:'Verify code'}).click();
+    await expect(page.getByRole('alert')).toContainText('Code not accepted');
+    expect(workspace.state.reads).toHaveLength(0);
+    if (enroll) await page.getByRole('checkbox',{name:/Sign out other sessions/}).check();
+    await input.fill('123456');
+    await page.getByRole('button',{name:'Verify code'}).click();
+    await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+    expect(workspace.state.logoutScopes).toEqual(enroll ? ['others'] : []);
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage).includes('synthetic-setup-marker'))).toBe(false);
+  });
+}
+
+test('cancelled verification revokes only the provisional session', async ({page, workspace}) => {
+  workspace.state.mfa = true;
+  await page.goto('/');
+  await signIn(page);
+  await page.getByRole('button',{name:'Cancel'}).click();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local']);
+  expect(workspace.state.reads).toHaveLength(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('idle workspace signs out on return', async ({page, workspace}) => {
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await page.goto('/');
+  await signIn(page);
+  await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-12T12:31:00Z'));
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.getByLabel('Email')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local']);
+});
+async function openWorkspace(page) {
+  await page.goto('/pages/weight');
+  await signIn(page);
+  await expect(page.getByRole('table', { name: 'Weight' })).toBeVisible();
+}
+async function logout(page) {
+  await page.getByRole('button',{name:'Sign out', exact:true}).click();
+  await expect(page.getByLabel('Email',{exact:true})).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
+}
+for (const status of [401, 503]) {
+  test('logout clears local state and displays warning on HTTP ' + status, async ({page, workspace}) => {
+    await page.route('**/auth/v1/logout*', route => route.fulfill({status, json:{}}));
+    await openWorkspace(page);
+    await logout(page);
+    await expect(page.getByText(/could not confirm session revocation/i)).toBeVisible();
+  });
+}
+test('saved view omits private search and filter text after logout',async ({page,workspace})=>{
+  await openWorkspace(page);
+  await page.getByRole('searchbox',{name:'Search Weight on this page'}).fill('synthetic-query-297');
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
+  await page.getByLabel('Filter value',{exact:true}).fill('synthetic-filter-457');
+  await page.getByRole('button',{name:'Views',exact:true}).click();
+  await page.getByLabel('View name',{exact:true}).fill('synthetic-view-896');
+  await page.getByRole('button',{name:'Save view',exact:true}).click();
+  await expect(page.getByRole('button',{name:'synthetic-view-896',exact:true})).toBeVisible();
+  await logout(page);
+  const state = await page.evaluate(()=>['synthetic-query-297','synthetic-filter-457','synthetic-view-896'].map(item=>JSON.stringify(localStorage).includes(item)));
+
+  expect(state).toEqual([false,false,false]);
+});
+test('rejected valid login leaves no cached tokens and requests local-scope logout',async ({page,workspace})=>{
+  let called=0;
+  await page.route('**/auth/v1/logout*',route=>{called++;return route.fulfill({status:204})});
+  await page.goto('/pages/weight');
+  await signIn(page,'guest@example.invalid');
+  await expect(page.getByRole('alert')).toContainText('does not own');
+  expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
+  expect(workspace.state.reads).toHaveLength(0);
+  await expect.poll(() => called).toBe(1);
+});
+
+test('upgrade removes legacy private views without erasing unrelated preferences', async ({page, workspace}) => {
+  await page.goto('/');
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem('atlas.ui.v1:supabase:example:weight:table:weights:Date,Weight:views', 'legacy-marker');
+    localStorage.setItem('atlas.ui.v1:demo:example:weight:table:weights:Date,Weight:views', 'demo-marker');
+    localStorage.setItem('unrelated', 'other-marker');
+  });
+  await page.reload();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  const retained = await page.evaluate(() => Object.values(localStorage));
+  expect(retained).not.toContain('legacy-marker');
+  expect(retained).toEqual(expect.arrayContaining(['demo-marker', 'other-marker']));
+});
+
+test('returning to a revoked workspace clears its data', async ({page, workspace}) => {
+  await openWorkspace(page);
+  workspace.state.expired = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('a late refresh cannot restore the previous login', async ({page, workspace}) => {
+  const release = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  await page.route('**/auth/v1/token?grant_type=refresh_token', async route => {
+    started.resolve();
+    await release.promise;
+    await route.fallback();
+  });
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await openWorkspace(page);
+  await page.clock.setFixedTime(new Date('2026-12-12T12:11:00Z'));
+  await page.getByRole('button', {name:'Refresh', exact:true}).click();
+  await started.promise;
+  await logout(page);
+  release.resolve();
+  await expect.poll(() => workspace.state.logoutScopes).toEqual(['local','local']);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  await expect(page.getByRole('table')).toHaveCount(0);
 });

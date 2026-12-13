@@ -67,6 +67,7 @@ function rowsAdapter() {
 }
 
 export async function sessionStatus() { return {mode: 'demo', authenticated: true}; }
+export function watchSession() { return () => {}; }
 export async function signIn() {}
 export async function signOut() {}
 

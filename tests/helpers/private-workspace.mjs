@@ -1,3 +1,4 @@
+import {fixtureToken} from './assurance.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../../src/server/config.mjs';
 import { createApp } from '../../src/server/main.mjs';
@@ -38,10 +39,14 @@ export async function privateWorkspace(origin, directory) {
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
   };
   const config = await loadConfig(env.ATLAS_CONFIG_DIR);
-  const state = { expired: false, refreshes: 0, logouts: 0, reads: [] };
+  const verified = fixtureToken(env.ATLAS_OWNER_ID);
+  const single = fixtureToken(env.ATLAS_OWNER_ID, 'aal1');
+  const factorId = '00000000-0000-4000-8000-000000000004';
+  const challengeId = '00000000-0000-4000-8000-000000000005';
+  const state = { expired: false, refreshes: 0, logouts: 0, reads: [], logoutScopes: [], mfa: false, enroll: false };
   const denied = () => Response.json({}, { status: 401 });
   const session = token => Response.json({
-    access_token: token, refresh_token: 'fixture-refresh', expires_in: 3600,
+    access_token: token === 'owner' ? verified : token, refresh_token: 'fixture-refresh', expires_in: 600,
   });
 
   // Only the upstream is simulated. Atlas verifies each token and builds the
@@ -53,9 +58,9 @@ export async function privateWorkspace(origin, directory) {
     if (url.pathname === '/auth/v1/user') {
       if (state.expired) return denied();
       if (auth === 'Bearer guest') return Response.json({ id: '00000000-0000-4000-8000-000000000002' });
-      return auth === 'Bearer owner' ? Response.json({ id: env.ATLAS_OWNER_ID }) : denied();
+      return [verified,single].some(value => auth === 'Bearer ' + value) ? Response.json({ id: env.ATLAS_OWNER_ID }) : denied();
     }
-    if (auth !== 'Bearer owner' || (options.method ?? 'GET') !== 'GET') return denied();
+    if (auth !== 'Bearer ' + verified || (options.method ?? 'GET') !== 'GET') return denied();
     const source = config.sources.find(item =>
       item.schema === headers.get('accept-profile') &&
       url.pathname === '/rest/v1/' + encodeURIComponent(item.relation));
@@ -76,8 +81,21 @@ export async function privateWorkspace(origin, directory) {
     if (url.origin !== origin) throw new Error('Unexpected external request: ' + url.origin);
     if (!url.pathname.startsWith('/auth/v1/')) return atlas(url, options);
     const headers = new Headers(options.headers);
-    if (options.method !== 'POST' || headers.get('apikey') !== env.SUPABASE_PUBLISHABLE_KEY) return denied();
-    if (url.pathname === '/auth/v1/logout' && headers.get('authorization') === 'Bearer owner') {
+    if (headers.get('apikey') !== env.SUPABASE_PUBLISHABLE_KEY) return denied();
+    const path = url.pathname.slice('/auth/v1/'.length);
+    if (headers.get('authorization') === 'Bearer ' + single) {
+      if (path === 'user' && options.method === 'GET') return Response.json({factors: state.enroll ? [] :
+        [{id:factorId, factor_type:'totp',status:'verified'}]});
+      if (path === 'factors' && state.enroll) return Response.json({id:factorId,totp:{secret:'synthetic-setup-marker'}});
+      if (path === 'factors/' + factorId + '/challenge') return Response.json({id:challengeId});
+      if (path === 'factors/' + factorId + '/verify') {
+        const body = JSON.parse(options.body);
+        return body.challenge_id === challengeId && body.code === '123456' ? session('owner') : Response.json({}, {status:400});
+      }
+    }
+    if (options.method !== 'POST') return denied();
+    if (path === 'logout') {
+      state.logoutScopes.push(url.searchParams.get('scope'));
       state.logouts++;
       return new Response(null, { status: 204 });
     }
@@ -89,7 +107,7 @@ export async function privateWorkspace(origin, directory) {
       return session('owner');
     }
     if (grant !== 'password' || body.password !== 'fixture-only') return denied();
-    return session(body.email === 'owner@example.invalid' ? 'owner' : 'guest');
+    return session(body.email === 'owner@example.invalid' ? (state.mfa ? single : 'owner') : 'guest');
   }
-  return { request, state, config };
+  return { request, state, config, verified, single };
 }

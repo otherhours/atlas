@@ -1,3 +1,4 @@
+import {fixtureToken} from './helpers/assurance.mjs';
 import {after, before, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
@@ -11,6 +12,7 @@ import {buildLivePages} from '../scripts/build-live-pages.mjs';
 const site = 'https://atlas-live.example';
 const database = 'https://testing.supabase.invalid';
 const ownerId = '00000000-0000-4000-8000-000000000001';
+const ownerToken = fixtureToken(ownerId);
 const contactId = '00000000-0000-4000-8000-000000000002';
 const version = '00000000-0000-4000-8000-000000000003';
 const baseEnv = {ATLAS_OWNER_ID:ownerId,SUPABASE_URL:database,SUPABASE_PUBLISHABLE_KEY:'sb_publishable_example'};
@@ -76,11 +78,12 @@ test('compiled sign-in client and live worker authenticate the owner and enforce
     if (url.pathname === '/auth/v1/token') {
       const params = JSON.parse(options.body);
       if (params.password !== 'fixture-pass') return Response.json({},{status:400});
-      return Response.json({access_token:params.email === 'owner@example.invalid' ? 'owner' : 'other',refresh_token:'fixture-refresh',expires_in:3600});
+      return Response.json({access_token:params.email === 'owner@example.invalid' ? ownerToken : 'other',refresh_token:'fixture-refresh',expires_in:3600});
     }
     const token = headers.get('Authorization');
-    if (url.pathname === '/auth/v1/user') return Response.json({id:token === 'Bearer owner' ? ownerId : contactId});
-    assert.equal(token,'Bearer owner');
+    if (url.pathname === '/auth/v1/logout') return new Response(null, {status:204});
+    if (url.pathname === '/auth/v1/user') return Response.json({id:token === 'Bearer ' + ownerToken ? ownerId : contactId});
+    assert.equal(token,'Bearer ' + ownerToken);
     assert.equal(headers.get('apikey'),baseEnv.SUPABASE_PUBLISHABLE_KEY);
     if (url.pathname === '/rest/v1/atlas_sample_weights' && options.method === 'POST') {
       return Response.json([{...JSON.parse(options.body),id:contactId}]);
@@ -130,7 +133,7 @@ test('compiled sign-in client and live worker authenticate the owner and enforce
   await until(()=>doc.querySelector('tbody')?.textContent.includes('Aster'));
   assert.equal(doc.querySelector('h1').textContent,'People');
 
-  const headers = {Authorization:'Bearer owner','Content-Type':'application/json'};
+  const headers = {Authorization:'Bearer ' + ownerToken,'Content-Type':'application/json'};
   async function change(source,method,payload) {
     return dispatch('/api/sources/' + source + '/rows',{method,headers,body:JSON.stringify(payload)});
   }

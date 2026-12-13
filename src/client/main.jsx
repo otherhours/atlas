@@ -1,27 +1,52 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { api, sessionStatus, signIn, signOut } from './session.js';
+import { api, sessionStatus, signIn, signOut, watchSession } from './session.js';
 import './primer/foundation.css';
 import './workspace.css';
 import './dashboard.css';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
-import { usePreference } from './preferences.js';
+import { clearPrivateViews, usePreference } from './preferences.js';
 import Workspace, { Brand } from './Workspace.jsx';
 
-function Login({ onLogin }) {
+clearPrivateViews();
+
+function Login({ onLogin, notice }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [challenge, setChallenge] = useState(null);
+  useEffect(() => {
+    if (!challenge) return;
+    const timer = window.setTimeout(() => {
+      setChallenge(null);
+      setError('Verification expired. Sign in again.');
+    }, Math.max(0, challenge.expires - Date.now()));
+    return () => {
+      window.clearTimeout(timer);
+      void challenge.cancel();
+    };
+  }, [challenge]);
+
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const data = new FormData(event.currentTarget);
     setError('');
     setBusy(true);
     try {
-      await signIn(data.get('email'), data.get('password'));
+      if (challenge) {
+        await challenge.verify(data.get('factor'), data.get('code'), data.has('others'));
+      } else {
+        const next = await signIn(data.get('email'), data.get('password'));
+        if (next) {
+          setChallenge(next);
+          return;
+        }
+      }
       onLogin();
     } catch (error) {
       setError(error.message);
+      if (error.status) setChallenge(null);
     } finally {
       setBusy(false);
     }
@@ -30,24 +55,59 @@ function Login({ onLogin }) {
     <main className="center-shell">
       <div className="login-panel">
         <Brand />
-        <h1>Sign in to Atlas</h1>
-        <form className="entry-form" onSubmit={submit}>
-          <label>
-            Email
-            <Input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <Input name="password" type="password" autoComplete="current-password" required />
-          </label>
-          <Button type="submit" className="primary" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
-          </Button>
-          {error && (
-            <p role="alert" className="error-text">
-              {error}
-            </p>
+        <h1>{challenge ? (challenge.secret ? 'Set up your authenticator' : 'Verify your sign-in') : 'Sign in to Atlas'}</h1>
+        {!challenge && notice && <p role="alert" className="error-text">{notice}</p>}
+        <form key={challenge ? 'code' : 'password'} className="entry-form" onSubmit={submit}>
+          {challenge ? (
+            <>
+              {challenge.secret && (
+                <p className="auth-instructions">
+                  Add a time-based account in your authenticator app using this setup key.
+                  Keep it private and save a secure backup.
+                  <code>{challenge.secret}</code>
+                </p>
+              )}
+              {challenge.choices.length === 1 ? (
+                <input type="hidden" name="factor" value={challenge.choices[0].id} />
+              ) : (
+                <label>
+                  Authenticator
+                  <select name="factor">
+                    {challenge.choices.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
+                  </select>
+                </label>
+              )}
+              <label>
+                Authenticator code
+                <Input name="code" inputMode="numeric" autoComplete="one-time-code"
+                  pattern="[0-9]{6}" maxLength={6} required autoFocus />
+              </label>
+              <label className="checkbox-field">
+                <input type="checkbox" name="others" />
+                Sign out other sessions across this Supabase project, including other apps
+              </label>
+            </>
+          ) : (
+            <>
+              <label>
+                Email
+                <Input name="email" type="email" autoComplete="username" required />
+              </label>
+              <label>
+                Password
+                <Input name="password" type="password" autoComplete="current-password" required />
+              </label>
+            </>
           )}
+          <Button type="submit" className="primary" disabled={busy}>
+            {challenge ? (busy ? 'Verifying…' : 'Verify code') : (busy ? 'Signing in…' : 'Sign in')}
+          </Button>
+          {challenge && (
+            <Button variant="ghost" disabled={busy} onClick={() => { setChallenge(null); setError(''); }}>
+              Cancel
+            </Button>
+          )}
+          {error && <p role="alert" className="error-text">{error}</p>}
         </form>
       </div>
     </main>
@@ -60,8 +120,18 @@ function Atlas() {
     document.documentElement.dataset.primerTheme = theme;
   }, [theme]);
   const [state, setState] = useState({ loading: true });
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const warn = event => setNotice(event.detail);
+    window.addEventListener('atlas:logout-warning', warn);
+    return () => window.removeEventListener('atlas:logout-warning', warn);
+  }, []);
+  useEffect(() => {
+    if (state.mode === 'supabase' && state.manifest) return watchSession();
+  }, [state]);
   const [run, setRun] = useState(0);
   const refresh = useCallback(() => {
+    setNotice('');
     setState({ loading: true });
     setRun((v) => v + 1);
   }, []);
@@ -69,6 +139,7 @@ function Atlas() {
     let active = true;
     const ended = () => {
       active = false;
+      clearPrivateViews();
       setState({ login: true });
     };
     async function start() {
@@ -90,7 +161,7 @@ function Atlas() {
       window.removeEventListener('atlas:session-ended', ended);
     };
   }, [run]);
-  if (state.login) return <Login onLogin={refresh} />;
+  if (state.login) return <Login onLogin={refresh} notice={notice} />;
   if (state.manifest)
     return (
       <Workspace
@@ -99,8 +170,8 @@ function Atlas() {
         setTheme={setAppearance}
         mode={state.mode}
         onLogout={async () => {
-          await signOut();
-          refresh();
+          try { await signOut(); }
+          catch (error) { setNotice(error.message); }
         }}
       />
     );
