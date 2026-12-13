@@ -43,8 +43,8 @@ export async function* searchRows(manifest, query, signal) {
       let data;
       try {
         data = await api(
-          '/api/views/' + encodeURIComponent(view.id) + '/rows?offset=' + offset + '&limit=100',
-          { signal },
+          '/api/views/' + encodeURIComponent(view.id) + '/rows',
+          { signal, page: { offset, limit: 100 } },
         );
       } catch (error) {
         if (signal.aborted) return;

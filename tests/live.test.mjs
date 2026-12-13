@@ -22,7 +22,10 @@ test('live startup accepts only a publishable or legacy anon key and a fixed pro
     if (role === 'anon') assert.equal(check().publishableKey, jwt);
     else assert.throws(check, /publishable key/);
   }
-  for (const url of ['http://external.invalid', 'https://name:pass@example.invalid', 'https://example.invalid/rest/v1', 'https://example.invalid?auth=x']) {
+  const embedded = new URL('https://example.invalid');
+  embedded.username = 'fixture';
+  embedded.password = 'fixture';
+  for (const url of ['http://external.invalid', embedded.href, 'https://example.invalid/rest/v1', 'https://example.invalid?auth=x']) {
     assert.throws(() => liveSettings({ ...env, SUPABASE_URL: url }));
   }
   assert.doesNotThrow(() => liveSettings({ ...env, SUPABASE_URL: 'http://127.0.0.1:54321/' }));
@@ -125,7 +128,10 @@ test('browser login verifies ownership, coordinates token refresh and clears pri
       assert.deepEqual(JSON.parse(init.body), { refresh_token: 'renew' });
       return data({ access_token: 'renewed', refresh_token: 'next', expires_in: 3600 });
     }
-    if (dest.startsWith('https://atlas.example/api/')) {
+    if (dest.startsWith('/api/views/')) {
+      assert.equal(init.mode, 'same-origin');
+      assert.equal(init.credentials, 'omit');
+      assert.equal(init.redirect, 'error');
       assert.equal(init.headers.get('authorization'), 'Bearer renewed');
       return data({ rows: [] });
     }

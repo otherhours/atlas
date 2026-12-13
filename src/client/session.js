@@ -1,4 +1,5 @@
 // Tokens are scoped to this tab and to the configured Supabase project.
+import { requestAuth, workspaceRequest } from './request-targets.js';
 import { prepareFactor, verifyFactor } from './factors.js';
 
 const idleMs = 30 * 60_000;
@@ -46,12 +47,7 @@ function endSession(config) {
 async function exchange(config, grant, payload) {
   let response;
   try {
-    response = await fetch(config.url + '/auth/v1/token?grant_type=' + grant, {
-      method: 'POST', cache: 'no-store', redirect: 'error', credentials: 'omit',
-      signal: AbortSignal.timeout(15000),
-      headers: { 'Content-Type': 'application/json', apikey: config.publishableKey },
-      body: JSON.stringify(payload)
-    });
+    response = await requestAuth(config, 'token?grant_type=' + grant, {body: payload});
   } catch { throw problem(503, 'Could not reach the sign-in service. Try again.'); }
   if (!response.ok) {
     if ([400, 401, 403, 422].includes(response.status)) {
@@ -157,10 +153,7 @@ export async function sessionStatus() {
 
 async function revoke(config, token, scope = 'local') {
   try {
-    const response = await fetch(config.url + '/auth/v1/logout?scope=' + scope, {
-      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000),
-      headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + token }
-    });
+    const response = await requestAuth(config, 'logout?scope=' + scope, {token});
     return response.ok;
   } catch { return false; }
 }
@@ -248,10 +241,8 @@ export async function signOut() {
 }
 
 export async function api(path, options = {}) {
-  const destination = new URL(path, window.location.origin);
-  if (destination.origin !== window.location.origin || !destination.pathname.startsWith('/api/')) {
-    throw new Error('Workspace requests must target the local API.');
-  }
+  const method = (options.method ?? 'GET').toUpperCase();
+  const send = workspaceRequest(path, method, options.page);
   const config = await settings();
   const version = generation;
   const headers = new Headers(options.headers);
@@ -261,10 +252,10 @@ export async function api(path, options = {}) {
     if (!session) throw problem(401, 'Sign in to continue.');
     headers.set('Authorization', 'Bearer ' + session.token);
   }
-  const writing = (options.method ?? 'GET').toUpperCase() !== 'GET';
+  const writing = method !== 'GET';
   let response;
   try {
-    response = await fetch(destination, { ...options, headers, cache: 'no-store', redirect: 'error', signal: options.signal ?? AbortSignal.timeout(20000) });
+    response = await send({headers, body: options.body, signal: options.signal});
   } catch (error) {
     if (options.signal?.aborted) throw error;
     throw problem(503, writing ? 'Save could not be confirmed. Check the history before trying again.' : 'Could not reach the workspace.');
@@ -272,7 +263,7 @@ export async function api(path, options = {}) {
   const body = await response.json().catch(() => null);
   if (version !== generation) throw problem(401, 'Your session has ended.');
   if (!response.ok) {
-    const ownerDenied = response.status === 403 && (body?.code === 'OWNER_REQUIRED' || body?.code === 'MFA_REQUIRED' || destination.pathname === '/api/manifest');
+    const ownerDenied = response.status === 403 && (body?.code === 'OWNER_REQUIRED' || body?.code === 'MFA_REQUIRED' || path === '/api/manifest');
     if ((response.status === 401 || ownerDenied) && config.mode === 'supabase') endSession(config);
     const message = typeof body?.error === 'string' ? body.error : body?.error?.message;
     throw problem(response.status, message || 'The workspace could not complete this request.');

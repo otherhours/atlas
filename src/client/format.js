@@ -118,10 +118,7 @@ export function chartDate(value, type, dateFormat) {
 export function dateValue(value, type) {
   if (value == null || value === '') return NaN;
   if (type === 'date') {
-    const text = String(value);
-    return /^\d{4}-\d{2}-\d{2}$/.test(text)
-      ? Date.parse(text + 'T00:00:00Z')
-      : NaN;
+    return matchesType('date', value) ? Date.parse(value) : NaN;
   }
   return new Date(value).getTime();
 }

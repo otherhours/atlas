@@ -57,7 +57,7 @@ reset role;
 -- The second migration must refuse to run before enrollment. Check the exact error.
 savepoint unverified;
 \set ON_ERROR_STOP off
-\ir ../../supabase/migrations/20261213125908_require_atlas_owner_mfa.sql
+\ir ../../supabase/migrations/20261213135101_require_atlas_owner_mfa.sql
 \set failure_code :SQLSTATE
 \set ON_ERROR_STOP on
 rollback to savepoint unverified;
@@ -67,7 +67,7 @@ select :'failure_code' = 'P0001' as refused \gset
   do $$ begin raise exception 'Expected a pre-enrollment refusal'; end $$;
 \endif
 insert into auth.mfa_factors values ('00000000-0000-4000-8000-000000000001','totp','verified');
-\ir ../../supabase/migrations/20261213125908_require_atlas_owner_mfa.sql
+\ir ../../supabase/migrations/20261213135101_require_atlas_owner_mfa.sql
 
 set local role authenticated;
 do $matrix$
