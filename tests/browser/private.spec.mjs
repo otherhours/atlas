@@ -31,6 +31,23 @@ async function signIn(page, email = 'owner@example.invalid', password = 'fixture
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
+test('sign-in and the workspace show the same Atlas mark as the favicon', async ({ page, workspace }) => {
+  await page.goto('/');
+  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(favicon).toMatch(/^\/assets\/atlas-[\w-]+\.svg$/);
+  const response = await workspace.request(favicon);
+  expect(response.headers.get('content-type')).toContain('image/svg+xml');
+
+  const loginMark = page.locator('.login-panel .brand img');
+  await expect(loginMark).toHaveAttribute('src', favicon);
+  await expect(loginMark).toHaveJSProperty('naturalWidth', 40);
+  await signIn(page);
+  const homeMark = page.getByRole('link', { name: 'Atlas home' }).locator('img');
+  await expect(homeMark).toHaveAttribute('src', favicon);
+  await expect(homeMark).toHaveAttribute('alt', '');
+  await expect(homeMark).toHaveJSProperty('naturalWidth', 40);
+});
+
 test('protected views reject invalid sessions and the login form rejects a non-owner', async ({ page, workspace }) => {
   for (const path of ['/api/manifest', '/api/views/weights/rows', '/api/modules/database-map']) {
     for (const [token, status] of [['', 401], ['expired', 401], ['guest', 403]]) {
