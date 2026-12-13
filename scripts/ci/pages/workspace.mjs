@@ -25,7 +25,7 @@ export async function packWorkspace(directory) {
 
 export async function buildProduction(value, outDir) {
   if (!value || value.length > maxChars || !/^[A-Za-z0-9_-]+$/.test(value)) {
-    throw new Error('Missing or invalid ATLAS_WORKSPACE_B64.');
+    throw new Error('Missing or invalid WORKSPACE_B64.');
   }
   const bytes = gunzipSync(Buffer.from(value, 'base64url'), { maxOutputLength: 4 * 1024 * 1024 });
   const { config, snapshot } = JSON.parse(bytes.toString('utf8'));
@@ -54,10 +54,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.stdout.write(await packWorkspace(path));
   } else if (action === 'build' && path) {
     try {
-      await buildProduction(process.env.ATLAS_WORKSPACE_B64, resolve(path));
+      await buildProduction(process.env.WORKSPACE_B64, resolve(path));
     } catch {
       // A validator error can include private field names or values.
-      console.error('Production build failed. Validate and repack ATLAS_WORKSPACE_B64.');
+      console.error('Production build failed. Validate and repack WORKSPACE_B64.');
       process.exitCode = 1;
     }
   } else {

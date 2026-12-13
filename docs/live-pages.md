@@ -54,7 +54,7 @@ Keep these GitLab CI/CD variables protected and scoped to the `production` envir
 
 - `CLOUDFLARE_ACCOUNT_ID` identifies the account containing the Pages project.
 - `CLOUDFLARE_API_TOKEN` is a dedicated token with Cloudflare Pages Edit for that account.
-- `ATLAS_WORKSPACE_B64` contains compressed workspace definitions and optional catalog metadata. To refresh it on macOS, run the following command locally and replace the GitLab variable with the clipboard contents.
+- `WORKSPACE_B64` contains compressed workspace definitions and optional catalog metadata. To refresh it on macOS, run the following command locally and replace the GitLab variable with the clipboard contents.
 
 ```sh
 node scripts/ci/pages/workspace.mjs pack /absolute/path/to/my-workspace | pbcopy
