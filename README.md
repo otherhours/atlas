@@ -68,6 +68,8 @@ ATLAS_OWNER_ID=YOUR_EXISTING_AUTH_USER_UUID
 
 ## Using the workspace
 
+Atlas uses [Otherhours Primer](src/client/primer/README.md) for typography, colors and controls. Use the half-filled circle at the bottom of the sidebar to choose System, Light or Dark. Atlas remembers your choice in this browser. On smaller screens, open the menu to reach the sidebar and use the New entry picker in Capture to switch forms.
+
 The full example opens **Home** with measurements, balances, upcoming work and recent decisions. Use **Edit layout** to move blocks, change their widths or reset the page. The sidebar controls let you collapse the sidebar, organize pages into named groups, or pin the current page. Press Command-K or Ctrl-K to find a page. Layouts, groups, column settings and explicitly saved views stay in this browser. Saved views include filter values and search terms. Atlas does not save the query results with them.
 
 - **Weight** displays a seven-day moving average of recorded readings. Monthly change compares the latest calendar month's average with the previous month's average. A dash means there is no comparison. When a source does not declare its unit, select the stored unit first. Conversions affect charts only. Forms, history and database values retain their original units.

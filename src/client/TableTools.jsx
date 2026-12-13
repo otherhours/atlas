@@ -1,6 +1,18 @@
-import React, { useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { fieldLabel, normalizeSearch, compareValues } from './format.js';
 import { Icon } from './Icons.jsx';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
+import { Select } from './primer/select.tsx';
+import './table.css';
+
+export function conditionLabel(op, type) {
+  if (op === 'empty') return 'Is empty';
+  if (op === 'equals') return 'Equals';
+  if (op === 'after') return type === 'number' ? 'Greater than' : 'After';
+  if (op === 'before') return type === 'number' ? 'Less than' : 'Before';
+  return 'Contains';
+}
 
 export function rowMatches(row, filter, source) {
   if (!filter || !filter.field) return true;
@@ -60,7 +72,7 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
       {!grid && (
         <label className="list-sort" title="Sort records">
           <Icon name={active < 0 ? 'sort' : sort.direction === 'ascending' ? 'up' : 'down'} />
-          <select
+          <Select
             aria-label={'Sort ' + title}
             value={active < 0 ? '' : active + ':' + sort.direction}
             onChange={(e) => {
@@ -75,13 +87,13 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
                 <option value={index + ':descending'}>{fieldLabel(field)} ↓</option>
               </optgroup>
             ))}
-          </select>
+          </Select>
         </label>
       )}
-      <button type="button" onClick={toggle} title={label} aria-label={label}>
+      <Button variant="ghost" size="small" onClick={toggle} title={label} aria-label={label}>
         <Icon name={grid ? 'logs' : 'grid'} size={16} />
         {grid ? 'List' : 'Table'}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -104,22 +116,33 @@ export function TableTools({
 }) {
   const [tool, open] = useState('');
   const [name, setName] = useState('');
+  const trigger = useRef(null);
+  const panelId = useId();
+  function close() {
+    open('');
+    trigger.current?.focus();
+  }
   const field = filter?.field || columns[0];
   const type = source.fields[field];
   const range = ['number', 'date', 'timestamp'].includes(type);
   function toggle(toolName, label, icon, enabled) {
     return (
-      <button
-        type="button"
+      <Button
+        variant={tool === toolName ? 'secondary' : 'ghost'}
+        size="small"
         title={label}
         aria-label={label}
+        aria-controls={tool === toolName ? panelId : undefined}
         aria-expanded={tool === toolName}
         className={enabled ? 'active-tool' : ''}
-        onClick={() => open(tool === toolName ? '' : toolName)}
+        onClick={(event) => {
+          trigger.current = event.currentTarget;
+          open(tool === toolName ? '' : toolName);
+        }}
       >
         <Icon name={icon} size={15} />
         <span>{label}</span>
-      </button>
+      </Button>
     );
   }
   function save(e) {
@@ -131,33 +154,39 @@ export function TableTools({
   }
   return (
     <>
-      <div className="table-actions">
+      <div
+        className="table-actions"
+        onKeyDown={(e) => {
+          if (tool && e.key === 'Escape') close();
+        }}
+      >
         {toggle('filter', 'Filter', 'sliders', !!filter || full)}
         {toggle('columns', 'Columns', 'columns', visible.length !== columns.length)}
         {toggle('views', 'Views', 'grid', !!views.length)}
       </div>
       {tool && (
         <div
-          className="tool-panel"
+          id={panelId}
+          className="tool-panel primer-toolbar"
           onKeyDown={(e) => {
-            if (e.key === 'Escape') open('');
+            if (e.key === 'Escape') close();
           }}
         >
           {tool === 'filter' && (
             <>
-              <label>
+              <label className="primer-field">
                 Scope
-                <select
+                <Select
                   value={full ? 'all' : 'page'}
                   onChange={(e) => setFull(e.target.value === 'all')}
                 >
                   <option value="page">This page</option>
                   <option value="all">All rows · up to 5,000</option>
-                </select>
+                </Select>
               </label>
-              <label>
+              <label className="primer-field">
                 Column
-                <select
+                <Select
                   value={field}
                   onChange={(e) => setFilter({ field: e.target.value, op: 'contains', value: '' })}
                 >
@@ -166,29 +195,27 @@ export function TableTools({
                       {fieldLabel(key)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
-              <label>
+              <label className="primer-field">
                 Condition
-                <select
+                <Select
                   value={filter?.op || 'contains'}
                   onChange={(e) => setFilter({ field, op: e.target.value, value: '' })}
                 >
-                  <option value="contains">Contains</option>
-                  <option value="equals">Equals</option>
-                  {range && (
-                    <>
-                      <option value="after">{type === 'number' ? 'Greater than' : 'After'}</option>
-                      <option value="before">{type === 'number' ? 'Less than' : 'Before'}</option>
-                    </>
+                  {['contains', 'equals', ...(range ? ['after', 'before'] : []), 'empty'].map(
+                    (op) => (
+                      <option value={op} key={op}>
+                        {conditionLabel(op, type)}
+                      </option>
+                    ),
                   )}
-                  <option value="empty">Is empty</option>
-                </select>
+                </Select>
               </label>
               {filter?.op !== 'empty' && (
-                <label>
+                <label className="primer-field">
                   Value
-                  <input
+                  <Input
                     aria-label="Filter value"
                     value={filter?.value || ''}
                     type={
@@ -204,7 +231,9 @@ export function TableTools({
                   />
                 </label>
               )}
-              <button onClick={() => setFilter(null)}>Clear filter</button>
+              <Button variant="ghost" size="small" onClick={() => setFilter(null)}>
+                Clear filter
+              </Button>
             </>
           )}
           {tool === 'columns' && (
@@ -227,7 +256,7 @@ export function TableTools({
                   {fieldLabel(key)}
                 </label>
               ))}
-              <div className="table-display">
+              <div className="table-display primer-toolbar">
                 <label>
                   <input
                     type="checkbox"
@@ -244,44 +273,53 @@ export function TableTools({
                   />
                   Show full text
                 </label>
-                <button onClick={() => setConfig({})}>Reset columns</button>
+                <Button variant="ghost" size="small" onClick={() => setConfig({})}>
+                  Reset columns
+                </Button>
               </div>
             </>
           )}
           {tool === 'views' && (
             <>
-              <form onSubmit={save}>
-                <input
+              <form className="primer-toolbar" onSubmit={save}>
+                <Input
                   aria-label="View name"
                   placeholder="Name this view"
                   value={name}
                   maxLength={50}
                   onChange={(e) => setName(e.target.value)}
                 />
-                <button
+                <Button
+                  type="submit"
+                  size="small"
                   className="primary"
                   disabled={!name.trim() || views.some((v) => v.name === name.trim())}
                 >
                   Save view
-                </button>
+                </Button>
               </form>
-              <button onClick={reset}>Default view</button>
+              <Button variant="ghost" size="small" onClick={reset}>
+                Default view
+              </Button>
               {views.map((item) => (
                 <span className="saved-view" key={item.name}>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="small"
                     onClick={() => {
                       apply(item);
-                      open('');
+                      close();
                     }}
                   >
                     {item.name}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => saveViews(views.filter((v) => v !== item))}
                     aria-label={'Remove view ' + item.name}
                   >
                     <Icon name="close" size={14} />
-                  </button>
+                  </Button>
                 </span>
               ))}
               <small>Saves filters, search, sorting and columns in this browser.</small>

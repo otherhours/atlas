@@ -114,8 +114,8 @@ test('a contact edit survives reload and a confirmed delete affects only this ta
 
 test('Database Map and CI/CD direct routes expose interactive fixture data while offline', async t => {
   const {document: doc} = await mount(t, '/modules/database-map');
-  await until(() => doc.querySelector('select option'), 'available relations');
-  const picker = doc.querySelector('select');
+  await until(() => doc.querySelector('main select option'), 'available relations');
+  const picker = doc.querySelector('main select');
   assert.ok(picker.options.length >= 8);
   const relation = [...picker.options].find(o => o.value.includes('collaborators'));
   assert.ok(relation);
@@ -148,7 +148,7 @@ test('records entered in the original Pages preview remain available in the same
 test('Finance selects a new section, renders grouped spending and preserves the deep link', async t => {
   const {document: doc} = await mount(t, '/pages/finance');
   await until(() => hasCell(doc, 'Print fund'), 'account balances');
-  const picker = doc.querySelector('select');
+  const picker = doc.querySelector('main select');
   assert.equal(picker.value, 'accounts');
   picker.value = 'categories';
   picker.dispatchEvent(new doc.defaultView.Event('change', {bubbles: true}));

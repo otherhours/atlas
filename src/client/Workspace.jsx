@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
+import { Select } from './primer/select.tsx';
 import { api } from './session.js';
 import { FormBlock, LineBlock, TableBlock } from './blocks.jsx';
 import { BreakdownBlock } from './BreakdownBlock.jsx';
@@ -12,9 +15,10 @@ import WorkspaceSearch from './WorkspaceSearch.jsx';
 export function Brand() {
   return (
     <span className="brand">
-      <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="currentColor" />
-        <path d="M7 29 16.5 9h5.8L32 29h-5l-2.6-6H14.6L12 29zm9.2-10h6.5L19.5 12z" fill="#edf5b7" />
+      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="var(--primer-color-accent-vivid)" />
+        <path d="M4 29 18 7l7 12-4 4-3-5-8 14Z" fill="var(--primer-palette-white)" />
+        <path d="M12 34 28 17 37 29Q27 45 12 34Z" fill="var(--primer-palette-neutral-ink-light)" />
       </svg>
       <span>Atlas</span>
     </span>
@@ -102,13 +106,15 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
   return (
     <>
       {editing && (
-        <div className="layout-banner">
+        <div className="layout-banner primer-toolbar">
           <span>Move blocks or change their widths. This layout is saved in this browser.</span>
-          <button onClick={() => save({})}>Reset layout</button>
+          <Button variant="ghost" onClick={() => save({})}>
+            Reset layout
+          </Button>
         </div>
       )}
       {single && layout !== 'capture' && (
-        <div className="database-bar">
+        <div className="database-bar primer-toolbar">
           <SectionPicker
             page={page}
             active={active}
@@ -116,10 +122,10 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
             database={layout === 'database'}
           />
           {layout === 'database' && (
-            <button onClick={openSearch}>
+            <Button variant="secondary" onClick={openSearch}>
               <Icon name="search" size={16} />
               Search all tables
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -127,8 +133,19 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
         {layout === 'capture' && (
           <div className="capture-options">
             <h2>New entry</h2>
+            <label className="capture-picker primer-field">
+              New entry
+              <Select value={active.id} onChange={(event) => choose(event.target.value)}>
+                {blocks.map((block) => (
+                  <option key={block.id} value={block.id}>
+                    {block.title}
+                  </option>
+                ))}
+              </Select>
+            </label>
             {blocks.map((block) => (
-              <button
+              <Button
+                variant="ghost"
                 key={block.id}
                 aria-pressed={block === active}
                 onClick={() => choose(block.id)}
@@ -136,7 +153,7 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
                 <Icon name={pageIcon({ id: block.page })} />
                 {block.title}
                 <Icon name="arrow" size={14} />
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -191,7 +208,11 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
                 {element}
               </BlockBoundary>
               {layout === 'capture' && block.page && (
-                <a className="capture-link" href={'/pages/' + block.page} onClick={go}>
+                <a
+                  className="capture-link primer-button primer-button-ghost"
+                  href={'/pages/' + block.page}
+                  onClick={go}
+                >
                   Open {manifest.pages.find((p) => p.id === block.page)?.title}{' '}
                   <Icon name="external" size={14} />
                 </a>
@@ -234,13 +255,17 @@ function GroupEditor({ pages, groups, save, close }) {
   const [values, set] = useState(groups);
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
     if (dialog.showModal) dialog.showModal();
     else dialog.setAttribute('open', '');
-    return () => dialog.close?.();
+    return () => {
+      dialog.close?.();
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
   return (
     <dialog
-      className="record-dialog group-editor"
+      className="primer-dialog record-dialog group-editor"
       ref={ref}
       onCancel={close}
       aria-label="Organize pages"
@@ -265,7 +290,7 @@ function GroupEditor({ pages, groups, save, close }) {
         {pages.map((p) => (
           <label key={p.id}>
             {p.title}
-            <input
+            <Input
               value={typeof values[p.id] === 'string' ? values[p.id] : 'Pages'}
               maxLength={36}
               list="group-names"
@@ -274,17 +299,19 @@ function GroupEditor({ pages, groups, save, close }) {
           </label>
         ))}
         <div className="dialog-actions">
-          <button type="button" onClick={close}>
+          <Button variant="ghost" type="button" onClick={close}>
             Cancel
-          </button>
-          <button className="primary">Save groups</button>
+          </Button>
+          <Button type="submit" className="primary">
+            Save groups
+          </Button>
         </div>
       </form>
     </dialog>
   );
 }
 
-export default function Workspace({ manifest, mode, onLogout }) {
+export default function Workspace({ manifest, mode, onLogout, theme, setTheme }) {
   const pages = useMemo(() => workspacePages(manifest.pages), [manifest]);
   const modules = manifest.modules || [];
   const scope = preferenceKey(manifest, mode);
@@ -300,6 +327,8 @@ export default function Workspace({ manifest, mode, onLogout }) {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
   const finder = useRef(null);
+  const navToggle = useRef(null);
+  const closeMenu = useRef(null);
   const pendingFind = useRef(false);
   const [pins, setPins] = usePreference('atlas.pinned.v1:' + manifest.title + ':' + mode, []);
   const matches = (item) => item.title.toLowerCase().includes(filter.trim().toLowerCase());
@@ -320,11 +349,15 @@ export default function Workspace({ manifest, mode, onLogout }) {
     if (!grouped.has(name)) grouped.set(name, []);
     grouped.get(name).push(item);
   }
+  function closeDrawer() {
+    setMobile(false);
+    requestAnimationFrame(() => navToggle.current?.focus());
+  }
   function openFinder() {
-    pendingFind.current =
-      collapsed || (!mobile && !!window.matchMedia?.('(max-width: 760px)').matches);
-    if (window.matchMedia?.('(max-width: 760px)').matches) setMobile(true);
-    if (collapsed) collapse(false);
+    const narrow = window.matchMedia?.('(max-width: 860px)').matches;
+    pendingFind.current = narrow ? !mobile : collapsed;
+    if (narrow) setMobile(true);
+    else if (collapsed) collapse(false);
     finder.current?.focus();
   }
   useEffect(() => {
@@ -373,14 +406,22 @@ export default function Workspace({ manifest, mode, onLogout }) {
   }, [path, home, selection]);
   useEffect(() => {
     if (!mobile) return;
+    const viewport = window.matchMedia('(max-width: 860px)');
+    const resize = () => {
+      if (!viewport.matches) setMobile(false);
+    };
+    if (document.activeElement !== finder.current) closeMenu.current?.focus();
+    viewport.addEventListener('change', resize);
     const close = (e) => {
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
-        setMobile(false);
-        document.querySelector('.nav-toggle')?.focus();
+        closeDrawer();
       }
     };
     window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+      viewport.removeEventListener('change', resize);
+    };
   }, [mobile]);
   function go(e) {
     if (e.metaKey || e.altKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -391,6 +432,10 @@ export default function Workspace({ manifest, mode, onLogout }) {
     if (path === url.pathname) window.dispatchEvent(new Event('popstate'));
     setPath(url.pathname);
     resetNavigation();
+    if (mobile)
+      requestAnimationFrame(() =>
+        document.getElementById('content')?.focus({ preventScroll: true }),
+      );
     window.scrollTo(0, 0);
   }
   function link(item, section = 'pages') {
@@ -411,16 +456,23 @@ export default function Workspace({ manifest, mode, onLogout }) {
   }
   const firstGroup = grouped.keys().next().value;
   return (
-    <div className={'shell' + (mobile ? ' nav-open' : '') + (collapsed ? ' rail' : '')}>
-      <a href="#content" className="skip">
+    <div
+      className={
+        'shell primer-workspace primer-ledger' +
+        (mobile ? ' is-nav-open' : '') +
+        (collapsed ? ' rail' : '')
+      }
+    >
+      <a href="#content" className="skip" inert={mobile}>
         Skip to content
       </a>
-      <aside id="workspace-nav">
+      <aside className="primer-nav" id="workspace-nav" aria-label="Workspace navigation">
         <div className="brand-row">
           <a href="/" className="brand-link" onClick={go} aria-label="Atlas home">
             <Brand />
           </a>
-          <button
+          <Button
+            variant="ghost"
             className="rail-toggle"
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -430,21 +482,28 @@ export default function Workspace({ manifest, mode, onLogout }) {
             }}
           >
             <Icon name="panel" size={17} />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             className="mobile-close"
-            onClick={() => setMobile(false)}
+            ref={closeMenu}
+            onClick={closeDrawer}
             aria-label="Dismiss menu"
           >
             <Icon name="close" />
-          </button>
+          </Button>
         </div>
-        <button className="rail-find" onClick={openFinder} aria-label="Expand page finder">
+        <Button
+          variant="ghost"
+          className="rail-find"
+          onClick={openFinder}
+          aria-label="Expand page finder"
+        >
           <Icon name="search" />
-        </button>
+        </Button>
         <label className="nav-finder">
           <Icon name="search" size={16} />
-          <input
+          <Input
             ref={finder}
             type="search"
             value={filter}
@@ -462,77 +521,95 @@ export default function Workspace({ manifest, mode, onLogout }) {
               }
             }}
           />
-          <kbd>⌘ K</kbd>
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
         </label>
-        {[overview, capture].some((p) => p && matches(p)) && (
-          <nav aria-label="Workspace">
-            {[overview, capture].filter((p) => p && matches(p)).map((p) => link(p))}
-          </nav>
-        )}
-        {!!pins.length && !filter && (
-          <nav aria-label="Pinned pages">
-            <h2 className="nav-heading">Pinned</h2>
-            {pages.filter((p) => pins.includes('/pages/' + p.id)).map((p) => link(p))}
-            {modules
-              .filter((m) => pins.includes('/modules/' + m.id))
-              .map((m) => link(m, 'modules'))}
-          </nav>
-        )}
-        {[...grouped].map(([name, items]) => {
-          const hidden = !filter && !collapsed && closed.includes(name);
-          if (!items.some(matches)) return null;
-          return (
-            <nav key={name} aria-label={name}>
-              <div className="nav-section">
-                <h2 className="nav-heading">
-                  <button
-                    aria-expanded={!hidden}
-                    onClick={() =>
-                      saveClosed(hidden ? closed.filter((v) => v !== name) : [...closed, name])
-                    }
-                  >
-                    {name}
-                    <Icon name={hidden ? 'arrow' : 'down'} size={12} />
-                  </button>
-                </h2>
-                {name === firstGroup && (
-                  <button
-                    className="organize"
-                    title="Organize pages"
-                    aria-label="Organize pages"
-                    onClick={() => setOrganize(true)}
-                  >
-                    <Icon name="sliders" size={15} />
-                  </button>
-                )}
-              </div>
-              {!hidden && items.filter(matches).map((p) => link(p))}
+        <div className="destinations">
+          {[overview, capture].some((p) => p && matches(p)) && (
+            <nav aria-label="Workspace">
+              {[overview, capture].filter((p) => p && matches(p)).map((p) => link(p))}
             </nav>
-          );
-        })}
-        {modules.some(matches) && (
-          <nav aria-label="Modules">
-            <h2 className="nav-heading">Modules</h2>
-            {modules.filter(matches).map((m) => link(m, 'modules'))}
-          </nav>
-        )}
-        {![...pages, ...modules].some(matches) && (
-          <p role="status" className="no-pages">
-            No matching pages
-          </p>
-        )}
+          )}
+          {!!pins.length && !filter && (
+            <nav aria-label="Pinned pages">
+              <h2 className="nav-heading">Pinned</h2>
+              {pages.filter((p) => pins.includes('/pages/' + p.id)).map((p) => link(p))}
+              {modules
+                .filter((m) => pins.includes('/modules/' + m.id))
+                .map((m) => link(m, 'modules'))}
+            </nav>
+          )}
+          {[...grouped].map(([name, items]) => {
+            const hidden = !filter && (!collapsed || mobile) && closed.includes(name);
+            if (!items.some(matches)) return null;
+            return (
+              <nav key={name} aria-label={name}>
+                <div className="nav-section">
+                  <h2 className="nav-heading">
+                    <Button
+                      variant="ghost"
+                      aria-expanded={!hidden}
+                      onClick={() =>
+                        saveClosed(hidden ? closed.filter((v) => v !== name) : [...closed, name])
+                      }
+                    >
+                      {name}
+                      <Icon name={hidden ? 'arrow' : 'down'} size={12} />
+                    </Button>
+                  </h2>
+                  {name === firstGroup && (
+                    <Button
+                      variant="ghost"
+                      className="organize"
+                      title="Organize pages"
+                      aria-label="Organize pages"
+                      onClick={() => setOrganize(true)}
+                    >
+                      <Icon name="sliders" size={15} />
+                    </Button>
+                  )}
+                </div>
+                {!hidden && items.filter(matches).map((p) => link(p))}
+              </nav>
+            );
+          })}
+          {modules.some(matches) && (
+            <nav aria-label="Modules">
+              <h2 className="nav-heading">Modules</h2>
+              {modules.filter(matches).map((m) => link(m, 'modules'))}
+            </nav>
+          )}
+          {![...pages, ...modules].some(matches) && (
+            <p role="status" className="no-pages">
+              No matching pages
+            </p>
+          )}
+        </div>
         <div className="connection">
+          <label className="appearance" title={'Appearance · ' + theme}>
+            <Icon name="appearance" size={18} />
+            <Select
+              aria-label="Appearance"
+              title={'Appearance · ' + theme}
+              value={theme}
+              onChange={(e) => setTheme(e.target.value)}
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </Select>
+          </label>
           <span className="connection-icon">
             <Icon name="database" size={16} />
           </span>
-          <span>
+          <span className="connection-name">
             {mode === 'demo' ? 'Demo workspace' : 'Supabase workspace'}
             <small>
               {mode === 'demo' ? manifest.demoNotice || 'Resets on server restart' : manifest.title}
             </small>
           </span>
           {mode === 'supabase' && (
-            <button
+            <Button
+              variant="ghost"
               aria-label="Sign out"
               title="Sign out"
               onClick={async () => {
@@ -544,42 +621,47 @@ export default function Workspace({ manifest, mode, onLogout }) {
               }}
             >
               <Icon name="logout" />
-            </button>
+            </Button>
           )}
         </div>
       </aside>
       {mobile && (
         <button
-          className="scrim"
+          className="primer-nav-backdrop"
           aria-label="Dismiss navigation"
-          onClick={() => setMobile(false)}
+          tabIndex={-1}
+          onClick={closeDrawer}
         />
       )}
-      <div className="workspace-body">
-        <header className="topbar">
-          <button
-            className="nav-toggle"
+      <div className="workspace-body primer-main" inert={mobile}>
+        <header className="topbar primer-toolbar">
+          <Button
+            variant="ghost"
+            className="nav-toggle primer-nav-toggle"
+            ref={navToggle}
             aria-label={mobile ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobile}
             aria-controls="workspace-nav"
             onClick={() => setMobile(!mobile)}
           >
             <Icon name="menu" />
-          </button>
+          </Button>
           <span className="crumb-home">Workspace</span>
           <Icon name="arrow" size={12} />
           <span className="crumb-title">{selection?.title || 'Page not found'}</span>
           <div className="page-actions">
-            <button
+            <Button
+              variant="ghost"
               aria-label="Search workspace records"
               title="Search all tables"
               onClick={() => setSearching(true)}
             >
               <Icon name="search" size={17} />
-            </button>
+            </Button>
             {selection && (
               <>
-                <button
+                <Button
+                  variant="ghost"
                   className="pin-page"
                   aria-pressed={pinned}
                   aria-label={pinned ? 'Unpin page' : 'Pin page'}
@@ -591,8 +673,9 @@ export default function Workspace({ manifest, mode, onLogout }) {
                   }
                 >
                   <Icon name="pin" size={16} />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   className="refresh"
                   aria-label="Refresh"
                   title="Refresh page"
@@ -600,12 +683,17 @@ export default function Workspace({ manifest, mode, onLogout }) {
                 >
                   <Icon name="refresh" size={16} />
                   <span>Refresh</span>
-                </button>
+                </Button>
               </>
             )}
             {capture && capture.blocks.length > 0 && page !== capture && (
               <a
-                className="primary quick-add"
+                className={
+                  'primer-button quick-add' +
+                  (editing || page?.blocks.some((b) => b.type === 'form')
+                    ? ' primer-button-secondary'
+                    : '')
+                }
                 href="/pages/capture"
                 onClick={go}
                 aria-label="New entry"
@@ -616,11 +704,13 @@ export default function Workspace({ manifest, mode, onLogout }) {
             )}
           </div>
         </header>
-        <main id="content" className="content">
+        <main id="content" className="content" tabIndex={-1}>
           <div className="page-head">
             <div>
+              <h1 className="primer-display">{selection?.title || 'Page not found'}</h1>
               {page?.overview && (
                 <p className="today">
+                  <Icon name="calendar" size={16} />
                   {new Intl.DateTimeFormat('en-US', {
                     weekday: 'long',
                     day: 'numeric',
@@ -630,17 +720,17 @@ export default function Workspace({ manifest, mode, onLogout }) {
                   }).format(new Date())}
                 </p>
               )}
-              <h1>{selection?.title || 'Page not found'}</h1>
               {selection?.description && <p>{selection.description}</p>}
             </div>
             {canEdit && (
-              <button
+              <Button
+                variant={editing ? 'default' : 'secondary'}
                 className={editing ? 'primary' : 'customize'}
                 onClick={() => setEditing(!editing)}
               >
                 <Icon name={editing ? 'check' : 'sliders'} size={16} />
                 {editing ? 'Done' : 'Edit layout'}
-              </button>
+              </Button>
             )}
           </div>
           {error && (

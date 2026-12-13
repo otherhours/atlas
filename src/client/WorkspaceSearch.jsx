@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './session.js';
 import { Icon } from './Icons.jsx';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
 import {
   displayValue,
   fieldLabel,
@@ -19,13 +21,16 @@ export async function* searchRows(manifest, query, signal) {
   // Prefer the table order. Skip a projection only when another view
   // covers all its fields and rows. Earlier views win identical ties.
   const ordered = [...manifest.views].sort((a, b) => Number(ids.has(b.id)) - Number(ids.has(a.id)));
-  const views = ordered.filter((view, index) =>
-    !ordered.some((other, i) =>
-      other.source === view.source &&
-      !other.limit && !other.filtered &&
-      (view.limit || view.filtered || other.select.length > view.select.length || i < index) &&
-      view.select.every((field) => other.select.includes(field)),
-    ),
+  const views = ordered.filter(
+    (view, index) =>
+      !ordered.some(
+        (other, i) =>
+          other.source === view.source &&
+          !other.limit &&
+          !other.filtered &&
+          (view.limit || view.filtered || other.select.length > view.select.length || i < index) &&
+          view.select.every((field) => other.select.includes(field)),
+      ),
   );
   let scanned = 0,
     failed = 0;
@@ -134,7 +139,7 @@ export default function WorkspaceSearch({ manifest, close }) {
   }
   return (
     <dialog
-      className="workspace-search"
+      className="primer-dialog workspace-search"
       ref={ref}
       aria-label="Search all tables"
       onCancel={(e) => {
@@ -142,66 +147,92 @@ export default function WorkspaceSearch({ manifest, close }) {
         close();
       }}
     >
-      <div className="panel-head">
-        <h2>
-          <Icon name="search" />
-          Search all tables
-        </h2>
-        <button onClick={close} aria-label="Close search">
+      <header className="search-head">
+        <h2>Search all tables</h2>
+        <Button variant="ghost" onClick={close} aria-label="Close search">
           <Icon name="close" />
-        </button>
-      </div>
+        </Button>
+      </header>
       <form
+        className="primer-toolbar"
         onSubmit={(e) => {
           e.preventDefault();
-          run(false);
+          if (text.trim() && !progress?.running) run(false);
         }}
       >
-        <input
+        <Input
           type="search"
           aria-label="Search records"
           value={text}
-          placeholder="Search across records…"
+          placeholder="Search records…"
           onChange={(e) => {
             reset();
             setText(e.target.value);
           }}
         />
-        <button className="primary" disabled={!text.trim() || progress?.running}>
+        <Button
+          type="submit"
+          className="primary"
+          disabled={!text.trim()}
+          loading={progress?.running}
+        >
+          <Icon name="search" />
           Search
-        </button>
+        </Button>
       </form>
       <p role="status">
         {!progress
           ? 'Search the fields available in your configured tables.'
           : (progress.running ? 'Searching… ' : progress.done ? 'Complete · ' : 'Paused · ') +
             matches.length +
-            ' matches in ' +
+            (matches.length === 1 ? ' match in ' : ' matches in ') +
             (progress.scanned || 0).toLocaleString() +
             ' rows'}
         {progress?.failed > 0 && ' · ' + progress.failed + ' unavailable'}
       </p>
-      <div className="search-results">
-        {matches.map(({ row, source, title, field }, i) => (
-          <button key={i} onClick={() => setIndex(i)}>
-            <span>{source.label || source.id}</span>
-            <strong>{title}</strong>
-            <small>
-              {fieldLabel(field)} ·{' '}
-              {displayValue(row[field], source.fields[field], manifest.timezone)}
-            </small>
-          </button>
-        ))}
-      </div>
+      {progress?.done && !matches.length && (
+        <Button
+          variant="outline"
+          onClick={() => {
+            reset();
+            setText('');
+            ref.current.querySelector('input').focus();
+          }}
+        >
+          Clear search
+        </Button>
+      )}
+      {matches.length > 0 && (
+        <ul className="primer-list search-results">
+          {matches.map(({ row, source, title, field }, i) => {
+            const value = displayValue(row[field], source.fields[field], manifest.timezone);
+            return (
+              <li key={i}>
+                <button className="primer-row" type="button" onClick={() => setIndex(i)}>
+                  <span className="primer-row-title">
+                    <strong>{title}</strong>
+                    {value !== title && (
+                      <small>
+                        {fieldLabel(field)} · {value}
+                      </small>
+                    )}
+                  </span>
+                  <span className="primer-row-meta">{source.label || source.id}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {progress && !progress.done && (
-        <button className="search-more" onClick={() => (progress.running ? reset() : run(true))}>
+        <Button variant="outline" onClick={() => (progress.running ? reset() : run(true))}>
           {progress.running ? 'Cancel search' : 'Search more rows'}
-        </button>
+        </Button>
       )}
       {selected && (
         <RecordDetails
           {...selected}
-          group={selected.source.label}
+          group={selected.source.label || selected.source.id}
           fields={selected.view.select}
           position={index + 1}
           total={matches.length}
