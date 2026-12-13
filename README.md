@@ -2,6 +2,8 @@
 
 Atlas is a configurable visual workspace for Supabase. Run the app on Cloudflare Pages or on your own Node server. Compose tables, charts and forms into pages using JSON files you keep in your own directory. A page can bring together several sources. The **Morning planning** example shows open tasks due today, the latest three decisions, and a form that writes a morning note.
 
+[Report a security issue privately](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
+
 ## Run the demo
 
 Use Node 24.15 or later in the Node 24 LTS line. The downloadable archive includes the production client, so you can start it immediately with `npm run start:demo`. To build from a source checkout:

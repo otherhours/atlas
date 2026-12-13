@@ -21,6 +21,8 @@ test('the release uses validated operator metadata only in the authenticated wor
   await buildProduction(bundle, dir);
   const files = await readdir(dir, {recursive:true});
   assert.ok(files.includes('_worker.js') && files.includes('index.html'));
+  assert.deepEqual(await readFile(join(dir,'assets/LICENSE.txt')), await readFile('LICENSE'));
+  assert.deepEqual(await readFile(join(dir,'assets/THIRD-PARTY-NOTICES.txt')), await readFile('THIRD-PARTY-NOTICES.txt'));
   assert.ok(!files.some(name => /(?:atlas|catalog|seed)\.json$/.test(name)));
   for (const file of files.filter(name => /\.(js|html)$/.test(name))) {
     const code = await readFile(join(dir,file), 'utf8');
