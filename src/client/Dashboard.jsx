@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
+import { Select } from './primer/select.tsx';
 import { Icon } from './Icons.jsx';
 import { useRows, DataState } from './blocks.jsx';
 import { chartDate, displayValue, today } from './format.js';
 
 export function LayoutTools({ block, index, length, change, width }) {
   return (
-    <div className="layout-tools">
+    <div className="layout-tools primer-toolbar">
       <span>{block.title}</span>
-      <select
+      <Select
         aria-label={'Width of ' + block.title}
         value={width}
         onChange={(e) => change({ width: Number(e.target.value) })}
@@ -24,21 +27,23 @@ export function LayoutTools({ block, index, length, change, width }) {
             {label}
           </option>
         ))}
-      </select>
-      <button
+      </Select>
+      <Button
+        variant="ghost"
         disabled={!index}
         aria-label={'Move ' + block.title + ' earlier'}
         onClick={() => change({ move: -1 })}
       >
         <Icon name="up" />
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
         disabled={index === length - 1}
         aria-label={'Move ' + block.title + ' later'}
         onClick={() => change({ move: 1 })}
       >
         <Icon name="down" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -49,11 +54,11 @@ export function SectionPicker({ page, active, choose, database }) {
     block.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="section-picker">
+    <div className="section-picker primer-toolbar">
       {database && (
         <label className="table-finder">
           <Icon name="search" size={16} />
-          <input
+          <Input
             type="search"
             placeholder="Find a table"
             aria-label="Find a table"
@@ -71,7 +76,7 @@ export function SectionPicker({ page, active, choose, database }) {
       )}
       <label className="section-label">
         {database ? 'Table' : 'Section'}
-        <select
+        <Select
           aria-label={database ? 'Table section' : 'Section'}
           value={active.id}
           onChange={(e) => {
@@ -84,14 +89,15 @@ export function SectionPicker({ page, active, choose, database }) {
               {block.title}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {database && <span className="scope-note">{page.blocks.length} tables</span>}
       {query && (
-        <div className="finder-results">
+        <div className="finder-results primer-menu">
           {matching.length ? (
             matching.map((block) => (
-              <button
+              <Button
+                variant="ghost"
                 key={block.id}
                 onClick={() => {
                   choose(block.id);
@@ -100,7 +106,7 @@ export function SectionPicker({ page, active, choose, database }) {
               >
                 <Icon name="grid" size={16} />
                 {block.title}
-              </button>
+              </Button>
             ))
           ) : (
             <p role="status">No matching tables</p>
@@ -134,6 +140,8 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
     value === 'balance_usd' && !result.more && rows.every((row) => Number.isFinite(row[value]))
       ? rows.reduce((total, row) => total + row[value], 0)
       : null;
+  // Only represent shares when the entire, non-negative balance fits the legend.
+  const allocation = sum > 0 && rows.length <= 4 && rows.every((row) => row[value] >= 0);
   const start = today(timeZone);
   const calendarDay = (row) =>
     type === 'timestamp'
@@ -167,7 +175,12 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
           <Icon name={account ? 'finance' : task ? 'planning' : 'logs'} />
           {title}
         </h2>
-        <a aria-label={'Open ' + title} href={href} onClick={go}>
+        <a
+          className="primer-button primer-button-ghost icon-action"
+          aria-label={'Open ' + title}
+          href={href}
+          onClick={go}
+        >
           <Icon name="external" size={17} />
         </a>
       </div>
@@ -182,30 +195,41 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
             <div className="balance">
               <span>Combined balance</span>
               <strong>{usd.format(sum)}</strong>
+              {allocation && (
+                <div className="allocation" aria-hidden="true">
+                  {items.map((row, index) => (
+                    <span key={index} style={{ flex: row[value] / sum }} />
+                  ))}
+                </div>
+              )}
             </div>
           )}
-          <ul>
+          <ul className="primer-list">
             {items.slice(0, account ? 4 : 5).map((row, index) => {
               const due = Number.isFinite(asDate(row));
               return (
-                <li key={index}>
+                <li className="primer-row" key={index}>
                   <span className="preview-mark" aria-hidden="true">
                     {account ? (
-                      String(row[main] || '–').slice(0, 1)
+                      allocation ? (
+                        <i />
+                      ) : (
+                        <Icon name="finance" size={16} />
+                      )
                     ) : (
                       <Icon name={task ? 'planning' : 'check'} size={15} />
                     )}
                   </span>
-                  <span className="preview-name">{format(row, main)}</span>
+                  <span className="preview-name primer-row-title">{format(row, main)}</span>
                   {account && value ? (
-                    <b>
+                    <b className="primer-row-meta">
                       {value === 'balance_usd' && Number.isFinite(row[value])
                         ? usd.format(row[value])
                         : format(row, value)}
                     </b>
                   ) : (
                     date && (
-                      <time>
+                      <time className="primer-row-meta">
                         {due && calendarDay(row) === start
                           ? 'Today'
                           : due
@@ -223,7 +247,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
             })}
           </ul>
           {result.more && <p className="chart-note">Showing a sample of loaded records.</p>}
-          <a className="preview-more" href={href} onClick={go}>
+          <a className="preview-more primer-button primer-button-ghost" href={href} onClick={go}>
             {account ? 'View finances' : task ? 'View tasks' : 'Review decisions'}{' '}
             <Icon name="arrow" size={14} />
           </a>

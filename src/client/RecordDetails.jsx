@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { Icon } from './Icons.jsx';
+import { Button } from './primer/button.tsx';
 import { displayValue, fieldLabel, isTechnicalField } from './format.js';
 
 function FieldList({ fields, row, source, timeZone }) {
@@ -54,7 +56,7 @@ export default function RecordDetails({
     <dialog
       ref={ref}
       aria-labelledby={heading}
-      className="record-dialog atlas-record-details"
+      className="primer-dialog record-dialog atlas-record-details"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -68,20 +70,19 @@ export default function RecordDetails({
       }}
     >
       <header className="atlas-details-head">
-        <div>
-          <p>{group}</p>
-          <h2 id={heading}>{title}</h2>
-        </div>
-        <button
-          type="button"
+        <p>{group}</p>
+        <Button
+          variant="ghost"
           ref={closeButton}
           aria-label="Close record details"
+          title="Close record details"
           onClick={onClose}
         >
-          Close
-        </button>
+          <Icon name="close" />
+        </Button>
       </header>
-      <div className="atlas-details-body">
+      <div className="atlas-details-body" key={position}>
+        <h2 id={heading}>{title}</h2>
         <FieldList
           fields={regular}
           row={row}
@@ -89,7 +90,7 @@ export default function RecordDetails({
           timeZone={timeZone}
         />
         {technical.length > 0 && (
-          <details key={position} className="atlas-details-identifiers">
+          <details className="atlas-details-identifiers">
             <summary>Record identifiers</summary>
             <FieldList
               fields={technical}
@@ -101,32 +102,35 @@ export default function RecordDetails({
         )}
       </div>
       <footer className="atlas-details-footer">
-        <span aria-live="polite">
-          {position} of {total} on this page
-        </span>
-        <div>
-          {onEdit && (
-            <button type="button" onClick={onEdit}>
-              Edit record
-            </button>
-          )}
-          <button
-            type="button"
+        <div className="primer-toolbar">
+          <Button
+            variant="outline"
             aria-label="Previous record"
+            title="Previous record"
             disabled={!onPrevious}
             onClick={onPrevious}
           >
-            Previous
-          </button>
-          <button
-            type="button"
+            <Icon name="left" />
+          </Button>
+          <span aria-live="polite">
+            {position} of {total}
+          </span>
+          <Button
+            variant="outline"
             aria-label="Next record"
+            title="Next record"
             disabled={!onNext}
             onClick={onNext}
           >
-            Next
-          </button>
+            <Icon name="arrow" />
+          </Button>
         </div>
+        {onEdit && (
+          <Button onClick={onEdit}>
+            <Icon name="edit" />
+            Edit record
+          </Button>
+        )}
       </footer>
     </dialog>
   );

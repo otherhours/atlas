@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
 import { api } from './session.js';
 import { displayValue, fieldLabel } from './format.js';
 
@@ -130,7 +132,7 @@ export default function RecordEditor({
   return (
     <dialog
       ref={node}
-      className="record-dialog"
+      className="primer-dialog record-dialog"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -170,30 +172,39 @@ export default function RecordEditor({
             const value = Object.hasOwn(dirty, name)
               ? dirty[name]
               : controlValue(original[name], type);
+            const Control = type === 'boolean' ? 'input' : Input;
+            const inputId = titleId + '-' + name;
             return (
-              <div className="form-field" key={name}>
-                <label>
+              <div
+                className={
+                  'primer-field form-field' +
+                  (type === 'boolean' ? ' checkbox-field' : '')
+                }
+                key={name}
+              >
+                <label htmlFor={inputId}>
                   {fieldLabel(name)}
                   {type === 'timestamp' && ' (your local time)'}
-                  <input
-                    type={inputType}
-                    name={name}
-                    disabled={state.busy}
-                    step={
-                      ['number', 'timestamp'].includes(type) ? 'any' : undefined
-                    }
-                    required={type !== 'boolean' && Object.hasOwn(dirty, name)}
-                    {...(type === 'boolean' ? { checked: value } : { value })}
-                    onChange={(event) =>
-                      change(
-                        name,
-                        type === 'boolean'
-                          ? event.target.checked
-                          : event.target.value,
-                      )
-                    }
-                  />
                 </label>
+                <Control
+                  id={inputId}
+                  type={inputType}
+                  name={name}
+                  disabled={state.busy}
+                  step={
+                    ['number', 'timestamp'].includes(type) ? 'any' : undefined
+                  }
+                  required={type !== 'boolean' && Object.hasOwn(dirty, name)}
+                  {...(type === 'boolean' ? { checked: value } : { value })}
+                  onChange={(event) =>
+                    change(
+                      name,
+                      type === 'boolean'
+                        ? event.target.checked
+                        : event.target.value,
+                    )
+                  }
+                />
                 {review && Object.hasOwn(dirty, name) && (
                   <small>
                     Current saved value:{' '}
@@ -215,25 +226,28 @@ export default function RecordEditor({
           </p>
         )}
         <div className="dialog-actions">
-          <button type="button" disabled={state.busy} onClick={onClose}>
+          <Button variant="ghost" disabled={state.busy} onClick={onClose}>
             Cancel
-          </button>
+          </Button>
           {state.stale ? (
-            <button type="button" disabled={state.busy} onClick={refresh}>
+            <Button loading={state.busy} onClick={refresh}>
               Refresh record
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="submit"
-              className={deleting ? 'danger' : 'primary'}
-              disabled={state.busy || (!deleting && !Object.keys(dirty).length)}
+              variant={deleting ? 'destructive' : 'default'}
+              disabled={!deleting && !Object.keys(dirty).length}
+              loading={state.busy}
             >
-              {state.busy
-                ? 'Saving…'
-                : deleting
-                  ? 'Delete record'
+              {deleting
+                ? state.busy
+                  ? 'Deleting…'
+                  : 'Delete record'
+                : state.busy
+                  ? 'Saving…'
                   : 'Save changes'}
-            </button>
+            </Button>
           )}
         </div>
       </form>

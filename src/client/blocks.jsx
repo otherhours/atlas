@@ -1,3 +1,6 @@
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
+import { Select } from './primer/select.tsx';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { convertWeight, measurementStats } from './measurements.js';
 import { usePreference } from './preferences.js';
@@ -21,6 +24,7 @@ import {
   TableTools,
   NarrowTableTools,
   ColumnHandle,
+  conditionLabel,
   rowMatches,
 } from './TableTools.jsx';
 import './records.css';
@@ -73,7 +77,9 @@ export function DataState({ result, empty = 'No records in this view.' }) {
     return (
       <div className="notice" role="alert">
         <p>{result.error}</p>
-        <button onClick={result.retry}>Try again</button>
+        <Button variant="outline" onClick={result.retry}>
+          Try again
+        </Button>
       </div>
     );
   if (result.loading)
@@ -189,6 +195,8 @@ export function TableBlock({
   const [sort, setSort] = useState(null);
   const [selected, setSelected] = useState(null);
   const scopeId = useId();
+  const panel = useRef(null);
+  const returnFocus = useRef(null);
   const visibleFields = view.select.filter(
     (name) => !isTechnicalField(name, source),
   );
@@ -215,7 +223,7 @@ export function TableBlock({
   const resized = columns.some((key) => config.widths?.[key]);
   const columnWidth = (key) =>
     Number.isFinite(config.widths?.[key]) ? config.widths[key] : 180;
-  const actionWidth = 56 + (canEdit ? 34 : 0) + (canDelete ? 34 : 0);
+  const actions = 1 + (canEdit ? 1 : 0) + (canDelete ? 1 : 0);
   const current = { config, query, sort, filter, full };
   function apply(saved) {
     setConfig(saved.config || {});
@@ -277,11 +285,43 @@ export function TableBlock({
     const pageStart = full
       ? Math.floor(result.rows.indexOf(row) / PAGE_SIZE) * PAGE_SIZE
       : offset;
-    setEditor({ row, operation, offset: pageStart });
+    setEditor({ row, operation, offset: pageStart, fromDetails: !!selected });
   }
+  // Refresh replaces the rows, including the element that opened the editor.
+  function closeEditor() {
+    returnFocus.current = {
+      ...editor,
+      rows: result.rows,
+      index: pageRows.findIndex((item) => item.row === editor.row),
+    };
+    setEditor(null);
+  }
+  useEffect(() => {
+    const target = returnFocus.current;
+    if (!target || result.loading || target.rows === result.rows) return;
+    returnFocus.current = null;
+    if (document.activeElement !== document.body) return;
+    const index = pageRows.findIndex(({ row }) =>
+      identity.every((name) => row[name] === target.row[name]),
+    );
+    const triggers = panel.current.querySelectorAll('.record-open');
+    const surviving = triggers[index];
+    const opener =
+      !target.fromDetails &&
+      surviving?.parentElement.querySelector(
+        '[data-operation="' + target.operation + '"]',
+      );
+    const nearest = triggers[Math.min(target.index, triggers.length - 1)];
+    (
+      opener ||
+      surviving ||
+      nearest ||
+      panel.current.querySelector('input')
+    )?.focus();
+  }, [result.rows, result.loading, pageRows, identity]);
   return (
-    <section className="panel table-panel">
-      <div className="atlas-record-tools">
+    <section className="panel table-panel" ref={panel}>
+      <div className="atlas-record-tools primer-toolbar">
         <div className="table-title">
           <h2>{block.title}</h2>
           <span className="record-count" role="status">
@@ -314,7 +354,7 @@ export function TableBlock({
         </div>
         <label className="atlas-record-search">
           <Icon name="search" size={16} />
-          <input
+          <Input
             type="search"
             value={query}
             placeholder={full ? 'Search loaded rows' : 'Search page'}
@@ -358,17 +398,22 @@ export function TableBlock({
           records between pages.
         </p>
       )}
-      {filter && (
-        <button
+      {filter && (filter.op === 'empty' || filter.value) && (
+        <Button
+          variant="secondary"
+          size="small"
           className="filter-chip"
           onClick={() => {
             setFilter(null);
             if (full) setOffsets([0]);
           }}
         >
-          {fieldLabel(filter.field)} · {filter.op} {filter.value}
+          <span className="atlas-a11y">Remove filter</span>
+          {fieldLabel(filter.field)}{' '}
+          {conditionLabel(filter.op, source.fields[filter.field]).toLowerCase()}{' '}
+          {filter.value}
           <Icon name="close" size={13} />
-        </button>
+        </Button>
       )}
       <span className="atlas-a11y" id={scopeId}>
         {full
@@ -384,8 +429,9 @@ export function TableBlock({
               ? 'No matching records in loaded rows.'
               : 'No matching records on this page.'}
           </p>
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="small"
             onClick={() => {
               setQuery('');
               setFilter(null);
@@ -393,13 +439,13 @@ export function TableBlock({
             }}
           >
             Clear search
-          </button>
+          </Button>
         </div>
       ) : (
         <div
           className={
             'table-scroll' +
-            (list ? ' narrow-list' : '') +
+            (list ? ' narrow-list primer-table-frame' : '') +
             (config.compact ? ' compact-rows' : '') +
             (config.wrap ? ' full-text' : '')
           }
@@ -410,17 +456,14 @@ export function TableBlock({
           <table
             role="table"
             aria-label={block.title}
-            className={resized ? 'sized-table' : ''}
-            style={
-              resized
-                ? {
-                    width: columns.reduce(
-                      (total, key) => total + columnWidth(key),
-                      actionWidth,
-                    ),
-                  }
-                : undefined
-            }
+            className={'primer-data-table' + (resized ? ' sized-table' : '')}
+            style={{
+              '--actions': actions,
+              '--fields-width': resized
+                ? columns.reduce((total, key) => total + columnWidth(key), 0) +
+                  'px'
+                : undefined,
+            }}
           >
             <colgroup>
               {columns.map((name) => (
@@ -429,7 +472,7 @@ export function TableBlock({
                   style={resized ? { width: columnWidth(name) } : undefined}
                 />
               ))}
-              <col style={{ width: actionWidth }} />
+              <col className="action-column" />
             </colgroup>
             <thead>
               <tr>
@@ -438,6 +481,7 @@ export function TableBlock({
                     key={name}
                     scope="col"
                     className={kinds[i]}
+                    data-align={kinds[i] === 'numeric' ? 'end' : undefined}
                     aria-sort={sort?.name === name ? sort.direction : undefined}
                   >
                     <button
@@ -505,6 +549,7 @@ export function TableBlock({
                         key={name}
                         role="cell"
                         data-field={fieldLabel(name)}
+                        data-align={kinds[i] === 'numeric' ? 'end' : undefined}
                         data-unit={
                           i === summary
                             ? name
@@ -533,36 +578,38 @@ export function TableBlock({
                       {guardedRow(row) && (
                         <>
                           {canEdit && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
+                              data-operation="update"
                               title="Edit record"
                               aria-label="Edit record"
                               onClick={() => openEditor(row, 'update')}
                             >
                               <Icon name="edit" size={15} />
-                            </button>
+                            </Button>
                           )}
                           {canDelete && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
+                              data-operation="delete"
                               title="Delete record"
                               aria-label="Delete record"
                               onClick={() => openEditor(row, 'delete')}
                             >
                               <Icon name="trash" size={16} />
-                            </button>
+                            </Button>
                           )}
                         </>
                       )}
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
                         className="record-open"
                         title="View details"
                         aria-label={'View details for ' + title}
                         onClick={() => setSelected(row)}
                       >
                         <Icon name="arrow" size={16} />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 );
@@ -610,16 +657,16 @@ export function TableBlock({
               : 'Page ' + (Math.floor(offset / PAGE_SIZE) + 1)}
           </span>
           <div className="pager">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               aria-label={'Previous page of ' + block.title}
               disabled={offset === 0 || result.loading}
               onClick={() => setOffsets((previous) => previous.slice(0, -1))}
             >
               <Icon name="left" size={15} />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
               aria-label={'Next page of ' + block.title}
               disabled={!more || !result.rows?.length || result.loading}
               onClick={() =>
@@ -630,7 +677,7 @@ export function TableBlock({
               }
             >
               <Icon name="arrow" size={15} />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -649,11 +696,11 @@ export function TableBlock({
           limit={PAGE_SIZE}
           timeZone={timeZone}
           onClose={() => {
-            setEditor(null);
+            closeEditor();
             result.retry();
           }}
           onSaved={(deleted) => {
-            setEditor(null);
+            closeEditor();
             setAnnouncement(deleted ? 'Record deleted.' : 'Changes saved.');
             if (deleted && pageRows.length === 1 && offsets.length > 1)
               setOffsets((prev) => prev.slice(0, -1));
@@ -721,6 +768,7 @@ export function FormBlock({ block, source, onSave, timeZone }) {
           {block.fields.map((name) => {
             const type = source.fields[name];
             const id = inputGroup + '-' + name;
+            const Control = type === 'boolean' ? 'input' : Input;
             const inputType =
               {
                 number: 'number',
@@ -731,7 +779,8 @@ export function FormBlock({ block, source, onSave, timeZone }) {
             return (
               <div
                 className={
-                  'form-field' + (type === 'boolean' ? ' checkbox-field' : '')
+                  'primer-field form-field' +
+                  (type === 'boolean' ? ' checkbox-field' : '')
                 }
                 key={name}
               >
@@ -739,7 +788,7 @@ export function FormBlock({ block, source, onSave, timeZone }) {
                   {fieldLabel(name)}
                   {type === 'timestamp' && ' (your local time)'}
                 </label>
-                <input
+                <Control
                   id={id}
                   name={name}
                   type={inputType}
@@ -763,10 +812,10 @@ export function FormBlock({ block, source, onSave, timeZone }) {
               </div>
             );
           })}
-          <button className="primary" disabled={status.busy} type="submit">
+          <Button className="primary" disabled={status.busy} type="submit">
             {!status.busy && <Icon name="plus" size={16} />}{' '}
             {status.busy ? 'Saving…' : 'Save record'}
-          </button>
+          </Button>
           {(status.error || status.success) && (
             <p
               role={status.error ? 'alert' : 'status'}
@@ -914,8 +963,15 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
       >
         <defs>
           <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#90b779" stopOpacity=".32" />
-            <stop offset="1" stopColor="#a6c98f" stopOpacity=".02" />
+            <stop
+              stopColor="var(--primer-color-accent-vivid)"
+              stopOpacity=".24"
+            />
+            <stop
+              offset="1"
+              stopColor="var(--primer-color-accent-vivid)"
+              stopOpacity="0"
+            />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4].map((i) => {
@@ -944,7 +1000,7 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
           />
         )}
         <circle
-          fill="#28684b"
+          fill="var(--primer-color-chart-series-1)"
           opacity=".15"
           cx={coordX(active.x)}
           cy={coordY(active.y)}
@@ -1069,19 +1125,22 @@ export function LineBlock({
         icon="chart"
         extra={
           <div className="chart-actions">
-            <div className="range" aria-label="Chart range">
+            <div className="range" role="group" aria-label="Chart range">
               {[30, 90, 0].map((d) => (
-                <button
+                <Button
+                  variant={days === d ? 'secondary' : 'ghost'}
+                  size="small"
                   key={d}
                   aria-pressed={days === d}
                   onClick={() => setDays(d)}
                 >
                   {d ? d + 'D' : 'All'}
-                </button>
+                </Button>
               ))}
             </div>
             {compact && (
               <a
+                className="primer-button primer-button-ghost icon-action"
                 href={'/pages/' + block.page}
                 aria-label="Open weight history"
                 onClick={go}
@@ -1172,7 +1231,7 @@ export function LineBlock({
               {!known && (
                 <label>
                   Stored unit
-                  <select
+                  <Select
                     value={stored}
                     onChange={(e) =>
                       setSettings({
@@ -1185,13 +1244,13 @@ export function LineBlock({
                     <option value="">Unspecified</option>
                     <option value="lb">lb</option>
                     <option value="kg">kg</option>
-                  </select>
+                  </Select>
                 </label>
               )}
               {convertible && (
                 <label>
                   Chart unit
-                  <select
+                  <Select
                     value={unit}
                     onChange={(e) =>
                       setSettings({ ...settings, display: e.target.value })
@@ -1199,7 +1258,7 @@ export function LineBlock({
                   >
                     <option value="kg">kg</option>
                     <option value="lb">lb</option>
-                  </select>
+                  </Select>
                 </label>
               )}
               {unit && unit !== stored && (

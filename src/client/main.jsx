@@ -1,9 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, sessionStatus, signIn, signOut } from './session.js';
-import Workspace, { Brand } from './Workspace.jsx';
-import './workbench.css';
+import './primer/foundation.css';
 import './workspace.css';
+import './dashboard.css';
+import { Button } from './primer/button.tsx';
+import { Input } from './primer/input.tsx';
+import { usePreference } from './preferences.js';
+import Workspace, { Brand } from './Workspace.jsx';
 
 function Login({ onLogin }) {
   const [busy, setBusy] = useState(false);
@@ -30,15 +34,15 @@ function Login({ onLogin }) {
         <form className="entry-form" onSubmit={submit}>
           <label>
             Email
-            <input name="email" type="email" autoComplete="username" required />
+            <Input name="email" type="email" autoComplete="username" required />
           </label>
           <label>
             Password
-            <input name="password" type="password" autoComplete="current-password" required />
+            <Input name="password" type="password" autoComplete="current-password" required />
           </label>
-          <button className="primary" disabled={busy}>
+          <Button type="submit" className="primary" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
-          </button>
+          </Button>
           {error && (
             <p role="alert" className="error-text">
               {error}
@@ -50,6 +54,11 @@ function Login({ onLogin }) {
   );
 }
 function Atlas() {
+  const [appearance, setAppearance] = usePreference('atlas.appearance', 'system');
+  const theme = ['light', 'dark'].includes(appearance) ? appearance : 'system';
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.primerTheme = theme;
+  }, [theme]);
   const [state, setState] = useState({ loading: true });
   const [run, setRun] = useState(0);
   const refresh = useCallback(() => {
@@ -86,6 +95,8 @@ function Atlas() {
     return (
       <Workspace
         manifest={state.manifest}
+        theme={theme}
+        setTheme={setAppearance}
         mode={state.mode}
         onLogout={async () => {
           await signOut();
@@ -101,7 +112,7 @@ function Atlas() {
           <>
             <h1>Workspace unavailable</h1>
             <p role="alert">{state.error}</p>
-            <button onClick={refresh}>Try again</button>
+            <Button onClick={refresh}>Try again</Button>
           </>
         ) : (
           <p role="status">Opening workspace…</p>
