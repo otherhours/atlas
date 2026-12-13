@@ -8,6 +8,7 @@ import { api } from './session.js';
 import {
   compareValues,
   isTechnicalField,
+  isOpenTask,
   normalizeSearch,
   recordTitle,
   chartDate,
@@ -31,7 +32,7 @@ import './records.css';
 
 const PAGE_SIZE = 25;
 const CHART_LIMIT = 5000;
-export function useRows(viewId, offset, all, revision) {
+export function useRows(viewId, offset, all, revision, upcoming = false) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ loading: true });
   useEffect(() => {
@@ -42,6 +43,7 @@ export function useRows(viewId, offset, all, revision) {
       const rows = [];
       const limit = all ? 100 : PAGE_SIZE;
       let more = true;
+      let eligible = 0;
       while (more) {
         const params = new URLSearchParams({
           offset: String(offset + rows.length),
@@ -49,6 +51,7 @@ export function useRows(viewId, offset, all, revision) {
             all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
           ),
         });
+        if (upcoming) params.set('upcoming', '1');
         const data = await api(
           '/api/views/' + encodeURIComponent(viewId) + '/rows?' + params,
           { signal: controller.signal },
@@ -58,6 +61,14 @@ export function useRows(viewId, offset, all, revision) {
           throw new Error('The view returned an invalid result.');
         rows.push(...data.rows);
         more = Boolean(data.hasMore);
+        if (upcoming) {
+          eligible += data.rows.filter(isOpenTask).length;
+          // The adapter filters past dates and orders by due date before paging.
+          if (eligible >= 5) {
+            more = false;
+            break;
+          }
+        }
         if (!all || !data.rows.length || rows.length >= CHART_LIMIT) break;
       }
       if (active) setResult({ rows, more });
@@ -69,7 +80,7 @@ export function useRows(viewId, offset, all, revision) {
       active = false;
       controller.abort();
     };
-  }, [viewId, offset, all, revision, attempt]);
+  }, [viewId, offset, all, revision, attempt, upcoming]);
   return { ...result, retry: () => setAttempt((previous) => previous + 1) };
 }
 export function DataState({ result, empty = 'No records in this view.' }) {

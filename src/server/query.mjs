@@ -81,6 +81,36 @@ export function validateMutation(source, action, identity, version, changes) {
   return { identity: { ...identity }, version, changes };
 }
 
+export function viewPage(params) {
+  const page = {};
+  for (const [key, value] of params) {
+    if (key === 'upcoming' && value === '1' && !Object.hasOwn(page, key)) {
+      page.upcoming = true;
+      continue;
+    }
+    if (!['offset', 'limit'].includes(key) || Object.hasOwn(page, key) || !/^\d+$/.test(value)) {
+      throw requestError('Invalid pagination parameters.');
+    }
+    page[key] = Number(value);
+  }
+  return page;
+}
+
+// Never widen a limited view or infer a date from a legacy text column.
+export function supportsUpcoming(view, source) {
+  return view.id === 'all-work' && view.limit == null && view.select.includes('due_at') &&
+    ['date', 'timestamp'].includes(source.fields.due_at);
+}
+
+export function upcomingView(view, source) {
+  if (!supportsUpcoming(view, source)) throw requestError('Upcoming tasks unavailable for this view.');
+  return {
+    ...view,
+    filters: [...(view.filters ?? []), { field: 'due_at', op: 'fromToday' }],
+    order: [{ field: 'due_at', direction: 'asc' }, ...view.order.filter(o => o.field !== 'due_at')],
+  };
+}
+
 export function normalizePage(view, { offset = 0, limit = Math.min(50, view.limit ?? 100) } = {}) {
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) throw requestError('Invalid page offset.');
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw requestError('Invalid page limit.');

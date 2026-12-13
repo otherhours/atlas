@@ -9,7 +9,7 @@ function problem(status, message) {
 
 async function settings() {
   if (!settingsRequest) {
-    settingsRequest = fetch('/api/session-config', { cache: 'no-store', redirect: 'error' })
+    settingsRequest = fetch('/api/session-config', { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000) })
       .then(async response => {
         if (!response.ok) throw new Error('Unable to load workspace settings.');
         const value = await response.json();
@@ -106,8 +106,14 @@ export async function signIn(email, password) {
     if (owner.status === 403) throw problem(403, 'This account does not own this workspace.');
     throw problem(owner.status, 'Could not verify workspace access. Try again.');
   }
+  const manifest = await owner.json().catch(() => null);
   if (version !== generation) throw problem(401, 'Your session has ended.');
+  if (manifest?.mode !== 'supabase' || !Array.isArray(manifest.pages) || !manifest.pages.length ||
+      !Array.isArray(manifest.sources) || !Array.isArray(manifest.views) || typeof manifest.timezone !== 'string') {
+    throw problem(502, 'The workspace returned an incomplete manifest. Try again.');
+  }
   sessionStorage.setItem(storageKey(config), JSON.stringify(next));
+  return manifest;
 }
 
 export async function signOut() {
@@ -115,6 +121,7 @@ export async function signOut() {
   if (config.mode !== 'supabase') return;
   const previous = saved(config);
   endSession(config);
+  const version = generation;
   if (previous?.token) {
     try {
       const response = await fetch(config.url + '/auth/v1/logout?scope=local', {
@@ -122,8 +129,27 @@ export async function signOut() {
         headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + previous.token }
       });
       if (!response.ok && response.status !== 401) throw new Error();
-    } catch { throw new Error('Signed out of this tab. The authentication service could not confirm session revocation.'); }
+    } catch {
+      if (version !== generation) return;
+      throw Object.assign(new Error('Signed out of this tab. The authentication service could not confirm session revocation.'), {
+        code: 'UNCONFIRMED_LOGOUT',
+      });
+    }
   }
+}
+
+function rowObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function confirmedWrite(response, body, options) {
+  if (options.method === 'DELETE') return response.status === 200 && body?.deleted === true;
+  if (response.status !== (options.method === 'POST' ? 201 : 200) || !rowObject(body?.row)) return false;
+  const request = JSON.parse(options.body);
+  const fields = options.method === 'POST'
+    ? Object.keys(request.record)
+    : [...Object.keys(request.identity), ...Object.keys(request.changes)];
+  return fields.length > 0 && fields.every(key => Object.hasOwn(body.row, key));
 }
 
 export async function api(path, options = {}) {
@@ -143,7 +169,9 @@ export async function api(path, options = {}) {
   const writing = (options.method ?? 'GET').toUpperCase() !== 'GET';
   let response;
   try {
-    response = await fetch(destination, { ...options, headers, cache: 'no-store', redirect: 'error', signal: options.signal ?? AbortSignal.timeout(20000) });
+    const deadline = AbortSignal.timeout(20000);
+    const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
+    response = await fetch(destination, { ...options, headers, cache: 'no-store', redirect: 'error', signal });
   } catch (error) {
     if (options.signal?.aborted) throw error;
     throw problem(503, writing ? 'Save could not be confirmed. Check the history before trying again.' : 'Could not reach the workspace.');
@@ -155,6 +183,13 @@ export async function api(path, options = {}) {
     if ((response.status === 401 || ownerDenied) && config.mode === 'supabase') endSession(config);
     const message = typeof body?.error === 'string' ? body.error : body?.error?.message;
     throw problem(response.status, message || 'The workspace could not complete this request.');
+  }
+  if (writing && !confirmedWrite(response, body, options)) {
+    throw problem(502, 'Save could not be confirmed. Check the history before trying again.');
+  }
+  if (!writing && destination.pathname.startsWith('/api/views/') &&
+      (!Array.isArray(body?.rows) || !body.rows.every(rowObject) || typeof body.hasMore !== 'boolean')) {
+    throw problem(502, 'The view returned an invalid result. Try again.');
   }
   return body;
 }

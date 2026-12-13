@@ -7,11 +7,16 @@ if [[ ${CI_PROJECT_ID:-} != 90213969 || ${CI_PROJECT_PATH:-} != otherhours/atlas
   echo "Deployment requires the Atlas production job on protected main." >&2
   exit 1
 fi
-: "${CLOUDFLARE_ACCOUNT_ID:?Missing production account ID}"
-: "${CLOUDFLARE_API_TOKEN:?Missing production Pages token}"
-: "${ATLAS_WORKSPACE_B64:?Missing private workspace}"
-: "${CI_COMMIT_SHA:?Missing commit SHA}"
-
+missing=()
+for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN ATLAS_WORKSPACE_B64 CI_COMMIT_SHA; do
+  if [[ -z ${!name:-} ]]; then
+    missing+=("$name")
+  fi
+done
+if (( ${#missing[@]} )); then
+  printf 'Missing production input %s\n' "${missing[@]}" >&2
+  exit 1
+fi
 # Keep credentials out of the dependency installs and application build.
 token=$CLOUDFLARE_API_TOKEN
 workspace=$ATLAS_WORKSPACE_B64

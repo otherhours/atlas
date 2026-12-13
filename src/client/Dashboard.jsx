@@ -4,7 +4,8 @@ import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import { Icon } from './Icons.jsx';
 import { useRows, DataState } from './blocks.jsx';
-import { chartDate, displayValue, today } from './format.js';
+import { chartDate, displayValue, isOpenTask, today } from './format.js';
+import { supportsUpcoming } from '../server/query.mjs';
 
 export function LayoutTools({ block, index, length, change, width }) {
   return (
@@ -125,7 +126,8 @@ function dateValue(row, field, type) {
 export function Preview({ block, source, view, revision, timeZone, go }) {
   const account = block.id === 'accounts';
   const task = block.id === 'tasks';
-  const result = useRows(view.id, 0, true, revision);
+  const upcoming = task && supportsUpcoming(view, source);
+  const result = useRows(view.id, 0, true, revision, upcoming);
   const field = (...names) => names.find((name) => view.select.includes(name));
   const main =
     field('account', 'Accounts', 'task', 'Work Item', 'decision', 'Decision') || view.select[0];
@@ -156,7 +158,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
         (row) =>
           Number.isFinite(asDate(row)) &&
           calendarDay(row) >= start &&
-          !['done', 'completed', 'closed'].includes(String(row.status ?? row.Status).toLowerCase()),
+          isOpenTask(row),
       )
       .sort((a, b) => asDate(a) - asDate(b));
   } else if (!account && !task && date) {
@@ -187,7 +189,9 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
       {!items.length ? (
         <DataState
           result={result}
-          empty={scheduled ? 'No upcoming tasks.' : 'No records in this view.'}
+          empty={task && result.more
+            ? 'Task list incomplete. Open the full view to check later tasks.'
+            : scheduled ? 'No upcoming tasks.' : 'No records in this view.'}
         />
       ) : (
         <>

@@ -9,7 +9,7 @@ import { Input } from './primer/input.tsx';
 import { usePreference } from './preferences.js';
 import Workspace, { Brand } from './Workspace.jsx';
 
-function Login({ onLogin }) {
+function Login({ onLogin, warning, dismiss }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function submit(event) {
@@ -18,8 +18,8 @@ function Login({ onLogin }) {
     setError('');
     setBusy(true);
     try {
-      await signIn(data.get('email'), data.get('password'));
-      onLogin();
+      const manifest = await signIn(data.get('email'), data.get('password'));
+      onLogin(manifest);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -31,6 +31,12 @@ function Login({ onLogin }) {
       <div className="login-panel">
         <Brand />
         <h1>Sign in to Atlas</h1>
+        {warning && (
+          <div role="alert" className="notice">
+            <p>{warning}</p>
+            <Button variant="ghost" type="button" onClick={dismiss}>Dismiss</Button>
+          </div>
+        )}
         <form className="entry-form" onSubmit={submit}>
           <label>
             Email
@@ -90,7 +96,14 @@ function Atlas() {
       window.removeEventListener('atlas:session-ended', ended);
     };
   }, [run]);
-  if (state.login) return <Login onLogin={refresh} />;
+  if (state.login)
+    return (
+      <Login
+        onLogin={(manifest) => setState({ manifest, mode: 'supabase' })}
+        warning={state.warning}
+        dismiss={() => setState({ login: true })}
+      />
+    );
   if (state.manifest)
     return (
       <Workspace
@@ -99,8 +112,13 @@ function Atlas() {
         setTheme={setAppearance}
         mode={state.mode}
         onLogout={async () => {
-          await signOut();
-          refresh();
+          try {
+            // Local sign-out synchronously switches to Login before the service replies.
+            await signOut();
+          } catch (error) {
+            if (error.code !== 'UNCONFIRMED_LOGOUT') throw error;
+            setState((prev) => prev.login ? { ...prev, warning: error.message } : prev);
+          }
         }}
       />
     );

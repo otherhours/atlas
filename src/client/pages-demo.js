@@ -1,5 +1,6 @@
 import example from 'virtual:atlas-pages-example';
 import {createDemoAdapter, demoRowKey} from '../server/demo.mjs';
+import {viewPage} from '../server/query.mjs';
 import {alignFixtureDates} from '../server/seed-dates.mjs';
 
 const storageKey = 'atlas.pages.workspace.v1';
@@ -85,12 +86,7 @@ export async function api(path, options = {}) {
   if (method === 'GET' && kind === 'views') {
     const view = config.views.find(view => view.id === id);
     if (!view) throw new Error('Unknown demo view.');
-    const page = {};
-    for (const [param, raw] of url.searchParams) {
-      if (!['offset', 'limit'].includes(param) || Object.hasOwn(page, param) || !/^\d+$/.test(raw)) throw new Error('Invalid pagination.');
-      page[param] = Number(raw);
-    }
-    return rowsAdapter().rows(view, page);
+    return rowsAdapter().rows(view, viewPage(url.searchParams));
   }
   if (kind === 'sources') {
     const source = config.sources.find(source => source.id === id);

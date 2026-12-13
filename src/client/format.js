@@ -161,6 +161,11 @@ export function formatNumber(value) {
   );
 }
 
+export function isOpenTask(row) {
+  const state = String(row.status ?? row.Status ?? '').trim().toLowerCase();
+  return !['done', 'complete', 'completed', 'closed'].includes(state);
+}
+
 export function today(timeZone) {
   const parts = new Intl.DateTimeFormat('en', {
     year: 'numeric',

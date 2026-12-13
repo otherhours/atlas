@@ -1,4 +1,4 @@
-import { compareValues, timestampParts, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
+import { compareValues, timestampParts, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation, upcomingView } from './query.mjs';
 
 function hasIdentity(source, record) {
   return source.identity.every(field => record[field] != null);
@@ -55,16 +55,18 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
       const count = Math.min(limit, Math.max(0, (view.limit ?? Infinity) - offset));
       if (!count) return { rows: [], hasMore: false };
       const source = sources.get(view.source);
+      if (options?.upcoming) view = upcomingView(view, source);
       const order = orderedFields(view, source);
       const filters = view.filters || [];
-      const bounds = filters.some(f => f.op === 'today') ? todayBounds(config.timezone, now()) : null;
+      const bounds = filters.some(f => f.op === 'today' || f.op === 'fromToday') ? todayBounds(config.timezone, now()) : null;
       const result = data.get(source.id).filter(row => filters.every(f => {
         const val = row[f.field];
         if (val == null) return false;
         const type = source.fields[f.field];
         if (f.op === 'eq') return compareValues(type, val, f.value) === 0;
         if (f.op === 'range') return compareValues(type, val, f.from) >= 0 && compareValues(type, val, f.until) < 0;
-        if (source.fields[f.field] === 'date') return val === bounds.date;
+        if (f.op === 'fromToday') return type === 'date' ? val >= bounds.date : Date.parse(val) >= Date.parse(bounds.start);
+        if (type === 'date') return val === bounds.date;
         const instant = Date.parse(val);
         return instant >= Date.parse(bounds.start) && instant < Date.parse(bounds.end);
       }));

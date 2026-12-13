@@ -1,4 +1,4 @@
-import { matchesType, normalizePage, orderedFields, todayBounds, validateMutation } from './query.mjs';
+import { matchesType, normalizePage, orderedFields, todayBounds, validateMutation, upcomingView } from './query.mjs';
 
 function failure(status, message) {
   return Object.assign(new Error(message), { status });
@@ -157,6 +157,7 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
       const size = Math.min(limit, available);
       const source = sources.get(view.source);
       const endpoint = new URL('/rest/v1/' + encodeURIComponent(source.relation), url);
+      if (page?.upcoming) view = upcomingView(view, source);
       const params = endpoint.searchParams;
       params.set('select', view.select.map(column).join(','));
       params.set('order', orderedFields(view, source).map(({ field, direction }) => column(field) + '.' + direction + '.nullslast').join(','));
@@ -164,6 +165,9 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
         if (filter.op === 'range') {
           params.append(filterKey(filter.field), 'gte.' + filter.from);
           params.append(filterKey(filter.field), 'lt.' + filter.until);
+        } else if (filter.op === 'fromToday') {
+          const { date, start } = todayBounds(config.timezone);
+          params.append(filterKey(filter.field), 'gte.' + (source.fields[filter.field] === 'date' ? date : start));
         } else if (filter.op === 'today') {
           const { date, start, end } = todayBounds(config.timezone);
           if (source.fields[filter.field] === 'date') params.append(filterKey(filter.field), 'eq.' + date);
