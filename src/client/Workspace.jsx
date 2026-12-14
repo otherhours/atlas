@@ -44,6 +44,8 @@ class BlockBoundary extends React.Component {
 function initialWidth(block, blocks) {
   const i = blocks.indexOf(block);
   if (block.width) return block.width;
+  if (blocks[0]?.type === 'form' && blocks[1]?.type === 'line' && i < 2)
+    return i === 0 ? 4 : 8;
   if (block.type === 'line' && blocks[i + 1]?.type === 'form') return 8;
   if (block.type === 'form' && blocks[i - 1]?.type === 'line') return 4;
   return 12;

@@ -44,6 +44,7 @@ export async function privateWorkspace(origin, directory) {
   const factorId = '00000000-0000-4000-8000-000000000004';
   const challengeId = '00000000-0000-4000-8000-000000000005';
   const state = { expired: false, refreshes: 0, logouts: 0, reads: [], logoutScopes: [], mfa: false, enroll: false };
+  const entries = [{ Date: '2026-12-11', Weight: 152 }];
   const denied = () => Response.json({}, { status: 401 });
   const session = token => Response.json({
     access_token: token === 'owner' ? verified : token, refresh_token: 'fixture-refresh', expires_in: 600,
@@ -60,12 +61,22 @@ export async function privateWorkspace(origin, directory) {
       if (auth === 'Bearer guest') return Response.json({ id: '00000000-0000-4000-8000-000000000002' });
       return [verified,single].some(value => auth === 'Bearer ' + value) ? Response.json({ id: env.ATLAS_OWNER_ID }) : denied();
     }
-    if (auth !== 'Bearer ' + verified || (options.method ?? 'GET') !== 'GET') return denied();
+    if (auth !== 'Bearer ' + verified) return denied();
+    const logging = url.pathname === '/rest/v1/Weight' &&
+      config.sources.some(s => s.relation === 'Weight' && s.permissions.includes('create') && s.fields.Date === 'date');
+    if (logging && options.method === 'POST' && headers.get('content-profile') === 'public') {
+      const record = JSON.parse(options.body);
+      if (entries.some(row => row.Date === record.Date)) return Response.json({}, { status: 409 });
+      entries.push(record);
+      entries.sort((a, b) => b.Date.localeCompare(a.Date));
+      return Response.json([record], { status: 201 });
+    }
+    if ((options.method ?? 'GET') !== 'GET') return denied();
     const source = config.sources.find(item =>
       item.schema === headers.get('accept-profile') &&
       url.pathname === '/rest/v1/' + encodeURIComponent(item.relation));
     if (!source) return denied();
-    const rows = syntheticRows(source);
+    const rows = logging ? entries : syntheticRows(source);
     const offset = Number(url.searchParams.get('offset'));
     const limit = Number(url.searchParams.get('limit'));
     state.reads.push({ offset, limit });

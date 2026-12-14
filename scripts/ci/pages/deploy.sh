@@ -37,7 +37,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 npm ci --ignore-scripts --no-audit --no-fund
 npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
-WORKSPACE_B64="$workspace" node scripts/ci/pages/workspace.mjs build "$scratch/site"
+WORKSPACE_B64="$workspace" node scripts/ci/pages/workspace.mjs build "$scratch/site" --weight-log
 test -s "$scratch/site/index.html"
 test -s "$scratch/site/_worker.js"
 assert_current_head

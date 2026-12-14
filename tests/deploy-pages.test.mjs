@@ -4,9 +4,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
-import { buildProduction, packWorkspace } from '../scripts/ci/pages/workspace.mjs';
+import { loadConfig, loadCatalogSnapshot } from '../src/server/config.mjs';
+import { workspacePages } from '../src/server/navigation.mjs';
+import { buildProduction, packWorkspace, withWorkspace } from '../scripts/ci/pages/workspace.mjs';
 
 async function temp(t) {
   const dir = await mkdtemp(join(tmpdir(), 'atlas-deploy-test-'));
@@ -98,4 +100,31 @@ test('only the protected production job with the current main SHA can upload', a
   const output = execFileSync('bash',deploy,{env,encoding:'utf8'});
   assert.match(output,/confirmed Atlas production commit/);
   assert.ok(!output.includes(env.WORKSPACE_B64) && !output.includes(env.CLOUDFLARE_API_TOKEN));
+});
+
+test('the Weight release upgrades only the selected source and adds its form to Capture', async () => {
+  const bundle = await packWorkspace('tests/fixtures/read-only');
+  const data = JSON.parse(gunzipSync(Buffer.from(bundle, 'base64url')));
+  const other = { ...data.config.sources[0], id: 'other', relation: 'Other' };
+  data.config.sources.push(other);
+  for (const id of ['tables', 'finance', 'morning-planning']) {
+    data.config.pages.push({ id, title: id, blocks: [{ id, title: id, type: 'table', view: 'weights' }] });
+  }
+  const packed = () => gzipSync(JSON.stringify(data)).toString('base64url');
+  await withWorkspace(packed(), async root => {
+    const config = await loadConfig(root);
+    const snapshot = await loadCatalogSnapshot(root, config);
+    assert.deepEqual(snapshot.tables[0].types, ['date', 'numeric']);
+    assert.deepEqual(config.sources[0].permissions, ['read', 'create']);
+    assert.deepEqual(config.sources[0].writable, ['Date', 'Weight']);
+    assert.deepEqual(config.sources[1], other);
+    const [entry, chart, history] = config.pages[0].blocks;
+    assert.equal(entry.type, 'form');
+    assert.equal(chart.unit, 'lb');
+    assert.equal(history.type, 'table');
+    const capture = workspacePages(config.pages).find(p => p.id === 'capture');
+    assert.deepEqual(capture.blocks.map(b => b.source), ['weights']);
+  }, { weightLog: true });
+  data.config.sources[0].relation = 'Different';
+  await assert.rejects(withWorkspace(packed(), () => assert.fail(), { weightLog: true }), /legacy read-only/);
 });
