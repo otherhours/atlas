@@ -1,11 +1,16 @@
 import { test as base, expect } from '@playwright/test';
+import { packWorkspace, withWorkspace } from '../../scripts/ci/pages/workspace.mjs';
 import { layoutOf } from '../../src/server/navigation.mjs';
 import { privateWorkspace } from '../helpers/private-workspace.mjs';
 
 const test = base.extend({
   directory: [undefined, { option: true }],
-  workspace: async ({ page, baseURL, directory }, use) => {
-    const workspace = await privateWorkspace(baseURL, directory);
+  weightLog: [false, { option: true }],
+  workspace: async ({ page, baseURL, directory, weightLog }, use) => {
+    const workspace = weightLog
+      ? await withWorkspace(await packWorkspace('tests/fixtures/read-only'),
+          root => privateWorkspace(baseURL, root), { weightLog })
+      : await privateWorkspace(baseURL, directory);
     // Route every request, including navigation and the built assets, to a
     // fresh Node instance. No external account or saved browser state is used.
     await page.route('**/*', async route => {
@@ -292,4 +297,45 @@ test('a late refresh cannot restore the previous login', async ({page, workspace
   await expect.poll(() => workspace.state.logoutScopes).toEqual(['local','local']);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
   await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test.describe('private weight logging', () => {
+  test.use({ weightLog: true });
+  test('the verified owner saves a decimal once, refreshes history and cannot overwrite it', async ({ page, workspace }) => {
+    // It is still December 12 in the workspace.
+    await page.clock.setFixedTime(new Date('2026-12-13T02:00:00Z'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openWorkspace(page);
+    const input = page.getByRole('spinbutton', { name: 'Weight', exact: true });
+    const save = page.getByRole('button', { name: 'Save weight' });
+    const latest = page.locator('.chart-summary strong');
+    const reading = page.getByRole('cell', { name: '151.25', exact: true });
+    await expect(page.getByRole('heading', { name: 'Log weight (lb)' })).toBeVisible();
+    await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2026-12-12');
+    await expect(save).toBeInViewport();
+    await input.fill('0');
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('greater than zero');
+    await input.fill('151.25');
+    await save.click();
+    await expect(page.getByText('Weight saved for Dec 12, 2026.')).toBeVisible();
+    await expect(input).toHaveValue('');
+    await expect(latest).toHaveText('151.25lb');
+    await expect(reading).toHaveCount(1);
+    await input.fill('155');
+    await save.click();
+    await expect(page.getByRole('alert')).toContainText('already logged');
+    await expect(input).toHaveValue('155');
+    await page.reload();
+    await expect(latest).toHaveText('151.25lb');
+    await expect(reading).toHaveCount(1);
+    await expect(page.locator('tbody tr')).toHaveCount(2);
+    for (const [token, status] of [[workspace.single, 403], ['guest', 403], ['expired', 401]]) {
+      const denied = await workspace.request('/api/sources/weights/rows', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ record: { Date: '2026-12-14', Weight: 150 } }),
+      });
+      expect(denied.status).toBe(status);
+    }
+  });
 });

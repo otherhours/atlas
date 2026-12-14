@@ -94,4 +94,54 @@ begin
   end loop;
 end
 $matrix$;
+reset role;
+
+-- Use the same owner and MFA policies installed above, with both legacy date formats.
+alter table public."Legacy table 1" rename to "Weight";
+truncate public."Weight";
+alter table public."Weight" drop column value, add column "Date" text primary key, add column "Weight" bigint;
+insert into public."Weight" values ('September 2, 2026', 157), ('2026-12-09', 155);
+\ir ../../supabase/migrations/20261214022728_allow_owner_weight_entries.sql
+
+set local role authenticated;
+do $entries$
+declare
+  scenario record;
+begin
+  if has_any_column_privilege('anon', 'public."Weight"', 'INSERT')
+     or has_any_column_privilege(current_user, 'public."Weight"', 'UPDATE')
+     or has_table_privilege(current_user, 'public."Weight"', 'DELETE,TRUNCATE')
+     or has_any_column_privilege(current_user, 'public."Legacy table 2"', 'INSERT') then
+    raise exception 'Weight logging changed unrelated access';
+  end if;
+  for scenario in select * from (values
+    ('00000000-0000-4000-8000-000000000001','aal1'),
+    ('00000000-0000-4000-8000-000000000002','aal2'),
+    ('00000000-0000-4000-8000-000000000003','aal2')
+  ) as cases(subject, assurance) loop
+    perform set_config('request.jwt.claims', json_build_object('sub', scenario.subject, 'aal', scenario.assurance)::text, true);
+    begin
+      insert into public."Weight" ("Date","Weight") values ('2026-12-10', 154.25);
+      raise exception 'Unexpected Weight insert';
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000001","aal":"aal2"}', true);
+  insert into public."Weight" ("Date","Weight") values ('2026-12-10', 154.25);
+  begin
+    insert into public."Weight" values ('2026-09-02', 159);
+    raise exception 'Duplicate calendar day accepted';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public."Weight" values ('2026-12-11', 0);
+    raise exception 'Invalid weight accepted';
+  exception when check_violation then null;
+  end;
+  if (select array_agg("Weight" order by "Date" desc) from public."Weight")
+     is distinct from array[154.25,155,157]::numeric[] then
+    raise exception 'Expected the new decimal weight and both legacy rows';
+  end if;
+end
+$entries$;
 rollback;

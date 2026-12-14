@@ -30,11 +30,19 @@ The live client uses a six-digit authenticator code. Every protected route requi
 4. The original installation recorded MFA enforcement as version `20261213135101`. Do not reapply it. For a matching legacy installation, verify a second sign-in before applying the [separate MFA policy](../supabase/migrations/20261213135101_require_atlas_owner_mfa.sql) in the intended project. The guard checks all 16 tables and the reader's verified factor. Merging or deploying Atlas does not run database migrations. The files here represent only Atlas changes to a shared database. Do not push a replacement history to the project.
 5. Confirm all 16 tables still have the original owner SELECT policy plus the restrictive MFA policy. Test ordinary reads with the owner. Check that password-only sessions cannot read rows and that writes are denied using disposable data. A different installation must add its own restrictive [MFA policy](https://supabase.com/docs/guides/auth/auth-mfa) alongside its owner rules. The Worker alone cannot protect direct Data API calls.
 
-**Recovery.** If the authenticator is lost, use the backup first. Otherwise verify the account through a trusted administrative channel, retire the lost factor and revoke affected sessions via Supabase Auth. Enroll again through the MFA-capable client. The restrictive policy can stay enabled during re-enrollment. Retain the read-only grants and avoid rolling back to an older client that cannot challenge for MFA.
+**Recovery.** If the authenticator is lost, use the backup first. Otherwise verify the account through a trusted administrative channel, retire the lost factor and revoke affected sessions via Supabase Auth. Enroll again through the MFA-capable client. The restrictive policy can stay enabled during re-enrollment. Keep the owner and MFA policies in place and avoid rolling back to an older client that cannot challenge for MFA.
 
 **Session behavior.** Provisional credentials and authenticator setup material remain in memory for up to five minutes. Verified sessions use tab-scoped session storage. Atlas clears local access after 30 minutes of inactivity or 12 hours total, including on return from a suspended tab. These limits operate in the browser. Configure server-side limits separately where supported. A failed remote sign-out displays a warning. Previously issued access tokens may remain valid until expiry.
 
 Private saved views stay in memory until reload or sign-out. At startup, Atlas removes earlier private view entries with saved search and filter values. Presentation settings and demo views are preserved.
+
+## Logging weight in the Otherhours workspace
+
+The protected Otherhours deployment uses `--weight-log` to add a **Log weight (lb)** form to Weight and Capture. The date defaults to today in the workspace timezone. Each date accepts one positive measurement. Changing the chart to kilograms leaves the input and stored values in pounds.
+
+Apply the [Weight migration](../supabase/migrations/20261214022728_allow_owner_weight_entries.sql) once after MFA enforcement and before deploying the form. It converts the imported dates to calendar dates, accepts decimal measurements and grants the verified owner insert access to the two Weight columns. An invalid date or two rows for the same day aborts the transaction. The existing owner and MFA policies stay in place. Edits, deletes and writes to other tables remain disabled.
+
+The deployment flag upgrades the private packed configuration during the build. Ordinary configurations and builds keep their declared permissions. When replacing the packed configuration with one that defines its own Weight form, remove the flag from the deployment command in the same release. To suspend logging at the database, revoke `INSERT ("Date", "Weight")` on `public."Weight"` from `authenticated` and drop only `atlas_owner_log_weight` on that table. Keep the date and numeric columns to preserve existing measurements.
 
 ## Building pages
 
