@@ -101,7 +101,7 @@ alter table public."Legacy table 1" rename to "Weight";
 truncate public."Weight";
 alter table public."Weight" drop column value, add column "Date" text primary key, add column "Weight" bigint;
 insert into public."Weight" values ('September 2, 2026', 157), ('2026-12-09', 155);
-\ir ../../supabase/migrations/20261214021930_allow_owner_weight_entries.sql
+\ir ../../supabase/migrations/20261214022728_allow_owner_weight_entries.sql
 
 set local role authenticated;
 do $entries$
