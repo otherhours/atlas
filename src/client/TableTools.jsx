@@ -1,3 +1,4 @@
+import { CardControls } from './CardViews.jsx';
 import { SummaryControls } from './GroupSummary.jsx';
 import { downloadView } from './csv.js';
 import React, { useId, useRef, useState } from 'react';
@@ -78,6 +79,7 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
 
 export function TableTools({
   onImport,
+  onCardSort,
   hasConditions,
   viewId,
   matches,
@@ -142,7 +144,7 @@ export function TableTools({
       >
         {toggle('filter', 'Filter', 'sliders', hasConditions || full)}
         {toggle('columns', 'Columns', 'columns', visible.length !== columns.length)}
-        {toggle('views', 'Views', 'grid', !!views.length)}
+        {toggle('views', 'Views', 'grid', !!views.length || ['board', 'gallery'].includes(config.layout))}
       </div>
       {tool && (
         <div
@@ -215,7 +217,9 @@ export function TableTools({
                   />
                   Show full text
                 </label>
-                <Button variant="ghost" size="small" onClick={() => setConfig({})}>
+                <Button variant="ghost" size="small" onClick={() => setConfig({
+                  layout: config.layout, lane: config.lane, cardTitle: config.cardTitle,
+                })}>
                   Reset columns
                 </Button>
               </div>
@@ -223,6 +227,8 @@ export function TableTools({
           )}
           {tool === 'views' && (
             <>
+              <CardControls columns={visible} fields={source.fields} config={config}
+                setConfig={setConfig} sort={current.sort} onSort={onCardSort} />
               <form className="primer-toolbar" onSubmit={save}>
                 <Input
                   aria-label="View name"

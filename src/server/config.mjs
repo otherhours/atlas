@@ -146,7 +146,22 @@ function validateBlock(block, views, sources, path) {
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
   if (block.type === 'table') {
-    shape(block, path, keys.concat('view'), ['sections', 'related']);
+    shape(block, path, keys.concat('view'), ['sections', 'related', 'display']);
+    if (block.display !== undefined) {
+      const display = block.display;
+      const at = path + '.display';
+      object(display, at);
+      oneOf(display.layout, ['board', 'gallery'], at + '.layout');
+      shape(display, at, display.layout === 'board' ? ['layout', 'lane'] : ['layout'], ['cardTitle']);
+      const names = [display.lane, display.cardTitle].filter(key => key !== undefined);
+      unique(names, at);
+      const source = sources.get(view.source);
+      for (const key of names) {
+        if (!view.select.includes(key) || source.fields[key] === 'uuid' ||
+            key === source.versionField || (source.identity.includes(key) && /(?:^|_)id$/i.test(key)))
+          fail(at, 'choose selected nontechnical fields');
+      }
+    }
     if (block.sections !== undefined) {
       array(block.sections, path + '.sections', 1, 20);
       const selected = Object.fromEntries(view.select.map(key => [key, true]));

@@ -63,6 +63,12 @@ for (const [name, mutate, file, expected] of [
   ['incompatible related keys', p => {
     p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'measured_on' }];
   }, 'pages/weight.json', /types must match/],
+  ['board without a lane', p => {
+    p.blocks[2].display = { layout: 'board' };
+  }, 'pages/weight.json', /missing lane/],
+  ['unselected gallery title', p => {
+    p.blocks[2].display = { layout: 'gallery', cardTitle: 'missing' };
+  }, 'pages/weight.json', /nontechnical/],
   ['unknown block kind', p => { p.blocks[0].type = 'html'; }, 'pages/weight.json', /type/],
 ]) {
   test('config rejects ' + name, async t => {

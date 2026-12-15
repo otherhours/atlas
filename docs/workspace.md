@@ -126,3 +126,17 @@ Atlas matches exact field names. Map other headers or choose **Skip column**. Ea
 **Preview import** checks all rows before enabling creation. Row numbers count the header as row 1 and a multiline record as one row. Atlas checks field types, request size and repeated complete identities in the file. Database constraints, defaults and access rules still apply at save time.
 
 **Create** inserts new records only. Existing filters can hide them. The first failed or unconfirmed create stops the batch. **Stop after current record** waits for the active request. Earlier saves remain. Review results before closing. If the server returns different values, including changes made by a database trigger, Atlas reports an unconfirmed result. Check the database before retrying to avoid duplicates.
+
+## Switch between table, board and gallery
+
+Open **Views → Layout** to choose a board or gallery. Pick the card title and sort order. Use **Columns** to hide properties. Search, filters and saved views work across layouts. **Show table** returns to rows. Cards represent the displayed page, even when the search scope includes more loaded rows.
+
+Board lanes group records by one visible property. Missing values appear in Unassigned. On a phone, swipe across the board to see other lanes. On a writable text field, drag a card to a named lane and review the proposed value before saving. The **Change** button works with a keyboard or touch and also lets you enter a new value. Read-only boards support inspection without changing records.
+
+To set an initial layout, add a display property to a table block. Studio uses the following setting for Production work in All tables.
+
+```json
+"display": { "layout": "board", "lane": "stage", "cardTitle": "title" }
+```
+
+For a gallery, use `"display": { "layout": "gallery", "cardTitle": "film" }` as in Studio’s Movies page. Choose fields selected by the view. The optional title must differ from the lane. The browser remembers layout changes. **Default view** restores the operator’s choice.

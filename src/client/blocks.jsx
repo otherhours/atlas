@@ -1,3 +1,4 @@
+import CardViews, { cardOptions, groupCards } from './CardViews.jsx';
 import CsvImport from './CsvImport.jsx';
 import BulkEditor from './BulkEditor.jsx';
 import { rowKey } from '../server/query.mjs';
@@ -182,8 +183,9 @@ export function TableBlock({
   const writable = guarded && source.permissions.includes('update') ? editableFields(source, view) : [];
   const canEdit = writable.length > 0;
   const canDelete = guarded && source.permissions.includes('delete');
-  const pref = scope + ':table:' + view.id + ':' + view.select.join(',');
-  const [config, setConfig] = usePreference(pref + ':columns', {});
+  const pref = scope + ':table:' + view.id + ':' + view.select.join(',') +
+    (block.display ? ':' + JSON.stringify(block.display) : '');
+  const [config, setConfig] = usePreference(pref + ':columns', block.display || {});
   const [storedViews, saveViews] = usePreference(pref + ':views', []);
   const views = storedViews.filter(
     (v) => v && typeof v.name === 'string' && v.config,
@@ -232,7 +234,7 @@ export function TableBlock({
   const actions = 1 + (canEdit ? 1 : 0) + (canDelete ? 1 : 0);
   const current = { config, query, sort, filter, full };
   function apply(saved) {
-    setConfig(saved.config || {});
+    setConfig(saved.config || block.display || {});
     setQuery(typeof saved.query === 'string' ? saved.query : '');
     setSort(available.includes(saved.sort?.name) ? saved.sort : null);
     setFilter(restoreFilter(saved.filter, available, source.fields));
@@ -272,7 +274,10 @@ export function TableBlock({
     if (full && result.rows && offset && offset >= matches.length)
       setOffsets([0]);
   }, [full, result.rows, offset, matches.length]);
-  const pageRows = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
+  const slice = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
+  const cards = cardOptions(columns, source.fields, config);
+  const groups = cards.layout === 'board' ? groupCards(slice, cards.lane) : [[null, slice]];
+  const pageRows = cards.layout === 'board' ? groups.flatMap(group => group[1]) : slice;
   const more = full ? offset + PAGE_SIZE < matches.length : result.more;
   const selectedIndex = pageRows.findIndex((item) => item.row === selected);
   const guardedRow = row => guarded && hasRevision(source, row);
@@ -364,7 +369,12 @@ export function TableBlock({
               {checked ? 'Exit selection' : 'Select rows'}
             </Button>
           )}
-          {adaptive && (
+          {cards.layout !== 'table' && (
+            <Button variant="outline" size="small" onClick={() => setConfig({ ...config, layout: 'table' })}>
+              Show table
+            </Button>
+          )}
+          {adaptive && cards.layout === 'table' && (
             <NarrowTableTools
               title={block.title}
               columns={columns}
@@ -397,6 +407,10 @@ export function TableBlock({
           />
         </label>
         <TableTools
+          onCardSort={value => {
+            setSort(value);
+            if (full) setOffsets([0]);
+          }}
           onImport={importFields.length && !checked ? () => setImporting(true) : undefined}
           hasConditions={!!rule}
           viewId={block.view}
@@ -511,6 +525,13 @@ export function TableBlock({
             Clear search
           </Button>
         </div>
+      ) : cards.layout !== 'table' ? (
+        <CardViews {...cards} groups={groups} fields={source.fields} columns={columns}
+          timeZone={timeZone} name={block.title} open={setSelected}
+          selecting={!!checked} selected={selectedRows} toggle={toggleRow} eligible={guardedRow}
+          editable={writable.includes(cards.lane)}
+          edit={(row, anchor, suggestion, title) =>
+            openEditor(row, 'update', { name: cards.lane, anchor, suggestion, title })} />
       ) : (
         <div
           className={

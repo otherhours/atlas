@@ -129,6 +129,44 @@
               }
             }
           }
+        },
+        "display": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout",
+                "lane"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "board"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                },
+                "lane": {
+                  "$ref": "#/$defs/column"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "gallery"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                }
+              }
+            }
+          ]
         }
       }
     },

@@ -38,7 +38,8 @@ export default function RecordEditor({
   const deleting = operation === 'delete';
   const fields = editableFields(source, view).filter(name => !cell || cell.name === name);
   const [original, setOriginal] = useState(initial);
-  const [dirty, setDirty] = useState({});
+  const [dirty, setDirty] = useState(() =>
+    cell?.suggestion !== undefined ? { [cell.name]: cell.suggestion } : {});
   const [state, setState] = useState({});
   const [review, setReview] = useState(false);
   const node = useRef(null);

@@ -7,7 +7,11 @@
       "id": "screenings",
       "type": "table",
       "title": "Film list",
-      "view": "screenings"
+      "view": "screenings",
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "film"
+      }
     }
   ]
 }

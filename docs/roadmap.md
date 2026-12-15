@@ -17,13 +17,14 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - Inline editing by pencil and F2 with per-record revision checks, draft review and focus restoration. Tested a lost response after a committed update.
 - Page-scoped multi-row selection, update and delete previews, sequential revision-checked writes and a per-record outcome report.
 - CSV template, field mapping, typed preflight, mobile and desktop previews, sequential create and per-record outcomes.
+- Board and gallery layouts with saved grouping, sort, title, drill-down and guarded text lane changes. Studio includes JSON defaults. [Product review and references](product-review.md)
 
 ## Next milestones
 
-1. Complete the screen and architecture audit and research comparable workflows in Airtable, Retool, Metabase, Linear, Notion and Supabase Studio. Record decisions and gaps.
+1. Complete the screen and architecture audit against the product review.
 2. Continue profiling large views as new interactions land.
 3. Exercise the complete write workflows across disposable environments. Keep unknown outcomes explicit and never retry automatically.
-4. Add boards, calendars, timelines, galleries, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
+4. Add calendars, timelines, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
 5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
 6. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
 7. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
