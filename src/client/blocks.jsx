@@ -1,3 +1,4 @@
+import CsvImport from './CsvImport.jsx';
 import BulkEditor from './BulkEditor.jsx';
 import { rowKey } from '../server/query.mjs';
 import { editableFields, guardedRow as hasRevision, sameRecord } from './mutations.js';
@@ -165,6 +166,9 @@ export function TableBlock({
   const offset = offsets.at(-1);
   const [editor, setEditor] = useState(null);
   const [checked, setChecked] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const importFields = source.permissions.includes('create')
+    ? view.select.filter(key => source.writable.includes(key)) : [];
   const [targets, setTargets] = useState(null);
   const selectButton = useRef(null);
   const [announcement, setAnnouncement] = useState('');
@@ -393,6 +397,7 @@ export function TableBlock({
           />
         </label>
         <TableTools
+          onImport={importFields.length && !checked ? () => setImporting(true) : undefined}
           hasConditions={!!rule}
           viewId={block.view}
           matches={matches}
@@ -418,6 +423,12 @@ export function TableBlock({
           }}
         />
       </div>
+      {importing && (
+        <CsvImport source={source} fields={importFields} onClose={changed => {
+          setImporting(false);
+          if (changed) onSave(source.id);
+        }} />
+      )}
       {checked && (
         <div className="primer-toolbar batch-toolbar">
           <label>

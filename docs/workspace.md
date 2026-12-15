@@ -116,3 +116,13 @@ Choose **Select rows** on a writable table. Check individual records or use **Se
 Choose **Bulk actions**, pick a field and enter its new value, or choose **Delete records** if enabled. **Review changes** lists the frozen targets with their identifiers and, for updates, the current values. Confirm the action and record count to begin. Deletion cannot be undone.
 
 Atlas sends one guarded request at a time. **Stop after current record** leaves the in-flight request running and skips the rest. The first conflict, failure or uncertain response also stops the operation. Earlier changes remain saved. Check the per-record results before choosing **Done** to reload the table. If a result is unconfirmed, look up the record before attempting another change.
+
+## Import new records from CSV
+
+Open **Views → Import CSV** on a table with create permission. Exit row selection first. **Download template** gives you the writable headers from that configured view. Use a UTF-8 comma-separated file with unique headers, up to 100 columns, 500 records and 2 MiB. Double quotes inside quoted fields must be doubled. Quoted fields can span lines.
+
+Atlas matches exact field names. Map other headers or choose **Skip column**. Each field can be mapped once. Include writable identity fields. Dates use YYYY-MM-DD. Timestamps need a timezone offset or Z. Use decimal numbers without currency symbols or grouping separators and true or false for booleans. Empty text stays empty. Other mapped values must be present. The importer preserves literal text including any spreadsheet protection apostrophes in exported CSV.
+
+**Preview import** checks all rows before enabling creation. Row numbers count the header as row 1 and a multiline record as one row. Atlas checks field types, request size and repeated complete identities in the file. Database constraints, defaults and access rules still apply at save time.
+
+**Create** inserts new records only. Existing filters can hide them. The first failed or unconfirmed create stops the batch. **Stop after current record** waits for the active request. Earlier saves remain. Review results before closing. If the server returns different values, including changes made by a database trigger, Atlas reports an unconfirmed result. Check the database before retrying to avoid duplicates.

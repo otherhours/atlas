@@ -77,6 +77,7 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
 }
 
 export function TableTools({
+  onImport,
   hasConditions,
   viewId,
   matches,
@@ -250,6 +251,9 @@ export function TableTools({
               >
                 Export CSV ({matches.length})
               </Button>
+              {onImport && (
+                <Button variant="outline" size="small" onClick={onImport}>Import CSV</Button>
+              )}
               <small>
                 Visible columns · {partial ? 'Partial results, loaded matches only' :
                   full ? 'All loaded matches' : 'Matches on this page only'}

@@ -516,3 +516,70 @@ dialog.primer-dialog.cell-editor::backdrop { opacity: 0.08; }
 }
 
 .batch-list small { color: var(--primer-color-text-subdued); }
+
+.csv-import input[type="file"] { max-width: 100%; }
+.csv-mapping, .csv-preview {
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.csv-mapping label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--primer-control-gap);
+  margin-block-end: var(--primer-control-gap);
+  overflow-wrap: anywhere;
+}
+
+.csv-preview table {
+  border-spacing: 0;
+  width: 100%;
+  font-size: var(--primer-control-meta-size);
+}
+
+.csv-preview :is(td, th) {
+  padding: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  text-align: start;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.csv-preview td { min-width: 8rem; }
+.csv-preview thead th {
+  position: sticky;
+  top: 0;
+  background: var(--primer-color-background-subdued);
+}
+
+.csv-file:not([hidden]) {
+  display: grid;
+  gap: var(--primer-control-gap);
+}
+
+.csv-preview th:first-child { white-space: nowrap; }
+.csv-preview [data-problem] { color: var(--primer-color-critical-base); }
+.csv-row-label { display: none; }
+
+@media (max-width: 540px) {
+  .csv-preview :is(table, tbody, tr) { display: block; }
+  .csv-preview thead { display: none; }
+  .csv-preview .csv-row-label { display: inline; }
+  .csv-preview th {
+    display: block;
+    background: var(--primer-color-background-subdued);
+  }
+  .csv-preview td {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: var(--primer-control-gap);
+    min-width: 0;
+  }
+  .csv-preview td::before {
+    content: attr(data-column);
+    color: var(--primer-color-text-subdued);
+  }
+}
