@@ -63,6 +63,15 @@ for (const [name, mutate, file, expected] of [
   ['incompatible related keys', p => {
     p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'measured_on' }];
   }, 'pages/weight.json', /types must match/],
+  ['calendar without a date', p => {
+    p.blocks[2].display = { layout: 'calendar' };
+  }, 'pages/weight.json', /missing start/],
+  ['heatmap with a numeric date', p => {
+    p.blocks[2].display = { layout: 'heatmap', start: 'weight_kg' };
+  }, 'pages/weight.json', /date or timestamp/],
+  ['timeline with identical bounds', p => {
+    p.blocks[2].display = { layout: 'timeline', start: 'measured_on', end: 'measured_on' };
+  }, 'pages/weight.json', /unique/],
   ['board without a lane', p => {
     p.blocks[2].display = { layout: 'board' };
   }, 'pages/weight.json', /missing lane/],

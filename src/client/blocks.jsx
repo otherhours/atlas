@@ -1,3 +1,4 @@
+import DateViews, { useDateWindow } from './DateViews.jsx';
 import CardViews, { cardOptions, groupCards } from './CardViews.jsx';
 import CsvImport from './CsvImport.jsx';
 import BulkEditor from './BulkEditor.jsx';
@@ -276,8 +277,13 @@ export function TableBlock({
   }, [full, result.rows, offset, matches.length]);
   const slice = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
   const cards = cardOptions(columns, source.fields, config);
+  const calendar = useDateWindow(matches, cards, source.fields, timeZone, full ? 0 : offset);
   const groups = cards.layout === 'board' ? groupCards(slice, cards.lane) : [[null, slice]];
-  const pageRows = cards.layout === 'board' ? groups.flatMap(group => group[1]) : slice;
+  const pageRows = calendar ? calendar.rows :
+    cards.layout === 'board' ? groups.flatMap(group => group[1]) : slice;
+  useEffect(() => {
+    if (cards.dated) setChecked(null);
+  }, [cards.dated]);
   const more = full ? offset + PAGE_SIZE < matches.length : result.more;
   const selectedIndex = pageRows.findIndex((item) => item.row === selected);
   const guardedRow = row => guarded && hasRevision(source, row);
@@ -360,7 +366,7 @@ export function TableBlock({
                     : rows.length +
                       (rows.length === 1 ? ' record' : ' records'))}
           </span>
-          {(writable.some(name => columns.includes(name)) || canDelete || checked) && (
+          {!calendar && (writable.some(name => columns.includes(name)) || canDelete || checked) && (
             <Button ref={selectButton} size="small" variant={checked ? 'secondary' : 'outline'}
               aria-pressed={!!checked} onClick={() => {
                 setChecked(checked ? null : new Set());
@@ -412,6 +418,7 @@ export function TableBlock({
             if (full) setOffsets([0]);
           }}
           onImport={importFields.length && !checked ? () => setImporting(true) : undefined}
+          dateScope={!!calendar}
           hasConditions={!!rule}
           viewId={block.view}
           matches={matches}
@@ -525,6 +532,10 @@ export function TableBlock({
             Clear search
           </Button>
         </div>
+      ) : calendar ? (
+        <DateViews model={calendar} options={cards} fields={source.fields}
+          timeZone={timeZone} name={block.title} open={setSelected}
+          scope={full ? result.more ? 'Partial results · loaded matches only' : 'All loaded matches' : 'This page only'} />
       ) : cards.layout !== 'table' ? (
         <CardViews {...cards} groups={groups} fields={source.fields} columns={columns}
           timeZone={timeZone} name={block.title} open={setSelected}
@@ -776,7 +787,7 @@ export function TableBlock({
           total={pageRows.length}
         />
       )}
-      {(offset > 0 || more) && (
+      {!(calendar && full) && (offset > 0 || more) && (
         <div className="table-foot">
           <span>
             {result.rows?.length

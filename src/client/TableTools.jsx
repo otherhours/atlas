@@ -81,6 +81,7 @@ export function TableTools({
   onImport,
   onCardSort,
   hasConditions,
+  dateScope,
   viewId,
   matches,
   partial,
@@ -144,7 +145,7 @@ export function TableTools({
       >
         {toggle('filter', 'Filter', 'sliders', hasConditions || full)}
         {toggle('columns', 'Columns', 'columns', visible.length !== columns.length)}
-        {toggle('views', 'Views', 'grid', !!views.length || ['board', 'gallery'].includes(config.layout))}
+        {toggle('views', 'Views', 'grid', !!views.length || (!!config.layout && config.layout !== 'table'))}
       </div>
       {tool && (
         <div
@@ -219,6 +220,7 @@ export function TableTools({
                 </label>
                 <Button variant="ghost" size="small" onClick={() => setConfig({
                   layout: config.layout, lane: config.lane, cardTitle: config.cardTitle,
+                  start: config.start, end: config.end,
                 })}>
                   Reset columns
                 </Button>
@@ -263,6 +265,7 @@ export function TableTools({
               <small>
                 Visible columns · {partial ? 'Partial results, loaded matches only' :
                   full ? 'All loaded matches' : 'Matches on this page only'}
+                {dateScope && ' · Includes matches outside the displayed dates'}
               </small>
               {views.map((item) => (
                 <span className="saved-view" key={item.name}>

@@ -140,3 +140,26 @@ To set an initial layout, add a display property to a table block. Studio uses t
 ```
 
 For a gallery, use `"display": { "layout": "gallery", "cardTitle": "film" }` as in Studio’s Movies page. Choose fields selected by the view. The optional title must differ from the lane. The browser remembers layout changes. **Default view** restores the operator’s choice.
+
+## Explore dates
+
+For a table with a visible date or timestamp, choose **Views → Layout** and select Calendar, Timeline or Heatmap. Choose a start field and event title. If the table has another date field, choose it as the inclusive end. Missing ends mean a single day. Date-only values stay on their literal date. Timestamps use the workspace timezone.
+
+- **Calendar** shows Monday-first weeks. Choose a day to see its records below. Use the arrow keys to move by one day or week. Select the day again or choose **Show month** to reset.
+- **Timeline** shows a bar for each record, clipped to the displayed month. Open a record to see its full dates.
+- **Heatmap** shades days by the number of matching records relative to the busiest day in that month. Each spanning record counts once on each occupied day.
+
+Use the month arrows, **Today**, or the month heading to jump between months with starts and ends. **Missing or invalid dates** lists undated records and reversed ranges. Choose **Show table** for bulk actions.
+
+By default these layouts use the current page. Choose **Filter → Scope → All rows** to include up to 5,000 loaded matches across pages. A partial label means the view contains more rows. The event list shows 50 at a time. Choosing a day narrows the event list only. Summaries and CSV exports still use the full search and filter scope.
+
+Studio’s Logs page demonstrates JSON defaults. For a date range on a table with the corresponding selected fields, use the following display property.
+
+```json
+"display": {
+  "layout": "timeline",
+  "start": "starts_on",
+  "end": "finishes_on",
+  "cardTitle": "project"
+}
+```

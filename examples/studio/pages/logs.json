@@ -7,13 +7,23 @@
       "id": "choices",
       "type": "table",
       "title": "Decisions",
-      "view": "choices"
+      "view": "choices",
+      "display": {
+        "layout": "timeline",
+        "start": "made_on",
+        "cardTitle": "choice"
+      }
     },
     {
       "id": "milestones",
       "type": "table",
       "title": "Events",
-      "view": "milestones"
+      "view": "milestones",
+      "display": {
+        "layout": "calendar",
+        "start": "held_on",
+        "cardTitle": "event"
+      }
     }
   ]
 }

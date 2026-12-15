@@ -165,6 +165,32 @@
                   "$ref": "#/$defs/column"
                 }
               }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout",
+                "start"
+              ],
+              "properties": {
+                "layout": {
+                  "enum": [
+                    "calendar",
+                    "timeline",
+                    "heatmap"
+                  ]
+                },
+                "start": {
+                  "$ref": "#/$defs/column"
+                },
+                "end": {
+                  "$ref": "#/$defs/column"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                }
+              }
             }
           ]
         }

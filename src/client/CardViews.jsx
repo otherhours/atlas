@@ -1,3 +1,4 @@
+import { dateLayouts } from './dateViews.js';
 import React, { useRef, useState } from 'react';
 import { displayValue, fieldLabel } from './format.js';
 import { Select } from './primer/select.tsx';
@@ -6,18 +7,23 @@ import { Icon } from './Icons.jsx';
 import './cards.css';
 
 export function cardOptions(columns, fields, config) {
-  const layout = ['board', 'gallery'].includes(config.layout) ? config.layout : 'table';
+  const dates = columns.filter(key => ['date', 'timestamp'].includes(fields[key]));
+  const start = dates.includes(config.start) ? config.start : dates[0];
+  const end = dates.includes(config.end) && config.end !== start ? config.end : '';
+  const dated = !!start && dateLayouts.includes(config.layout);
+  const layout = dated || ['board', 'gallery'].includes(config.layout) ? config.layout : 'table';
   const lane = columns.includes(config.lane) ? config.lane :
     columns.find(key => /^(state|status|stage|category|priority|discipline)$/i.test(key)) ||
     columns.find(key => fields[key] === 'boolean') || columns.at(-1);
   const candidates = layout === 'board' ? columns.filter(key => key !== lane) : columns;
+  const primary = dated ? candidates.find(key => key !== start && key !== end) : undefined;
   const title = candidates.includes(config.cardTitle) ? config.cardTitle :
-    candidates.find(key => fields[key] === 'text') || candidates[0] || lane;
-  return { layout, lane, title };
+    candidates.find(key => fields[key] === 'text') || primary || candidates[0] || lane;
+  return { layout, lane, title, dates, start, end, dated };
 }
 
 export function CardControls({ columns, fields, config, setConfig, sort, onSort }) {
-  const { layout, lane, title } = cardOptions(columns, fields, config);
+  const { layout, lane, title, dates, start, end, dated } = cardOptions(columns, fields, config);
   const options = columns.map(key => <option key={key} value={key}>{fieldLabel(key)}</option>);
   return (
     <div className="primer-toolbar card-controls">
@@ -27,8 +33,27 @@ export function CardControls({ columns, fields, config, setConfig, sort, onSort 
           <option value="table">Table</option>
           <option value="board">Board</option>
           <option value="gallery">Gallery</option>
+          {dates.length > 0 && dateLayouts.map(key =>
+            <option key={key} value={key}>{fieldLabel(key)}</option>)}
         </Select>
       </label>
+      {dated && (
+        <label className="primer-field">
+          Start date
+          <Select value={start} onChange={event => setConfig({ ...config, start: event.target.value, end: '' })}>
+            {dates.map(key => <option key={key} value={key}>{fieldLabel(key)}</option>)}
+          </Select>
+        </label>
+      )}
+      {dated && dates.length > 1 && (
+        <label className="primer-field">
+          End date
+          <Select value={end} onChange={event => setConfig({ ...config, end: event.target.value })}>
+            <option value="">Single day</option>
+            {dates.filter(key => key !== start).map(key => <option key={key} value={key}>{fieldLabel(key)}</option>)}
+          </Select>
+        </label>
+      )}
       {layout === 'board' && (
         <label className="primer-field">
           Group cards by
@@ -40,12 +65,12 @@ export function CardControls({ columns, fields, config, setConfig, sort, onSort 
       {layout !== 'table' && (
         <>
           <label className="primer-field">
-            Card title
+            {dated ? 'Event title' : 'Card title'}
             <Select value={title} onChange={event => setConfig({ ...config, cardTitle: event.target.value })}>
               {options.filter(option => layout !== 'board' || columns.length === 1 || option.key !== lane)}
             </Select>
           </label>
-          <label className="primer-field">
+          {!dated && <label className="primer-field">
             Sort cards
             <Select value={sort ? columns.indexOf(sort.name) + ':' + sort.direction : ''}
               onChange={event => {
@@ -60,7 +85,7 @@ export function CardControls({ columns, fields, config, setConfig, sort, onSort 
                 </optgroup>
               ))}
             </Select>
-          </label>
+          </label>}
         </>
       )}
     </div>

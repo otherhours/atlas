@@ -1,0 +1,91 @@
+.date-view { container-type: inline-size; }
+.date-toolbar h3 { margin: 0 auto 0 0; font-size: var(--primer-font-size-large-100); }
+.date-toolbar.primer-toolbar { gap: 2px; }
+.date-scope, .date-count, .date-record > span, .date-view small, .timeline-axis {
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+.date-scope { margin-block: var(--primer-control-gap) var(--primer-space-base); }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.month-grid > span {
+  text-align: center;
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+  padding-bottom: var(--primer-control-gap);
+}
+.month-grid button, .date-list button {
+  cursor: pointer;
+  border: 0;
+  color: var(--primer-color-text-base);
+  background: var(--primer-color-background-subdued);
+  border-radius: var(--primer-control-radius);
+  font: inherit;
+  min-width: 0;
+}
+.month-grid button {
+  min-height: clamp(48px, 8cqi, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--primer-control-gap);
+  font-variant-numeric: tabular-nums;
+}
+.month-grid strong {
+  min-width: 1.5em;
+  border-radius: 1em;
+  text-align: center;
+  background: var(--primer-color-background-strong);
+  font-size: var(--primer-control-meta-size);
+}
+.month-grid button:has(strong) {
+  background: color-mix(in srgb, var(--primer-color-focus) 12%, var(--primer-color-background-base));
+}
+.heat-grid button:has(strong) {
+  background: color-mix(in srgb, var(--primer-color-focus) var(--heat), var(--primer-color-background-base));
+}
+.month-grid button[aria-current] { text-decoration: underline; text-underline-offset: 3px; }
+.month-grid button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primer-color-focus); }
+.month-grid button:hover, .date-list button:hover { background: var(--primer-color-background-strong); }
+.date-count { min-height: var(--primer-control-min-height); margin-block: var(--primer-control-gap); }
+.date-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--primer-control-gap);
+  padding: var(--primer-control-padding-inline) var(--primer-control-gap);
+  background: transparent;
+  border-top: 1px solid var(--primer-color-border-subdued);
+  border-radius: 0;
+  text-align: start;
+}
+.date-record { display: flex; flex: 1; min-width: 0; gap: var(--primer-control-gap); justify-content: space-between; align-items: baseline; overflow-wrap: anywhere; }
+.date-record strong { font-weight: var(--primer-control-font-weight); }
+.timeline-list .date-record { display: grid; gap: 2px; }
+.timeline-axis, .timeline-track { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); }
+.timeline-axis { margin-inline: 36% var(--primer-control-gap); text-align: center; }
+.timeline-track {
+  width: 64%;
+  background: var(--primer-color-background-subdued);
+  border-radius: var(--primer-control-radius);
+}
+.timeline-track span {
+  background: var(--primer-color-focus);
+  height: 12px;
+  border-radius: var(--primer-control-radius);
+}
+@container (max-width: 580px) {
+  .month-grid button { flex-direction: column; padding: 4px 0; font-size: var(--primer-control-meta-size); }
+  .date-record { display: grid; gap: 2px; }
+  .timeline-list button { flex-direction: column; align-items: stretch; }
+  .timeline-track { width: 100%; }
+  .timeline-axis { margin-inline: var(--primer-control-gap); }
+}
+.date-toolbar h3 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--primer-control-gap);
+  min-height: var(--primer-control-min-height);
+}
+.date-toolbar h3 select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.date-toolbar h3:focus-within { outline: 2px solid var(--primer-color-focus); }

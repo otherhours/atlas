@@ -151,11 +151,18 @@ function validateBlock(block, views, sources, path) {
       const display = block.display;
       const at = path + '.display';
       object(display, at);
-      oneOf(display.layout, ['board', 'gallery'], at + '.layout');
-      shape(display, at, display.layout === 'board' ? ['layout', 'lane'] : ['layout'], ['cardTitle']);
-      const names = [display.lane, display.cardTitle].filter(key => key !== undefined);
+      oneOf(display.layout, ['board', 'gallery', 'calendar', 'timeline', 'heatmap'], at + '.layout');
+      const dated = ['calendar', 'timeline', 'heatmap'].includes(display.layout);
+      const required = dated ? ['layout', 'start'] : display.layout === 'board' ? ['layout', 'lane'] : ['layout'];
+      shape(display, at, required, dated ? ['cardTitle', 'end'] : ['cardTitle']);
+      const names = [display.lane, display.cardTitle, display.start, display.end].filter(key => key !== undefined);
       unique(names, at);
       const source = sources.get(view.source);
+      if (dated) {
+        for (const key of [display.start, display.end].filter(key => key !== undefined)) {
+          if (!['date', 'timestamp'].includes(source.fields[key])) fail(at, 'expected a date or timestamp');
+        }
+      }
       for (const key of names) {
         if (!view.select.includes(key) || source.fields[key] === 'uuid' ||
             key === source.versionField || (source.identity.includes(key) && /(?:^|_)id$/i.test(key)))
