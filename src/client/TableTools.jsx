@@ -1,36 +1,12 @@
 import { downloadView } from './csv.js';
 import React, { useId, useRef, useState } from 'react';
-import { fieldLabel, normalizeSearch, compareValues } from './format.js';
+import FilterGroup from './FilterGroup.jsx';
+import { fieldLabel } from './format.js';
 import { Icon } from './Icons.jsx';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import './table.css';
-
-export function conditionLabel(op, type) {
-  if (op === 'empty') return 'Is empty';
-  if (op === 'equals') return 'Equals';
-  if (op === 'after') return type === 'number' ? 'Greater than' : 'After';
-  if (op === 'before') return type === 'number' ? 'Less than' : 'Before';
-  return 'Contains';
-}
-
-export function rowMatches(row, filter, source) {
-  if (!filter || !filter.field) return true;
-  const { field, op, value } = filter;
-  const actual = row[field];
-  const type = source.fields[field];
-  if (op === 'empty') return actual == null || actual === '';
-  if (!value) return true;
-  if (actual == null) return false;
-  if (op === 'contains') return normalizeSearch(actual).includes(normalizeSearch(value));
-  if (op === 'equals')
-    return type === 'number'
-      ? Number(value) === actual
-      : normalizeSearch(actual) === normalizeSearch(value);
-  const order = compareValues(actual, type === 'number' ? Number(value) : value, type, 'ascending');
-  return op === 'after' ? order > 0 : order < 0;
-}
 
 export function ColumnHandle({ name, resize }) {
   function drag(e) {
@@ -100,6 +76,7 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
 }
 
 export function TableTools({
+  hasConditions,
   viewId,
   matches,
   partial,
@@ -126,9 +103,6 @@ export function TableTools({
     open('');
     trigger.current?.focus();
   }
-  const field = filter?.field || columns[0];
-  const type = source.fields[field];
-  const range = ['number', 'date', 'timestamp'].includes(type);
   function toggle(toolName, label, icon, enabled) {
     return (
       <Button
@@ -164,7 +138,7 @@ export function TableTools({
           if (tool && e.key === 'Escape') close();
         }}
       >
-        {toggle('filter', 'Filter', 'sliders', !!filter || full)}
+        {toggle('filter', 'Filter', 'sliders', hasConditions || full)}
         {toggle('columns', 'Columns', 'columns', visible.length !== columns.length)}
         {toggle('views', 'Views', 'grid', !!views.length)}
       </div>
@@ -188,53 +162,12 @@ export function TableTools({
                   <option value="all">All rows · up to 5,000</option>
                 </Select>
               </label>
-              <label className="primer-field">
-                Column
-                <Select
-                  value={field}
-                  onChange={(e) => setFilter({ field: e.target.value, op: 'contains', value: '' })}
-                >
-                  {columns.map((key) => (
-                    <option key={key} value={key}>
-                      {fieldLabel(key)}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label className="primer-field">
-                Condition
-                <Select
-                  value={filter?.op || 'contains'}
-                  onChange={(e) => setFilter({ field, op: e.target.value, value: '' })}
-                >
-                  {['contains', 'equals', ...(range ? ['after', 'before'] : []), 'empty'].map(
-                    (op) => (
-                      <option value={op} key={op}>
-                        {conditionLabel(op, type)}
-                      </option>
-                    ),
-                  )}
-                </Select>
-              </label>
-              {filter?.op !== 'empty' && (
-                <label className="primer-field">
-                  Value
-                  <Input
-                    aria-label="Filter value"
-                    value={filter?.value || ''}
-                    type={
-                      filter && ['after', 'before'].includes(filter.op)
-                        ? type === 'timestamp'
-                          ? 'datetime-local'
-                          : type
-                        : 'text'
-                    }
-                    onChange={(e) =>
-                      setFilter({ field, op: filter?.op || 'contains', value: e.target.value })
-                    }
-                  />
-                </label>
-              )}
+              <FilterGroup
+                columns={columns}
+                fields={source.fields}
+                value={filter}
+                onChange={setFilter}
+              />
               <Button variant="ghost" size="small" onClick={() => setFilter(null)}>
                 Clear filter
               </Button>

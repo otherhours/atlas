@@ -9,11 +9,12 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 ## Delivered
 
 - CSV download in Views with visible columns, scoped row count, partial-result notice and spreadsheet text escaping. Tested filtering through a Chromium download and serialization with unit fixtures.
+- Nested AND and OR filters with single-condition saved-view compatibility. Verified phone and desktop reload, removal and CSV parity.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit and research comparable workflows in Airtable, Retool, Metabase, Linear, Notion and Supabase Studio. Record decisions and gaps.
-2. Extend saved filters with nested all/any conditions. Add grouping, calculations, record links, configurable details and keyboard navigation. Measure large views.
+2. Add grouping, calculations, record links, configurable details and keyboard navigation. Measure large views.
 3. Inline edits, selection, bulk operations and CSV preview/import. Preserve per-record identity and revision checks. Distinguish confirmed, failed, uncertain and unattempted writes. Never retry uncertain writes automatically.
 4. Add boards, calendars, timelines, galleries, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
 5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.

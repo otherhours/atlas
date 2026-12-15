@@ -343,3 +343,25 @@
   }
   .narrow-list.compact-rows tbody tr { padding-block: 0; row-gap: 0; }
 }
+
+.filter-group {
+  display: grid;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  gap: var(--primer-control-gap);
+}
+
+.filter-group .filter-group {
+  padding-inline-start: var(--primer-control-gap);
+  border-inline-start: 2px solid var(--primer-color-border-base);
+}
+
+.filter-row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.filter-group > .primer-field {
+  width: fit-content;
+}

@@ -62,3 +62,9 @@ For a disposable database initialized with starter rows and a second Auth user, 
 Open **Views** and select **Export CSV**. Check the count first. The download includes the visible columns in table order and matching records in sort order. By default it covers the current page. For a wider export, change the scope under **Filter** first. A partial result includes only loaded matches.
 
 The UTF-8 file uses source field names and raw values, so timestamps retain their offsets. Nulls and empty strings both export as empty cells. Atlas prefixes formula-like text with an apostrophe for spreadsheet use. Downloads remain on your device after sign-out.
+
+## Combine filters
+
+In **Filter**, add a condition for each comparison. Choose **All conditions** when every comparison must match, or **Any condition** when one is enough. **Add group** nests a separate choice inside the current one. For example, on the Data page, set Status to equal Open, then add a group where Task contains either “paper” or “cover”. Leave the outer choice on All and the inner choice on Any.
+
+Groups can be three levels deep including the root. Blank inputs stay inactive. Choose **Is empty** to match a missing value. **Views** saves the conditions and scope together. Search further narrows the matching records.

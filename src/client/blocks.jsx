@@ -24,9 +24,8 @@ import {
   TableTools,
   NarrowTableTools,
   ColumnHandle,
-  conditionLabel,
-  rowMatches,
 } from './TableTools.jsx';
+import { compileFilter, restoreFilter } from './filters.js';
 import './records.css';
 
 const PAGE_SIZE = 25;
@@ -229,7 +228,7 @@ export function TableBlock({
     setConfig(saved.config || {});
     setQuery(typeof saved.query === 'string' ? saved.query : '');
     setSort(available.includes(saved.sort?.name) ? saved.sort : null);
-    setFilter(available.includes(saved.filter?.field) ? saved.filter : null);
+    setFilter(restoreFilter(saved.filter, available, source.fields));
     setFull(!!saved.full);
   }
   function resize(name, width) {
@@ -240,9 +239,10 @@ export function TableBlock({
   }
   const search = normalizeSearch(query);
   const rows = (result.rows || []).map((row, index) => ({ row, index }));
+  const rule = compileFilter(filter, source.fields);
   const matches = rows.filter(
     ({ row }) =>
-      rowMatches(row, filter, source) &&
+      (!rule || rule.test(row)) &&
       (!search ||
         columns.some(
           (name) =>
@@ -328,7 +328,7 @@ export function TableBlock({
             {result.rows &&
               (full && result.more
                 ? matches.length + ' of ' + rows.length + ' loaded · partial'
-                : search || filter
+                : search || rule
                   ? matches.length +
                     ' of ' +
                     rows.length +
@@ -371,6 +371,7 @@ export function TableBlock({
           />
         </label>
         <TableTools
+          hasConditions={!!rule}
           viewId={block.view}
           matches={matches}
           partial={full && result.more}
@@ -401,7 +402,7 @@ export function TableBlock({
           records between pages.
         </p>
       )}
-      {filter && (filter.op === 'empty' || filter.value) && (
+      {rule && (
         <Button
           variant="secondary"
           size="small"
@@ -412,9 +413,7 @@ export function TableBlock({
           }}
         >
           <span className="atlas-a11y">Remove filter</span>
-          {fieldLabel(filter.field)}{' '}
-          {conditionLabel(filter.op, source.fields[filter.field]).toLowerCase()}{' '}
-          {filter.value}
+          {rule.count === 1 ? rule.label : rule.count + ' conditions'}
           <Icon name="close" size={13} />
         </Button>
       )}
