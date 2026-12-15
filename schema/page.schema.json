@@ -193,6 +193,65 @@
               }
             }
           ]
+        },
+        "summary": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "calculation",
+                "measure"
+              ],
+              "properties": {
+                "calculation": {
+                  "enum": [
+                    "Sum",
+                    "Average",
+                    "Minimum",
+                    "Maximum"
+                  ]
+                },
+                "measure": {
+                  "$ref": "#/$defs/column"
+                },
+                "group": {
+                  "$ref": "#/$defs/column"
+                },
+                "across": {
+                  "$ref": "#/$defs/column"
+                }
+              },
+              "dependentRequired": {
+                "across": [
+                  "group"
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "calculation"
+              ],
+              "properties": {
+                "calculation": {
+                  "const": "Count"
+                },
+                "group": {
+                  "$ref": "#/$defs/column"
+                },
+                "across": {
+                  "$ref": "#/$defs/column"
+                }
+              },
+              "dependentRequired": {
+                "across": [
+                  "group"
+                ]
+              }
+            }
+          ]
         }
       }
     },

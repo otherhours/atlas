@@ -63,6 +63,15 @@ for (const [name, mutate, file, expected] of [
   ['incompatible related keys', p => {
     p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'measured_on' }];
   }, 'pages/weight.json', /types must match/],
+  ['pivot without row field', p => {
+    p.blocks[2].summary = { calculation: 'Count', across: 'measured_on' };
+  }, 'pages/weight.json', /distinct/],
+  ['pivot using an unselected field', p => {
+    p.blocks[2].summary = { calculation: 'Count', group: 'measured_on', across: 'id' };
+  }, 'pages/weight.json', /nontechnical/],
+  ['summary on a date measure', p => {
+    p.blocks[2].summary = { calculation: 'Average', measure: 'measured_on' };
+  }, 'pages/weight.json', /numeric measure/],
   ['calendar without a date', p => {
     p.blocks[2].display = { layout: 'calendar' };
   }, 'pages/weight.json', /missing start/],

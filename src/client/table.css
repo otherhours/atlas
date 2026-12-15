@@ -583,3 +583,32 @@ dialog.primer-dialog.cell-editor::backdrop { opacity: 0.08; }
     color: var(--primer-color-text-subdued);
   }
 }
+
+.pivot-scroll {
+  max-width: 100%;
+  overflow: auto;
+  margin-block: var(--primer-control-gap);
+  overscroll-behavior-inline: contain;
+}
+
+.pivot-scroll table { border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.pivot-scroll :is(th, td) {
+  padding: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  text-align: end;
+  min-width: 5rem;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.pivot-scroll tr th:first-child {
+  min-width: 7rem;
+  max-width: 10rem;
+  position: sticky;
+  left: 0;
+  background: var(--primer-color-background-subdued);
+  text-align: start;
+  z-index: 1;
+}
+.pivot-scroll tfoot, .pivot-scroll td:nth-child(2) { font-weight: var(--primer-font-weight-bold); }
+.pivot-scroll td button { padding-inline: 0; justify-content: end; font-size: inherit; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 3px; }

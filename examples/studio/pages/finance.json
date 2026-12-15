@@ -13,7 +13,11 @@
       "id": "ledger",
       "type": "table",
       "title": "Ledger entries",
-      "view": "ledger"
+      "view": "ledger",
+      "summary": {
+        "calculation": "Sum",
+        "measure": "amount_usd"
+      }
     }
   ]
 }

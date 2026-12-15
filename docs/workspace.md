@@ -163,3 +163,20 @@ Studio’s Logs page demonstrates JSON defaults. For a date range on a table wit
   "cardTitle": "project"
 }
 ```
+
+## Pivot a summary
+
+In Transactions, open **Columns**, choose **Sum** for **Amount (USD)**, group by Category and set **Pivot columns** to Posted on. Choose an underlined value to inspect the contributing records. Arrow keys in the inspector move through that intersection. Escape returns to the cell.
+
+The pivot shows up to 12 row groups and eight column groups at a time. Totals cover all matching records in the selected scope, including groups on other pivot pages. Averages use individual numeric values. A dash means the intersection or numeric sample is empty. Save the view to recall the pivot.
+
+An operator can set the initial summary on a table block with the following property. Omit `across` for a one-dimensional summary. Omit `measure` when using Count.
+
+```json
+"summary": {
+  "calculation": "Sum",
+  "measure": "amount_usd",
+  "group": "category",
+  "across": "posted_on"
+}
+```

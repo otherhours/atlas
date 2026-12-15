@@ -184,9 +184,10 @@ export function TableBlock({
   const writable = guarded && source.permissions.includes('update') ? editableFields(source, view) : [];
   const canEdit = writable.length > 0;
   const canDelete = guarded && source.permissions.includes('delete');
+  const defaults = { ...block.display, ...block.summary };
   const pref = scope + ':table:' + view.id + ':' + view.select.join(',') +
-    (block.display ? ':' + JSON.stringify(block.display) : '');
-  const [config, setConfig] = usePreference(pref + ':columns', block.display || {});
+    (block.display || block.summary ? ':' + JSON.stringify(defaults) : '');
+  const [config, setConfig] = usePreference(pref + ':columns', defaults);
   const [storedViews, saveViews] = usePreference(pref + ':views', []);
   const views = storedViews.filter(
     (v) => v && typeof v.name === 'string' && v.config,
@@ -235,7 +236,7 @@ export function TableBlock({
   const actions = 1 + (canEdit ? 1 : 0) + (canDelete ? 1 : 0);
   const current = { config, query, sort, filter, full };
   function apply(saved) {
-    setConfig(saved.config || block.display || {});
+    setConfig(saved.config || defaults);
     setQuery(typeof saved.query === 'string' ? saved.query : '');
     setSort(available.includes(saved.sort?.name) ? saved.sort : null);
     setFilter(restoreFilter(saved.filter, available, source.fields));
@@ -500,7 +501,7 @@ export function TableBlock({
           <Icon name="close" size={13} />
         </Button>
       )}
-      <GroupSummary matches={matches} config={config} columns={columns} fields={source.fields}
+      <GroupSummary matches={matches} config={config} columns={columns} source={source}
         timeZone={timeZone} full={full} partial={full && result.more} />
       <span className="atlas-a11y" id={scopeId}>
         {full

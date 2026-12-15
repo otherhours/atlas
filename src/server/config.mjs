@@ -146,7 +146,27 @@ function validateBlock(block, views, sources, path) {
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
   if (block.type === 'table') {
-    shape(block, path, keys.concat('view'), ['sections', 'related', 'display']);
+    shape(block, path, keys.concat('view'), ['sections', 'related', 'display', 'summary']);
+    const source = sources.get(view.source);
+    function visibleField(key, at) {
+      if (!view.select.includes(key) || source.fields[key] === 'uuid' ||
+          key === source.versionField || (source.identity.includes(key) && /(?:^|_)id$/i.test(key)))
+        fail(at, 'choose selected nontechnical fields');
+    }
+    if (block.summary !== undefined) {
+      const summary = block.summary;
+      const at = path + '.summary';
+      object(summary, at);
+      oneOf(summary.calculation, ['Count', 'Sum', 'Average', 'Minimum', 'Maximum'], at + '.calculation');
+      const numeric = summary.calculation !== 'Count';
+      shape(summary, at, numeric ? ['calculation', 'measure'] : ['calculation'], ['group', 'across']);
+      if (numeric && source.fields[summary.measure] !== 'number') fail(at, 'expected a numeric measure');
+      if (summary.across !== undefined && (!summary.group || summary.across === summary.group))
+        fail(at, 'choose distinct row and column fields for a pivot');
+      for (const key of [summary.measure, summary.group, summary.across]) {
+        if (key !== undefined) visibleField(key, at);
+      }
+    }
     if (block.display !== undefined) {
       const display = block.display;
       const at = path + '.display';
@@ -157,17 +177,12 @@ function validateBlock(block, views, sources, path) {
       shape(display, at, required, dated ? ['cardTitle', 'end'] : ['cardTitle']);
       const names = [display.lane, display.cardTitle, display.start, display.end].filter(key => key !== undefined);
       unique(names, at);
-      const source = sources.get(view.source);
       if (dated) {
         for (const key of [display.start, display.end].filter(key => key !== undefined)) {
           if (!['date', 'timestamp'].includes(source.fields[key])) fail(at, 'expected a date or timestamp');
         }
       }
-      for (const key of names) {
-        if (!view.select.includes(key) || source.fields[key] === 'uuid' ||
-            key === source.versionField || (source.identity.includes(key) && /(?:^|_)id$/i.test(key)))
-          fail(at, 'choose selected nontechnical fields');
-      }
+      for (const key of names) visibleField(key, at);
     }
     if (block.sections !== undefined) {
       array(block.sections, path + '.sections', 1, 20);

@@ -189,8 +189,9 @@ export function TableTools({
                     onChange={(e) =>
                       setConfig({
                         ...config,
+                        ...(!e.target.checked && key === config.across ? { across: '' } : {}),
                         ...(!e.target.checked && (key === config.group || key === config.measure)
-                          ? { calculation: '', group: '', measure: '' } : {}),
+                          ? { calculation: '', group: '', measure: '', across: '' } : {}),
                         hidden: columns.filter((k) =>
                           k === key ? !e.target.checked : !visible.includes(k),
                         ),
