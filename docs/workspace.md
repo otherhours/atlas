@@ -259,3 +259,9 @@ Choose **Commands** in the sidebar or press **Ctrl /** on Windows and Linux or *
 - **Pin page** adds the current destination to the sidebar. Pinned destinations and recent visits also appear first in Commands and on the generated Home dashboard.
 - **Set … as start page** changes where the root URL and Atlas logo take you. **Restore default start page** returns to the workspace default. Direct links still open the specified page.
 - Type **appearance** to switch themes. Pins, start page and appearance are saved in the browser. Recent destinations are held in memory until reload or sign-out. **Clear recent pages** removes the list immediately.
+
+## Capture drafts and uncertain saves
+
+Atlas keeps unsaved entry form values in memory during workspace navigation. Capture and a page with the same source and ordered fields share one draft and pending submission. Reloading the browser, leaving the app or signing out discards the draft. Use the sidebar or Commands to switch pages while working.
+
+If the response is lost or the returned values differ from your submission, saving is disabled and the draft stays visible. Check the matching table or search the workspace. Choose **Already saved · clear draft** if the record exists. Otherwise choose **I checked · resume editing** to unlock the form. This does not send another request. Changes made by a database trigger or normalization can also cause a mismatch.

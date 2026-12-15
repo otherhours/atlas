@@ -9,7 +9,8 @@ import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import { api } from './session.js';
-import { FormBlock, LineBlock, TableBlock } from './blocks.jsx';
+import FormBlock from './FormBlock.jsx';
+import { LineBlock, TableBlock } from './blocks.jsx';
 import { BreakdownBlock } from './BreakdownBlock.jsx';
 import { Icon } from './Icons.jsx';
 import atlasMark from './brand/atlas.svg?no-inline';
@@ -59,11 +60,10 @@ function initialWidth(block, blocks) {
   return 12;
 }
 
-function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
+function Blocks({ page, manifest, revision, scope, go, editing, openSearch, drafts, versions, refresh }) {
   const layout = layoutOf(page);
   const single = layout !== 'dashboard';
   const [choices, save] = usePreference(scope + ':layout:' + page.id, {});
-  const [versions, setVersions] = useState({});
   const readSection = () => new URLSearchParams(location.search).get('section');
   const [section, setSection] = useState(readSection);
   useEffect(() => {
@@ -91,9 +91,6 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
     if (update.move) ids.splice(index + update.move, 0, ...ids.splice(index, 1));
     else widths[ids[index]] = update.width;
     save({ order: ids, widths });
-  }
-  function refresh(id) {
-    setVersions((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
   }
   if (!blocks.length)
     return (
@@ -197,7 +194,7 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           else if (['breakdown', 'bar', 'donut'].includes(block.type) && view && source)
             element = <BreakdownBlock {...opts} />;
           else if (block.type === 'form' && source)
-            element = <FormBlock {...opts} onSave={refresh} />;
+            element = <FormBlock {...opts} drafts={drafts} onSave={refresh} />;
           else
             element = (
               <p className="notice panel" role="alert">
@@ -347,6 +344,11 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
   const [recent, setRecent] = useState([]);
   const [start, setStart] = usePreference(scope + ':start', '');
   const [revision, setRevision] = useState(0);
+  const [drafts] = useState(() => new Map());
+  const [versions, setVersions] = useState({});
+  function refresh(id) {
+    setVersions((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+  }
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
   const finder = useRef(null);
@@ -787,7 +789,7 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
           {page ? (
             <Blocks
               key={page.id}
-              {...{ page, manifest, scope, revision, go, editing }}
+              {...{ page, manifest, scope, revision, go, editing, drafts, versions, refresh }}
               openSearch={() => setSearching(true)}
             />
           ) : plugin ? (

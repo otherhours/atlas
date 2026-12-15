@@ -14,7 +14,6 @@ import { Select } from './primer/select.tsx';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { convertWeight, measurementStats } from './measurements.js';
 import { usePreference } from './preferences.js';
-import { api } from './session.js';
 import {
   compareValues,
   isTechnicalField,
@@ -25,7 +24,6 @@ import {
   displayValue,
   fieldLabel,
   formatNumber,
-  today,
 } from './format.js';
 import { Icon } from './Icons.jsx';
 import RecordEditor from './RecordEditor.jsx';
@@ -56,7 +54,7 @@ export function DataState({ result, empty = 'No records in this view.' }) {
     );
   return <p className="notice muted">{empty}</p>;
 }
-function Heading({ block, icon, extra }) {
+export function Heading({ block, icon, extra }) {
   return (
     <div className="panel-head">
       <h2>
@@ -821,141 +819,6 @@ export function TableBlock({
             onSave(source.id);
           }}
         />
-      )}
-    </section>
-  );
-}
-
-function initialFormValues(fields, source, timeZone) {
-  return Object.fromEntries(
-    fields.map((name) => [
-      name,
-      source.fields[name] === 'date'
-        ? today(timeZone)
-        : source.fields[name] === 'boolean'
-          ? false
-          : '',
-    ]),
-  );
-}
-export function FormBlock({ block, source, onSave, timeZone }) {
-  const [values, setValues] = useState(() =>
-    initialFormValues(block.fields, source, timeZone),
-  );
-  const [status, setStatus] = useState({});
-  const inputGroup = useId();
-  const allowedFields = new Set(source.writable);
-  const permitted = source.permissions.includes('create') &&
-    block.fields.every((name) => allowedFields.has(name));
-  const dailyWeight = source.fields.Date === 'date' && source.fields.Weight === 'number' &&
-    source.identity.length === 1 && source.identity[0] === 'Date' &&
-    block.fields.length === 2 && block.fields.includes('Date') && block.fields.includes('Weight');
-  async function save(event) {
-    event.preventDefault();
-    if (!permitted || status.busy) return;
-    if (dailyWeight && !(Number(values.Weight) > 0)) {
-      setStatus({ error: 'Enter a weight greater than zero.' });
-      return;
-    }
-    setStatus({ busy: true });
-    try {
-      const record = Object.fromEntries(
-        block.fields.map((name) => {
-          let value = values[name];
-          if (source.fields[name] === 'number') value = Number(value);
-          if (source.fields[name] === 'timestamp')
-            value = new Date(value).toISOString();
-          return [name, value];
-        }),
-      );
-      await api('/api/sources/' + encodeURIComponent(source.id) + '/rows', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ record }),
-      });
-      setValues(initialFormValues(block.fields, source, timeZone));
-      setStatus({
-        success: dailyWeight
-          ? 'Weight saved for ' + displayDate(record.Date, 'date', timeZone) + '.'
-          : 'Record saved.',
-      });
-      onSave(source.id);
-    } catch (error) {
-      setStatus({
-        error: dailyWeight && error.status === 409
-          ? 'Weight already logged for this date. Choose another day.'
-          : error.message,
-      });
-    }
-  }
-  return (
-    <section className="panel form-panel">
-      <Heading block={block} icon="edit" />
-      {!permitted ? (
-        <p className="notice muted">This source is read-only.</p>
-      ) : (
-        <form className="entry-form" onSubmit={save}>
-          {block.fields.map((name) => {
-            const type = source.fields[name];
-            const id = inputGroup + '-' + name;
-            const Control = type === 'boolean' ? 'input' : Input;
-            const inputType =
-              {
-                number: 'number',
-                date: 'date',
-                timestamp: 'datetime-local',
-                boolean: 'checkbox',
-              }[type] || 'text';
-            return (
-              <div
-                className={
-                  'primer-field form-field' +
-                  (type === 'boolean' ? ' checkbox-field' : '')
-                }
-                key={name}
-              >
-                <label htmlFor={id}>
-                  {fieldLabel(name)}
-                  {type === 'timestamp' && ' (your local time)'}
-                </label>
-                <Control
-                  id={id}
-                  name={name}
-                  type={inputType}
-                  required={type !== 'boolean'}
-                  step={type === 'number' ? 'any' : undefined}
-                  inputMode={type === 'number' ? 'decimal' : undefined}
-                  disabled={status.busy}
-                  {...(type === 'boolean'
-                    ? { checked: values[name] }
-                    : { value: values[name] })}
-                  onChange={(event) => {
-                    setValues({
-                      ...values,
-                      [name]:
-                        type === 'boolean'
-                          ? event.target.checked
-                          : event.target.value,
-                    });
-                    setStatus({});
-                  }}
-                />
-              </div>
-            );
-          })}
-          <Button className="primary" disabled={status.busy} type="submit">
-            {!status.busy && <Icon name="plus" size={16} />}{' '}
-            {status.busy ? 'Saving…' : dailyWeight ? 'Save weight' : 'Save record'}
-          </Button>
-          {(status.error || status.success) && (
-            <p
-              role={status.error ? 'alert' : 'status'}
-              className={status.error ? 'error-text' : 'success-text'}
-            >
-              {status.error || status.success}
-            </p>
-          )}
-        </form>
       )}
     </section>
   );

@@ -301,6 +301,17 @@ test('a late refresh cannot restore the previous login', async ({page, workspace
 
 test.describe('private weight logging', () => {
   test.use({ weightLog: true });
+  test('sign-out discards the in-memory capture draft', async ({ page, workspace }) => {
+    await openWorkspace(page);
+    const input = page.getByRole('spinbutton', { name: 'Weight', exact: true });
+    await input.fill('164.375');
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(input).toHaveValue('164.375');
+    await logout(page);
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('164.375');
+    await signIn(page);
+    await expect(input).toHaveValue('');
+  });
   test('the verified owner saves a decimal once, refreshes history and cannot overwrite it', async ({ page, workspace }) => {
     // It is still December 12 in the workspace.
     await page.clock.setFixedTime(new Date('2026-12-13T02:00:00Z'));
