@@ -74,3 +74,27 @@ Groups can be three levels deep including the root. Blank inputs stay inactive. 
 Under **Columns**, choose **Calculate** to count rows or find a numeric column’s sum, average, minimum or maximum. Choose **Group by** to break the result down by a visible field. For example, sum Amount (USD) by Category in Transactions. Groups appear in the order their first record appears. Search, filters and scope apply before calculation.
 
 Count includes every matching row. Numeric operations skip missing values and show a dash when a group has no numeric values. Results use browser floating-point arithmetic and display up to 15 significant digits. Hiding a field used by the calculation clears it. Save a view to recall the calculation together with the filters.
+
+## Arrange record details and follow links
+
+On a table block, add optional `sections` to group selected fields in display order. Fields left out of the sections remain available under Other fields or Record identifiers. This changes presentation only. Restrict the view projection to control which fields reach the browser.
+
+For example, the Transactions block in `examples/workspace/pages/finance.json` includes these properties.
+
+```json
+{
+  "sections": [
+    { "title": "Transaction", "fields": ["description", "amount_usd"] },
+    { "title": "Posting details", "fields": ["posted_on", "category"] }
+  ],
+  "related": [
+    { "title": "Account", "field": "account_id", "view": "accounts", "target": "id" }
+  ]
+}
+```
+
+Each link compares one local field with a field of the same type in another configured view. Both fields must be selected. A missing key hides the link. The example selects account IDs and foreign keys, so existing installations adopting it should check read grants for these columns.
+
+Open **Uncoated sample sheets** in Transactions, choose **Show Account**, then **Print fund**. Use Left and Right to step through loaded matches. Escape returns to the transaction. Related drawers are read-only. To follow the relationship in reverse, open Accounts and choose **Show Transactions** on a record.
+
+Atlas reads the target view on demand using the existing session and view limits. Each request returns up to 100 rows. The browser checks up to five batches per action and pauses sooner on a match. **Check more rows** continues the scan. Only the matching records appear in the drawer, but the browser receives the permitted projection for each scanned row. A link does not grant access or enforce row permissions.

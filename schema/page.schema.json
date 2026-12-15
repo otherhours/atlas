@@ -73,6 +73,62 @@
         },
         "view": {
           "$ref": "#/$defs/slug"
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "fields"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/column"
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "related": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "field",
+              "view",
+              "target"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "field": {
+                "$ref": "#/$defs/column"
+              },
+              "view": {
+                "$ref": "#/$defs/slug"
+              },
+              "target": {
+                "$ref": "#/$defs/column"
+              }
+            }
+          }
         }
       }
     },

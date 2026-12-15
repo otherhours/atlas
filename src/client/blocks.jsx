@@ -148,6 +148,7 @@ function CellValue({ kind, value, type, timeZone }) {
 }
 
 export function TableBlock({
+  manifest,
   block,
   view,
   source,
@@ -625,6 +626,9 @@ export function TableBlock({
       )}
       {selectedIndex >= 0 && (
         <RecordDetails
+          manifest={manifest}
+          sections={block.sections}
+          related={block.related}
           title={recordTitle(selected, columns, source.fields, timeZone)}
           group={block.title}
           row={selected}

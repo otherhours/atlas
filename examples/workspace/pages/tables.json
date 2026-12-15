@@ -19,19 +19,65 @@
       "id": "accounts",
       "type": "table",
       "title": "Accounts",
-      "view": "accounts"
+      "view": "accounts",
+      "related": [
+        {
+          "title": "Transactions",
+          "field": "id",
+          "view": "spending",
+          "target": "account_id"
+        },
+        {
+          "title": "Subscriptions",
+          "field": "id",
+          "view": "subscriptions",
+          "target": "account_id"
+        }
+      ]
     },
     {
       "id": "spending",
       "type": "table",
       "title": "Transactions",
-      "view": "spending"
+      "view": "spending",
+      "related": [
+        {
+          "title": "Account",
+          "field": "account_id",
+          "view": "accounts",
+          "target": "id"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Transaction",
+          "fields": [
+            "description",
+            "amount_usd"
+          ]
+        },
+        {
+          "title": "Posting details",
+          "fields": [
+            "posted_on",
+            "category"
+          ]
+        }
+      ]
     },
     {
       "id": "subscriptions",
       "type": "table",
       "title": "Subscriptions",
-      "view": "subscriptions"
+      "view": "subscriptions",
+      "related": [
+        {
+          "title": "Account",
+          "field": "account_id",
+          "view": "accounts",
+          "target": "id"
+        }
+      ]
     },
     {
       "id": "work-items",

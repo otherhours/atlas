@@ -146,7 +146,33 @@ function validateBlock(block, views, sources, path) {
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
   if (block.type === 'table') {
-    shape(block, path, keys.concat('view'));
+    shape(block, path, keys.concat('view'), ['sections', 'related']);
+    if (block.sections !== undefined) {
+      array(block.sections, path + '.sections', 1, 20);
+      const selected = Object.fromEntries(view.select.map(key => [key, true]));
+      block.sections.forEach((section, i) => {
+        const at = path + '.sections[' + i + ']';
+        shape(section, at, ['title', 'fields']);
+        label(section.title, at + '.title');
+        fields(section.fields, selected, at + '.fields');
+      });
+      unique(block.sections.flatMap(section => section.fields), path + '.sections');
+    }
+    if (block.related !== undefined) {
+      array(block.related, path + '.related', 1, 10);
+      block.related.forEach((link, i) => {
+        const at = path + '.related[' + i + ']';
+        shape(link, at, ['title', 'field', 'view', 'target']);
+        label(link.title, at + '.title');
+        const target = views.get(link.view);
+        if (!target) fail(at + '.view', 'unknown view');
+        if (!view.select.includes(link.field) || !target.select.includes(link.target))
+          fail(at, 'both link fields must be selected in their views');
+        if (sources.get(view.source).fields[link.field] !== sources.get(target.source).fields[link.target])
+          fail(at, 'link field types must match');
+      });
+      unique(block.related.map(link => link.title), path + '.related');
+    }
     return;
   }
   if (block.type === 'breakdown') {

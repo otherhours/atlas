@@ -48,6 +48,21 @@ for (const [name, mutate, file, expected] of [
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],
   ['non-form in capture layout', p => { p.layout='capture'; }, 'pages/weight.json', /requires form blocks/],
+  ['unselected detail field', p => {
+    p.blocks[2].sections = [{ title: 'Extra', fields: ['id'] }];
+  }, 'pages/weight.json', /unknown field/],
+  ['duplicate detail fields', p => {
+    p.blocks[2].sections = ['A', 'B'].map(title => ({ title, fields: ['weight_kg'] }));
+  }, 'pages/weight.json', /unique/],
+  ['missing related view', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'missing', target: 'id' }];
+  }, 'pages/weight.json', /unknown view/],
+  ['unselected related field', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'id' }];
+  }, 'pages/weight.json', /must be selected/],
+  ['incompatible related keys', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'measured_on' }];
+  }, 'pages/weight.json', /types must match/],
   ['unknown block kind', p => { p.blocks[0].type = 'html'; }, 'pages/weight.json', /type/],
 ]) {
   test('config rejects ' + name, async t => {

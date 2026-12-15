@@ -169,7 +169,7 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           };
           let element;
           if (block.type === 'table' && view && source)
-            element = <TableBlock {...opts} onSave={refresh} />;
+            element = <TableBlock manifest={manifest} {...opts} onSave={refresh} />;
           else if (block.type === 'preview' && view && source)
             element = <Preview {...opts} go={go} />;
           else if (block.type === 'line' && view && source)
