@@ -189,6 +189,46 @@ for (const enroll of [true, false]) {
   });
 }
 
+test('MFA session choices are locked during verification and editable on retry', async ({page, workspace}) => {
+  workspace.state.mfa = true;
+  const release = Promise.withResolvers();
+  const verification = '**/factors/*/verify';
+  await page.route(verification, async route => {
+    await release.promise;
+    await route.fallback();
+  }, { times: 1 });
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await page.goto('/');
+  await signIn(page);
+  const trust = page.getByRole('checkbox', { name: /Stay signed in to this tab/ });
+  const others = page.getByRole('checkbox', { name: /Sign out other sessions/ });
+  const code = page.getByLabel('Authenticator code');
+  const verify = page.getByRole('button', { name: 'Verify code' });
+  await expect(trust).not.toBeChecked();
+  await trust.check();
+  await code.fill('000000');
+  try {
+    await Promise.all([page.waitForRequest(verification), verify.click()]);
+    await expect(trust).toBeDisabled();
+    await expect(others).toBeDisabled();
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  } finally {
+    release.resolve();
+  }
+  await expect(page.getByRole('alert')).toContainText('Code not accepted');
+  await expect(trust).toBeEnabled();
+  await expect(others).toBeEnabled();
+  await trust.uncheck();
+  await code.fill('123456');
+  await verify.click();
+  await expect(page.getByRole('table', { name: 'Weight' })).toBeVisible();
+  expect(workspace.state.logoutScopes).toEqual([]);
+  await page.clock.setFixedTime(new Date('2026-12-12T12:31:00Z'));
+  await page.reload();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  expect(workspace.state.refreshes).toBe(0);
+});
+
 test('cancelled verification revokes only the provisional session', async ({page, workspace}) => {
   workspace.state.mfa = true;
   await page.goto('/');
@@ -211,6 +251,30 @@ test('idle workspace signs out on return', async ({page, workspace}) => {
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
   await expect.poll(() => workspace.state.logoutScopes).toEqual(['local']);
 });
+
+test('a trusted tab retains its verified session for a day without extending it on refresh', async ({page, workspace}) => {
+  workspace.state.mfa = true;
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await page.goto('/');
+  await signIn(page);
+  const trust = page.getByRole('checkbox', { name: /Stay signed in to this tab/ });
+  await expect(trust).toHaveAccessibleDescription(/browser restart.*sign out/i);
+  await expect(page.getByText(/browser restart/i)).toBeVisible();
+  await trust.check();
+  await page.getByLabel('Authenticator code').fill('123456');
+  await page.getByRole('button',{name:'Verify code'}).click();
+  await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-13T11:00:00Z'));
+  await page.reload();
+  await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+  await expect.poll(() => workspace.state.refreshes).toBeGreaterThan(0);
+  await page.clock.setFixedTime(new Date('2026-12-13T12:01:00Z'));
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
 async function openWorkspace(page) {
   await page.goto('/pages/weight');
   await signIn(page);

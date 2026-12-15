@@ -2,8 +2,7 @@
 import { requestAuth, workspaceRequest } from './request-targets.js';
 import { prepareFactor, verifyFactor } from './factors.js';
 
-const idleMs = 30 * 60_000;
-const lifetimeMs = 12 * 60 * 60_000;
+import { isSessionStale as stale } from './session-policy.js';
 let settingsRequest;
 let refreshing;
 let generation = 0;
@@ -65,11 +64,6 @@ function sessionFrom(data) {
   return { token: data.access_token, refresh: data.refresh_token, expires: Date.now() + data.expires_in * 1000 };
 }
 
-function stale(session) {
-  return !Number.isFinite(session.started) || !Number.isFinite(session.active) ||
-    Date.now() - session.active >= idleMs || Date.now() - session.started >= lifetimeMs;
-}
-
 // A suspended tab cannot rely on timers alone. Re-check before requests and on resume.
 export function watchSession() {
   let stopped = false;
@@ -128,7 +122,7 @@ async function current(config) {
         void revoke(config, next.token);
         throw problem(401, 'Your session has ended.');
       }
-      const updated = { ...next, started: stored.started, active: stored.active };
+      const updated = { ...next, started: stored.started, active: stored.active, trustedTab: stored.trustedTab === true };
       sessionStorage.setItem(storageKey(config), JSON.stringify(updated));
       return updated;
     }).catch(error => {
@@ -171,10 +165,10 @@ async function checkOwner(session) {
   throw problem(response?.status || 503, 'Could not verify workspace access. Try again.');
 }
 
-function remember(config, session, version) {
+function remember(config, session, version, trustedTab = false) {
   if (version !== generation) throw problem(401, 'Your session has ended.');
   const now = Date.now();
-  sessionStorage.setItem(storageKey(config), JSON.stringify({ ...session, started: now, active: now }));
+  sessionStorage.setItem(storageKey(config), JSON.stringify({ ...session, started: now, active: now, trustedTab: trustedTab === true }));
 }
 
 export async function signIn(email, password) {
@@ -198,7 +192,7 @@ export async function signIn(email, password) {
     };
     return {
       ...factor, cancel, expires,
-      async verify(id, code, closeOthers) {
+      async verify(id, code, closeOthers, trustedTab = false) {
         if (!pending || version !== generation || Date.now() >= expires ||
             !factor.choices.some(choice => choice.id === id)) {
           throw problem(401, 'Verification expired. Sign in again.');
@@ -215,7 +209,7 @@ export async function signIn(email, password) {
             throw problem(503, 'Could not confirm sign-out on other devices. Sign in again.');
           }
           if (!pending || Date.now() >= expires) throw problem(401, 'Verification expired. Sign in again.');
-          remember(config, next, version);
+          remember(config, next, version, trustedTab);
           pending = null;
         } catch (error) {
           await cancel();
