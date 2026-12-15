@@ -180,3 +180,23 @@ An operator can set the initial summary on a table block with the following prop
   "across": "posted_on"
 }
 ```
+
+## Metrics and progress
+
+On the Studio Finance dashboard, **Inspect records** opens the values behind each card. Move across a sparkline or focus it and use Left and Right to read daily values. Days without observations have no point. Each card reads its configured view independently of table search and shows a partial result warning if the view exceeds the 5,000-record limit.
+
+```json
+{
+  "id": "net",
+  "type": "metric",
+  "title": "Net activity",
+  "view": "ledger",
+  "calculation": "Sum",
+  "measure": "amount_usd",
+  "date": "posted_on",
+  "unit": "USD",
+  "target": 400
+}
+```
+
+Use Count without a measure. Sum, Average, Minimum, Maximum and Latest require a selected numeric measure. Set a selected date or timestamp to add a daily sparkline. Latest requires this field and uses the last loaded record among ties for the latest time. Timestamps use the workspace timezone for day boundaries. Missing or invalid required values are excluded from both the total and trend. A positive target adds a progress bar with the actual percentage shown even outside the bar’s range.

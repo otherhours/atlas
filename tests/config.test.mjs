@@ -44,6 +44,15 @@ for (const [name, mutate, file, expected] of [
   ['timestamp for date-only bound', c => { c.views[0].filters = [{ field: 'measured_on', op: 'range', from: '2026-02-01T00:00:00Z', until: '2026-04-01' }]; }, 'atlas.json', /valid date/],
   ['reversed date bounds', c => { c.views[0].filters = [{ field: 'measured_on', op: 'range', from: '2026-02-01', until: '2026-01-01' }]; }, 'atlas.json', /later than from/],
   ['equivalent instants as range bounds', c => { c.views.find(v => v.id === 'work-today').filters = [{ field: 'due_at', op: 'range', from: '2026-02-01T00:00:00.000012Z', until: '2026-01-31T19:00:00.000012-05:00' }]; }, 'atlas.json', /later than from/],
+  ['latest metric without date', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Latest', view: 'weight-series', calculation: 'Latest', measure: 'weight_kg' };
+  }, 'pages/weight.json', /missing date/],
+  ['nonpositive progress target', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Count', view: 'weight-series', calculation: 'Count', target: 0 };
+  }, 'pages/weight.json', /positive number/],
+  ['metric with invalid measure', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Sum', view: 'weight-series', calculation: 'Sum', measure: 'measured_on' };
+  }, 'pages/weight.json', /selected number/],
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],

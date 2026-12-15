@@ -20,13 +20,14 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - Board and gallery layouts with saved grouping, sort, title, drill-down and guarded text lane changes. Studio includes JSON defaults. [Product review and references](product-review.md)
 - Calendar, timeline and count heatmap layouts with inclusive spans, workspace timezones, missing-date inspection and capped-scope disclosure. Studio Logs demonstrates date defaults.
 - Pivot tables with sparse grouping, weighted totals, contributing-record inspection, saved choices and JSON defaults.
+- KPI cards with daily sparklines, progress targets, keyboard inspection and source record navigation on Studio Finance.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit against the product review.
 2. Continue profiling large views as new interactions land.
 3. Exercise the complete write workflows across disposable environments. Keep unknown outcomes explicit and never retry automatically.
-4. Add KPIs, sparklines, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
+4. Extend line and breakdown charts with area, bar, scatter and donut charts. Add Markdown, rich text and activity. Connect dashboard filters, drill-down and cross-filtering.
 5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
 6. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
 7. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.

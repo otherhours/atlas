@@ -130,7 +130,7 @@ function validateView(view, sources, path) {
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form', 'breakdown'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
   if (block.type === 'form') {
@@ -145,6 +145,22 @@ function validateBlock(block, views, sources, path) {
 
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
+  if (block.type === 'metric') {
+    const required = keys.concat(['view', 'calculation']);
+    oneOf(block.calculation, ['Count', 'Sum', 'Average', 'Minimum', 'Maximum', 'Latest'], path + '.calculation');
+    if (block.calculation !== 'Count') required.push('measure');
+    if (block.calculation === 'Latest') required.push('date');
+    shape(block, path, required, ['unit', 'target', 'date']);
+    const { fields } = sources.get(view.source);
+    if (block.measure !== undefined && (!view.select.includes(block.measure) || fields[block.measure] !== 'number'))
+      fail(path + '.measure', 'expected a selected number');
+    if (block.date !== undefined && (!view.select.includes(block.date) || !['date', 'timestamp'].includes(fields[block.date])))
+      fail(path + '.date', 'expected a selected date or timestamp');
+    if (block.target !== undefined && !(Number.isFinite(block.target) && block.target > 0))
+      fail(path + '.target', 'expected a positive number');
+    if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
+    return;
+  }
   if (block.type === 'table') {
     shape(block, path, keys.concat('view'), ['sections', 'related', 'display', 'summary']);
     const source = sources.get(view.source);

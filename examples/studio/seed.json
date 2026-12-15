@@ -111,6 +111,78 @@
       "posted_on": "2026-01-14",
       "description": "Prototype setup charge",
       "amount_usd": -42
+    },
+    {
+      "id": "a5870cdf-32df-5f5a-a9fd-12de05f25770",
+      "posted_on": "2025-12-18",
+      "description": "Winter market sales",
+      "amount_usd": 125
+    },
+    {
+      "id": "355c90d0-1e0f-5e8b-99d9-0f7e4eb7e4f4",
+      "posted_on": "2025-12-18",
+      "description": "Market table rental",
+      "amount_usd": -40
+    },
+    {
+      "id": "f5dbc33f-ea9e-518b-b593-9af21b946c3d",
+      "posted_on": "2025-12-21",
+      "description": "Cotton envelopes",
+      "amount_usd": -12.25
+    },
+    {
+      "id": "40bcf43e-704c-591a-9723-28022bf9211b",
+      "posted_on": "2025-12-23",
+      "description": "Holiday orders",
+      "amount_usd": 66
+    },
+    {
+      "id": "2f589d23-0306-5eb5-b901-34f0eeee3edb",
+      "posted_on": "2025-12-23",
+      "description": "Courier pickup",
+      "amount_usd": -7.5
+    },
+    {
+      "id": "493c02c1-e82f-5362-9739-a6bae4d6f0d5",
+      "posted_on": "2025-12-27",
+      "description": "Press maintenance",
+      "amount_usd": -45
+    },
+    {
+      "id": "c0861631-eeed-54cb-bbd8-c1f7e6c17eea",
+      "posted_on": "2025-12-29",
+      "description": "Wholesale deposit",
+      "amount_usd": 52
+    },
+    {
+      "id": "82e74bd1-24c0-5d8b-b918-694458d49421",
+      "posted_on": "2026-01-03",
+      "description": "Studio open day",
+      "amount_usd": 36
+    },
+    {
+      "id": "1c6a5f99-7a23-5939-8c56-ff357180c88f",
+      "posted_on": "2026-01-04",
+      "description": "Binding thread",
+      "amount_usd": -13
+    },
+    {
+      "id": "5a1b6a2a-e656-55c7-a56f-2d178cedd75a",
+      "posted_on": "2026-01-04",
+      "description": "Proof stock",
+      "amount_usd": -12
+    },
+    {
+      "id": "40cfdd86-7145-575f-a490-eafe90802839",
+      "posted_on": "2026-01-07",
+      "description": "Portfolio sale",
+      "amount_usd": 70
+    },
+    {
+      "id": "41d2b4f7-b675-548d-8cf2-9b2e451339d3",
+      "posted_on": "2026-01-09",
+      "description": "Consignment fee",
+      "amount_usd": -8.5
     }
   ],
   "production": [

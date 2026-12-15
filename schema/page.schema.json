@@ -378,6 +378,93 @@
           "maxLength": 32
         }
       }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "view",
+        "calculation"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "type": {
+          "const": "metric"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "calculation": {
+          "enum": [
+            "Count",
+            "Sum",
+            "Average",
+            "Minimum",
+            "Maximum",
+            "Latest"
+          ]
+        },
+        "measure": {
+          "$ref": "#/$defs/column"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        },
+        "target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 32
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "calculation": {
+                "const": "Count"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "measure"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "measure"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "calculation": {
+                "const": "Latest"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
     }
   },
   "type": "object",
@@ -417,6 +504,9 @@
           },
           {
             "$ref": "#/$defs/breakdown"
+          },
+          {
+            "$ref": "#/$defs/metric"
           }
         ]
       }

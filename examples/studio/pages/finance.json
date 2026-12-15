@@ -4,6 +4,36 @@
   "description": "Current balances and entries in US dollars.",
   "blocks": [
     {
+      "type": "metric",
+      "id": "cash",
+      "title": "Available funds",
+      "view": "reserves",
+      "calculation": "Sum",
+      "measure": "balance_usd",
+      "target": 600,
+      "unit": "USD"
+    },
+    {
+      "type": "metric",
+      "id": "net",
+      "title": "Net activity",
+      "view": "ledger",
+      "calculation": "Sum",
+      "measure": "amount_usd",
+      "date": "posted_on",
+      "unit": "USD"
+    },
+    {
+      "type": "metric",
+      "id": "recent",
+      "title": "Last transaction",
+      "view": "ledger",
+      "calculation": "Latest",
+      "measure": "amount_usd",
+      "date": "posted_on",
+      "unit": "USD"
+    },
+    {
       "id": "reserves",
       "type": "table",
       "title": "Account balances",
@@ -19,5 +49,6 @@
         "measure": "amount_usd"
       }
     }
-  ]
+  ],
+  "layout": "dashboard"
 }

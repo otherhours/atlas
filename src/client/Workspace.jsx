@@ -1,3 +1,4 @@
+import MetricBlock from './MetricBlock.jsx';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
@@ -44,6 +45,7 @@ class BlockBoundary extends React.Component {
 function initialWidth(block, blocks) {
   const i = blocks.indexOf(block);
   if (block.width) return block.width;
+  if (block.type === 'metric') return 4;
   if (blocks[0]?.type === 'form' && blocks[1]?.type === 'line' && i < 2)
     return i === 0 ? 4 : 8;
   if (block.type === 'line' && blocks[i + 1]?.type === 'form') return 8;
@@ -170,6 +172,8 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           let element;
           if (block.type === 'table' && view && source)
             element = <TableBlock manifest={manifest} {...opts} onSave={refresh} />;
+          else if (block.type === 'metric' && view && source)
+            element = <MetricBlock {...opts} />;
           else if (block.type === 'preview' && view && source)
             element = <Preview {...opts} go={go} />;
           else if (block.type === 'line' && view && source)
