@@ -38,12 +38,14 @@ verify:
     - npm run build:live-pages
     - npx --yes --package workerd@1.20261104.1 workerd test tests/workerd/auth.capnp
     - npx --no-install playwright install --with-deps chromium
-    - npm run test:browser
+    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=atlas-browser.xml npm run test:browser -- --reporter=list,junit
     - bash -n scripts/ci/pages/deploy.sh
     - npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
     - WRANGLER_SEND_METRICS=false scripts/ci/pages/node_modules/.bin/wrangler pages deploy --help > /dev/null
   artifacts:
     access: developer
+    reports:
+      junit: atlas-browser.xml
     paths: [dist-pages/]
     expire_in: 7 days
 
