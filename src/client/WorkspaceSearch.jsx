@@ -82,10 +82,10 @@ export async function* searchRows(manifest, query, signal) {
   yield { results: [], scanned, failed, done: true };
 }
 
-export default function WorkspaceSearch({ manifest, close }) {
+export default function WorkspaceSearch({ manifest, close, initialQuery = '' }) {
   const ref = useRef(null);
   const current = useRef(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialQuery);
   const [progress, setProgress] = useState(null);
   const [matches, setMatches] = useState([]);
   const [index, setIndex] = useState(-1);

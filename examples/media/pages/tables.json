@@ -1,0 +1,117 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "library",
+      "title": "Library",
+      "view": "library",
+      "related": [
+        {
+          "view": "sessions",
+          "title": "Reading and viewing",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "reflections",
+          "title": "Reflections",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Library",
+          "fields": [
+            "work",
+            "creator",
+            "medium"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "subject"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "sessions",
+      "title": "Reading and viewing",
+      "view": "sessions",
+      "related": [
+        {
+          "view": "library",
+          "title": "Library",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "reflections",
+          "title": "Reflections",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Reading and viewing",
+          "fields": [
+            "session",
+            "work",
+            "logged_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "medium",
+            "minutes",
+            "setting"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "reflections",
+      "title": "Reflections",
+      "view": "reflections",
+      "related": [
+        {
+          "view": "library",
+          "title": "Library",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "sessions",
+          "title": "Reading and viewing",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Reflections",
+          "fields": [
+            "title",
+            "work",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

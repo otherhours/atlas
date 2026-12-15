@@ -4,16 +4,41 @@
   "description": "A journal of choices and studio events.",
   "blocks": [
     {
+      "type": "markdown",
+      "id": "brief",
+      "title": "Winter print run",
+      "text": "**Pocket edition** · January 2026\n\nThe green proof is ready. Before we send the full run to press, check the following items.\n\n- Compare both paper weights in daylight.\n- Confirm the binding with [studio contacts](/pages/people).\n- Review [available funds](/pages/finance) before ordering."
+    },
+    {
+      "type": "activity",
+      "id": "recent",
+      "title": "Studio activity",
+      "view": "milestones",
+      "date": "held_on",
+      "headline": "event",
+      "body": "outcome"
+    },
+    {
       "id": "choices",
       "type": "table",
       "title": "Decisions",
-      "view": "choices"
+      "view": "choices",
+      "display": {
+        "layout": "timeline",
+        "start": "made_on",
+        "cardTitle": "choice"
+      }
     },
     {
       "id": "milestones",
       "type": "table",
       "title": "Events",
-      "view": "milestones"
+      "view": "milestones",
+      "display": {
+        "layout": "calendar",
+        "start": "held_on",
+        "cardTitle": "event"
+      }
     }
   ]
 }

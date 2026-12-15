@@ -376,7 +376,8 @@
       "select": [
         "account",
         "balance_usd",
-        "as_of"
+        "as_of",
+        "id"
       ],
       "order": [
         {
@@ -396,7 +397,8 @@
         "posted_on",
         "description",
         "category",
-        "amount_usd"
+        "amount_usd",
+        "account_id"
       ],
       "order": [
         {
@@ -416,7 +418,8 @@
         "service",
         "cycle",
         "next_charge",
-        "cost_usd"
+        "cost_usd",
+        "account_id"
       ],
       "order": [
         {

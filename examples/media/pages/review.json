@@ -1,0 +1,104 @@
+{
+  "id": "review",
+  "title": "Library and reflections",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "sessions",
+    "date": "logged_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Reflections",
+      "view": "reflections",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "library",
+      "title": "Library",
+      "view": "library",
+      "related": [
+        {
+          "view": "sessions",
+          "title": "Reading and viewing",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "reflections",
+          "title": "Reflections",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Library",
+          "fields": [
+            "work",
+            "creator",
+            "medium"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "subject"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "work"
+      }
+    },
+    {
+      "type": "table",
+      "id": "sessions",
+      "title": "Reading and viewing",
+      "view": "sessions",
+      "related": [
+        {
+          "view": "library",
+          "title": "Library",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "reflections",
+          "title": "Reflections",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Reading and viewing",
+          "fields": [
+            "session",
+            "work",
+            "logged_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "medium",
+            "minutes",
+            "setting"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Sum",
+        "group": "medium",
+        "across": "setting",
+        "measure": "minutes"
+      }
+    }
+  ]
+}

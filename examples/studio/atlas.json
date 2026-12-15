@@ -81,7 +81,9 @@
         "id": "uuid",
         "posted_on": "date",
         "description": "text",
-        "amount_usd": "number"
+        "amount_usd": "number",
+        "category": "text",
+        "planned_usd": "number"
       },
       "identity": [
         "id"
@@ -251,7 +253,9 @@
       "select": [
         "posted_on",
         "description",
-        "amount_usd"
+        "amount_usd",
+        "category",
+        "planned_usd"
       ],
       "order": [
         {

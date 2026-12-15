@@ -1,3 +1,4 @@
+import { blockTarget } from '../helpers/block-target.mjs';
 import { test as base, expect } from '@playwright/test';
 import { packWorkspace, withWorkspace } from '../../scripts/ci/pages/workspace.mjs';
 import { layoutOf } from '../../src/server/navigation.mjs';
@@ -136,8 +137,14 @@ test('parallel chart and table reads share a token refresh, then clear expired a
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 });
 
-test.describe('configured workspace', () => {
-  test.use({ directory: process.env.ATLAS_TEST_CONFIG_DIR });
+const operatorProfiles = process.env.ATLAS_TEST_CONFIG_DIR
+  ? [process.env.ATLAS_TEST_CONFIG_DIR]
+  : [undefined, ...['studio', 'finance', 'fitness', 'projects', 'crm', 'media', 'habits', 'operations', 'knowledge']
+      .map(name => 'examples/' + name)];
+
+for (const directory of operatorProfiles) test.describe('configured workspace · ' +
+    (process.env.ATLAS_TEST_CONFIG_DIR ? 'operator' : directory || 'read only'), () => {
+  test.use({ directory });
 
   test('all configured pages and sections render with synthetic data', async ({ page, workspace }) => {
     await page.goto('/');
@@ -156,7 +163,7 @@ test.describe('configured workspace', () => {
           const panel = page.locator('section').filter({
             has: page.getByRole('heading', { level: 2, name: block.title, exact: true }),
           });
-          const target = { table: 'tbody td', form: 'form', line: 'svg[role=img]', breakdown: 'dl' }[block.type];
+          const target = blockTarget(block);
           await expect(panel.locator(target).first()).toBeVisible();
         }
         await expect(page.getByRole('alert')).toHaveCount(0);
@@ -365,6 +372,17 @@ test('a late refresh cannot restore the previous login', async ({page, workspace
 
 test.describe('private weight logging', () => {
   test.use({ weightLog: true });
+  test('sign-out discards the in-memory capture draft', async ({ page, workspace }) => {
+    await openWorkspace(page);
+    const input = page.getByRole('spinbutton', { name: 'Weight', exact: true });
+    await input.fill('164.375');
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(input).toHaveValue('164.375');
+    await logout(page);
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('164.375');
+    await signIn(page);
+    await expect(input).toHaveValue('');
+  });
   test('the verified owner saves a decimal once, refreshes history and cannot overwrite it', async ({ page, workspace }) => {
     // It is still December 12 in the workspace.
     await page.clock.setFixedTime(new Date('2026-12-13T02:00:00Z'));
@@ -402,4 +420,24 @@ test.describe('private weight logging', () => {
       expect(denied.status).toBe(status);
     }
   });
+});
+
+test('private command text and recent destinations disappear on logout', async ({ page, workspace }) => {
+  await openWorkspace(page);
+  await page.keyboard.press('Control+/');
+  const input = page.getByRole('combobox', { name: 'Find pages and commands' });
+  await input.fill('database map');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/modules\/database-map$/);
+  await page.keyboard.press('Control+/');
+  await expect(page.getByRole('option', { name: /Weight Recent/ })).toBeVisible();
+  await input.fill('private-command-544');
+  await input.press('Escape');
+  await logout(page);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('private-command-544');
+  await signIn(page);
+  await expect(page.getByRole('button', { name: 'Commands' })).toBeVisible();
+  await page.keyboard.press('Control+/');
+  await expect(input).toHaveValue('');
+  await expect(page.getByRole('option', { name: /Weight Recent/ })).toHaveCount(0);
 });

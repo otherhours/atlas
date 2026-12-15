@@ -4,6 +4,8 @@ Atlas is a configurable visual workspace for Supabase. Run the app on Cloudflare
 
 [Report a security issue privately](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
 
+[Workspace guide](docs/workspace.md) · [Eight examples](docs/example-workspaces.md) · [Screenshots and architecture](docs/workspace-review.md) · [Roadmap](docs/roadmap.md)
+
 ## Run the demo
 
 Use Node 24.15 or later in the Node 24 LTS line. The downloadable archive includes the production client, so you can start it immediately with `npm run start:demo`. To build from a source checkout:
@@ -20,6 +22,8 @@ Open **http://127.0.0.1:4173**. The full example includes Morning planning, Weig
 ATLAS_CONFIG_DIR=examples/running npm run start:demo
 ATLAS_CONFIG_DIR=examples/studio ATLAS_DEMO_MODULES=1 npm run start:demo
 ```
+
+Choose from [eight fictional workspaces](docs/example-workspaces.md) covering personal finance, fitness, projects, CRM, media, habits, developer operations and personal knowledge. Start with `ATLAS_CONFIG_DIR=examples/finance npm run start:demo`.
 
 Studio includes seven configured pages. The optional Database Map and CI/CD modules add two specialized screens with synthetic data. [Module setup](docs/modules.md)
 
@@ -85,7 +89,7 @@ The full workspace layout is recognized by the page IDs `weight`, `morning-plann
 
 - **Sources** declare a schema, relation, field types, identity and permitted operations. A form writes to a named source.
 - **Views** select fields, filters and ordering from one source. Two blocks can display the same view. Limits cap the total results across pages.
-- **Pages** live under `pages/<slug>.json`. Each lists its table, line-chart, category breakdown or form blocks. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
+- **Pages** live under `pages/<slug>.json`. Combine tables, forms, metrics, line and area charts, bars, category breakdowns, donuts, scatter plots, Markdown and activity feeds. See the [workspace guide](docs/workspace.md) for field bindings and linked dashboard filters. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
 - **Layouts** support `dashboard` (the default), `sections` (one block at a time), `database` (a searchable table picker) and `capture` (one entry form at a time). Database pages accept table blocks and capture pages accept form blocks. Table-only pages named `tables` and untyped table-only `finance` pages use the database picker automatically. Specify `"layout": "dashboard"` to stack those tables.
 - **Modules** add compiled capabilities. They require explicit operator settings and are separate from configuration-only pages.
 
@@ -107,7 +111,7 @@ The unit and request suites use synthetic data and an injected upstream. A separ
 
 ### Local browser tests
 
-`npm run test:browser` runs Chromium against the built client. Playwright starts the Demo, Running and Workspace examples on loopback ports 48137–48139. The private tests route browser requests directly to a fresh Atlas Node handler with simulated Supabase Auth and Data API responses. They cover owner access, session refresh and expiry, read-only measurement history, chart ranges and the schema snapshot. No Cloudflare deployment or Supabase credentials are required.
+`npm run test:browser` runs Chromium against the built client. Playwright starts the Demo, Running, Workspace and Studio examples on loopback ports 48137–48140. Profile tests launch temporary loopback servers on dynamic ports. The private tests route browser requests directly to a fresh Atlas Node handler with simulated Supabase Auth and Data API responses. They cover owner access, session refresh and expiry, read-only measurement history, chart ranges and the schema snapshot. No Cloudflare deployment or Supabase credentials are required.
 
 To check your own page definitions after building, point the configured workspace test at the directory containing `atlas.json` and `pages/`. This test signs in as a fixture owner and opens each page and section with generated rows. It leaves the configuration and database untouched.
 

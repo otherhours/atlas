@@ -1,0 +1,34 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "checkins",
+      "type": "form",
+      "title": "Log practice",
+      "source": "checkins",
+      "action": "create",
+      "fields": [
+        "activity",
+        "habit",
+        "completed_on",
+        "minutes",
+        "period"
+      ]
+    },
+    {
+      "id": "notes",
+      "type": "form",
+      "title": "Add observation",
+      "source": "notes",
+      "action": "create",
+      "fields": [
+        "title",
+        "habit",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

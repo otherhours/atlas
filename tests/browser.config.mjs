@@ -7,6 +7,7 @@ const configs = [
   { name: 'demo', port: 48137 },
   { name: 'running', port: 48138 },
   { name: 'workspace', port: 48139 },
+  { name: 'studio', port: 48140 },
 ];
 
 export default defineConfig({

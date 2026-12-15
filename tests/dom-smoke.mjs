@@ -1,3 +1,4 @@
+import { blockTarget } from './helpers/block-target.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -211,7 +212,7 @@ if (process.env.ATLAS_TEST_CONFIG_DIR) {
           picker.value = block.id;
           picker.dispatchEvent(new win.Event('change', { bubbles: true }));
         }
-        const target = { table: 'tbody td', form: 'form', line: 'svg[role=img]', breakdown: 'dl' }[block.type];
+        const target = blockTarget(block);
         await until(() => [...doc.querySelectorAll('.panel')].some(panel =>
           panel.querySelector('h2')?.textContent === block.title && panel.querySelector(target)
         ), path + '/' + block.id);

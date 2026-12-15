@@ -1,0 +1,117 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "clients",
+      "title": "Clients",
+      "view": "clients",
+      "related": [
+        {
+          "view": "proposals",
+          "title": "Proposals",
+          "field": "client",
+          "target": "client"
+        },
+        {
+          "view": "contacts",
+          "title": "Contact history",
+          "field": "client",
+          "target": "client"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Clients",
+          "fields": [
+            "client",
+            "contact",
+            "sector"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "city"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "proposals",
+      "title": "Proposals",
+      "view": "proposals",
+      "related": [
+        {
+          "view": "clients",
+          "title": "Clients",
+          "field": "client",
+          "target": "client"
+        },
+        {
+          "view": "contacts",
+          "title": "Contact history",
+          "field": "client",
+          "target": "client"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Proposals",
+          "fields": [
+            "title",
+            "client",
+            "opened_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "stage",
+            "value_usd",
+            "next_step"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "contacts",
+      "title": "Contact history",
+      "view": "contacts",
+      "related": [
+        {
+          "view": "clients",
+          "title": "Clients",
+          "field": "client",
+          "target": "client"
+        },
+        {
+          "view": "proposals",
+          "title": "Proposals",
+          "field": "client",
+          "target": "client"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Contact history",
+          "fields": [
+            "title",
+            "client",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

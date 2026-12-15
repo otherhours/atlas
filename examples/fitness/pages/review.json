@@ -1,0 +1,104 @@
+{
+  "id": "review",
+  "title": "Route comparison",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "runs",
+    "date": "ran_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Field notes",
+      "view": "observations",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "routes",
+      "title": "Routes",
+      "view": "routes",
+      "related": [
+        {
+          "view": "runs",
+          "title": "Training log",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "observations",
+          "title": "Field notes",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Routes",
+          "fields": [
+            "route",
+            "terrain",
+            "distance_km"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "ascent_m"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "route"
+      }
+    },
+    {
+      "type": "table",
+      "id": "runs",
+      "title": "Training log",
+      "view": "runs",
+      "related": [
+        {
+          "view": "routes",
+          "title": "Routes",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "observations",
+          "title": "Field notes",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Training log",
+          "fields": [
+            "session",
+            "route",
+            "ran_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "distance_km",
+            "minutes",
+            "effort"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Sum",
+        "group": "route",
+        "across": "effort",
+        "measure": "distance_km"
+      }
+    }
+  ]
+}

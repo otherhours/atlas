@@ -1,0 +1,101 @@
+{
+  "id": "home",
+  "title": "Small routines",
+  "description": "Explore which routines fit each part of the day and how often they happen.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "checkins",
+    "category": "habit",
+    "date": "completed_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Check-ins",
+      "calculation": "Count",
+      "id": "chart-0",
+      "view": "checkins",
+      "date": "completed_on"
+    },
+    {
+      "type": "metric",
+      "title": "Practice time",
+      "calculation": "Sum",
+      "measure": "minutes",
+      "unit": "min",
+      "target": 1500,
+      "id": "chart-1",
+      "view": "checkins"
+    },
+    {
+      "type": "metric",
+      "title": "Average session",
+      "calculation": "Average",
+      "measure": "minutes",
+      "unit": "min",
+      "id": "chart-2",
+      "view": "checkins",
+      "date": "completed_on"
+    },
+    {
+      "type": "bar",
+      "title": "Practice by routine",
+      "group": "habit",
+      "value": "minutes",
+      "unit": "min",
+      "id": "chart-3",
+      "view": "checkins"
+    },
+    {
+      "type": "donut",
+      "title": "Time of day",
+      "group": "period",
+      "value": "minutes",
+      "unit": "min",
+      "id": "chart-4",
+      "view": "checkins"
+    },
+    {
+      "type": "table",
+      "id": "checkins",
+      "title": "Practice log",
+      "view": "checkins",
+      "related": [
+        {
+          "view": "routines",
+          "title": "Routines",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "notes",
+          "title": "Weekly observations",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Practice log",
+          "fields": [
+            "activity",
+            "habit",
+            "completed_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "minutes",
+            "period"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "heatmap",
+        "start": "completed_on",
+        "cardTitle": "activity"
+      }
+    }
+  ]
+}

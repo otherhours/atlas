@@ -130,9 +130,14 @@ function validateView(view, sources, path) {
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form', 'breakdown'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric', 'bar', 'area', 'donut', 'scatter', 'markdown', 'activity'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
+  if (block.type === 'markdown') {
+    shape(block, path, keys.concat(['text']));
+    label(block.text, path + '.text', 16000);
+    return;
+  }
   if (block.type === 'form') {
     shape(block, path, keys.concat(['source', 'action', 'fields']));
     const source = sources.get(block.source);
@@ -145,11 +150,101 @@ function validateBlock(block, views, sources, path) {
 
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
-  if (block.type === 'table') {
-    shape(block, path, keys.concat('view'));
+  if (block.type === 'activity') {
+    shape(block, path, keys.concat(['view', 'date', 'headline']), ['body']);
+    const { fields } = sources.get(view.source);
+    if (!view.select.includes(block.date) || !['date', 'timestamp'].includes(fields[block.date]))
+      fail(path + '.date', 'expected a selected date or timestamp');
+    for (const field of ['headline', 'body']) {
+      if (block[field] !== undefined && (!view.select.includes(block[field]) || fields[block[field]] !== 'text'))
+        fail(path + '.' + field, 'expected a selected text field');
+    }
     return;
   }
-  if (block.type === 'breakdown') {
+  if (block.type === 'metric') {
+    const required = keys.concat(['view', 'calculation']);
+    oneOf(block.calculation, ['Count', 'Sum', 'Average', 'Minimum', 'Maximum', 'Latest'], path + '.calculation');
+    if (block.calculation !== 'Count') required.push('measure');
+    if (block.calculation === 'Latest') required.push('date');
+    shape(block, path, required, ['unit', 'target', 'date']);
+    const { fields } = sources.get(view.source);
+    if (block.measure !== undefined && (!view.select.includes(block.measure) || fields[block.measure] !== 'number'))
+      fail(path + '.measure', 'expected a selected number');
+    if (block.date !== undefined && (!view.select.includes(block.date) || !['date', 'timestamp'].includes(fields[block.date])))
+      fail(path + '.date', 'expected a selected date or timestamp');
+    if (block.target !== undefined && !(Number.isFinite(block.target) && block.target > 0))
+      fail(path + '.target', 'expected a positive number');
+    if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
+    return;
+  }
+  if (block.type === 'table') {
+    shape(block, path, keys.concat('view'), ['sections', 'related', 'display', 'summary']);
+    const source = sources.get(view.source);
+    function visibleField(key, at) {
+      if (!view.select.includes(key) || source.fields[key] === 'uuid' ||
+          key === source.versionField || (source.identity.includes(key) && /(?:^|_)id$/i.test(key)))
+        fail(at, 'choose selected nontechnical fields');
+    }
+    if (block.summary !== undefined) {
+      const summary = block.summary;
+      const at = path + '.summary';
+      object(summary, at);
+      oneOf(summary.calculation, ['Count', 'Sum', 'Average', 'Minimum', 'Maximum'], at + '.calculation');
+      const numeric = summary.calculation !== 'Count';
+      shape(summary, at, numeric ? ['calculation', 'measure'] : ['calculation'], ['group', 'across']);
+      if (numeric && source.fields[summary.measure] !== 'number') fail(at, 'expected a numeric measure');
+      if (summary.across !== undefined && (!summary.group || summary.across === summary.group))
+        fail(at, 'choose distinct row and column fields for a pivot');
+      for (const key of [summary.measure, summary.group, summary.across]) {
+        if (key !== undefined) visibleField(key, at);
+      }
+    }
+    if (block.display !== undefined) {
+      const display = block.display;
+      const at = path + '.display';
+      object(display, at);
+      oneOf(display.layout, ['board', 'gallery', 'calendar', 'timeline', 'heatmap'], at + '.layout');
+      const dated = ['calendar', 'timeline', 'heatmap'].includes(display.layout);
+      const required = dated ? ['layout', 'start'] : display.layout === 'board' ? ['layout', 'lane'] : ['layout'];
+      shape(display, at, required, dated ? ['cardTitle', 'end'] : ['cardTitle']);
+      const names = [display.lane, display.cardTitle, display.start, display.end].filter(key => key !== undefined);
+      unique(names, at);
+      if (dated) {
+        for (const key of [display.start, display.end].filter(key => key !== undefined)) {
+          if (!['date', 'timestamp'].includes(source.fields[key])) fail(at, 'expected a date or timestamp');
+        }
+      }
+      for (const key of names) visibleField(key, at);
+    }
+    if (block.sections !== undefined) {
+      array(block.sections, path + '.sections', 1, 20);
+      const selected = Object.fromEntries(view.select.map(key => [key, true]));
+      block.sections.forEach((section, i) => {
+        const at = path + '.sections[' + i + ']';
+        shape(section, at, ['title', 'fields']);
+        label(section.title, at + '.title');
+        fields(section.fields, selected, at + '.fields');
+      });
+      unique(block.sections.flatMap(section => section.fields), path + '.sections');
+    }
+    if (block.related !== undefined) {
+      array(block.related, path + '.related', 1, 10);
+      block.related.forEach((link, i) => {
+        const at = path + '.related[' + i + ']';
+        shape(link, at, ['title', 'field', 'view', 'target']);
+        label(link.title, at + '.title');
+        const target = views.get(link.view);
+        if (!target) fail(at + '.view', 'unknown view');
+        if (!view.select.includes(link.field) || !target.select.includes(link.target))
+          fail(at, 'both link fields must be selected in their views');
+        if (sources.get(view.source).fields[link.field] !== sources.get(target.source).fields[link.target])
+          fail(at, 'link field types must match');
+      });
+      unique(block.related.map(link => link.title), path + '.related');
+    }
+    return;
+  }
+  if (['breakdown', 'bar', 'donut'].includes(block.type)) {
     shape(block, path, keys.concat(['view', 'group', 'value']), ['unit']);
     const source = sources.get(view.source);
     if (!view.select.includes(block.group) || source.fields[block.group] !== 'text') fail(path + '.group', 'expected a selected text category');
@@ -157,10 +252,12 @@ function validateBlock(block, views, sources, path) {
     if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
     return;
   }
-  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit', 'dateFormat']);
+  shape(block, path, keys.concat(['view', 'x', 'y']), block.type === 'scatter' ? ['unit'] : ['unit', 'dateFormat']);
   const src = sources.get(view.source);
   if (!view.select.includes(block.x) || !view.select.includes(block.y)) fail(path, 'axes must be selected in the view');
-  if (block.dateFormat !== undefined) {
+  if (block.type === 'scatter') {
+    oneOf(src.fields[block.x], ['number'], path + '.x');
+  } else if (block.dateFormat !== undefined) {
     oneOf(block.dateFormat, ['iso-or-english-month'], path + '.dateFormat');
     oneOf(src.fields[block.x], ['text'], path + '.x');
     if (view.limit !== undefined) fail(path + '.view', 'choose a view without a row limit for a text date axis');
@@ -249,7 +346,7 @@ export async function loadConfig(dir) {
   for (const id of config.pages) {
     const path = 'pages/' + id + '.json';
     const page = await readConfigFile(root, path);
-    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout']);
+    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout', 'dashboardFilter']);
     if (page.id !== id) fail(path + '.id', 'must match page filename');
     label(page.title, path + '.title');
     if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections', 'database', 'capture'], path + '.layout');
@@ -258,6 +355,20 @@ export async function loadConfig(dir) {
     page.blocks.forEach((block, i) => validateBlock(block, views, sources, path + '.blocks[' + i + ']'));
     if (page.layout === 'capture' && page.blocks.some(block => block.type !== 'form')) fail(path, 'capture requires form blocks');
     if (page.layout === 'database' && page.blocks.some(block => block.type !== 'table')) fail(path, 'database requires table blocks');
+    if (page.dashboardFilter !== undefined) {
+      const filter = page.dashboardFilter;
+      const at = path + '.dashboardFilter';
+      shape(filter, at, ['view'], ['category', 'date']);
+      if (page.layout !== 'dashboard') fail(at, 'requires dashboard layout');
+      const view = views.get(filter.view);
+      if (!view || !page.blocks.some(block => block.view === view.id)) fail(at, 'expected a view on this dashboard');
+      const fields = sources.get(view.source).fields;
+      if (!filter.category && !filter.date) fail(at, 'expected a category or date');
+      if (filter.category !== undefined && (!view.select.includes(filter.category) || fields[filter.category] !== 'text'))
+        fail(at + '.category', 'expected a selected text field');
+      if (filter.date !== undefined && (!view.select.includes(filter.date) || !['date', 'timestamp'].includes(fields[filter.date])))
+        fail(at + '.date', 'expected a selected date or timestamp');
+    }
     unique(page.blocks.map(b => b.id), path + '.blocks');
     pages.push(page);
   }

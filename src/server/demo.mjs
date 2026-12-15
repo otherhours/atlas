@@ -1,17 +1,10 @@
-import { compareValues, timestampParts, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
+import { compareValues, rowKey as demoRowKey, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation } from './query.mjs';
 
 function hasIdentity(source, record) {
   return source.identity.every(field => record[field] != null);
 }
 
-export function demoRowKey(source, record) {
-  return JSON.stringify(source.identity.map(key => {
-    const value = record[key];
-    if (source.fields[key] === 'uuid') return value.toLowerCase();
-    if (source.fields[key] === 'timestamp') return timestampParts(value);
-    return value;
-  }));
-}
+export { rowKey as demoRowKey } from './query.mjs';
 
 export function createDemoAdapter(config, seed, { now = () => new Date(), persistChange } = {}) {
   if (!seed || typeof seed !== 'object' || Array.isArray(seed)) throw new Error('Demo seed must be an object keyed by source ID.');

@@ -1,0 +1,101 @@
+{
+  "id": "home",
+  "title": "Trail journal",
+  "description": "Compare pace, time outdoors and distance on four neighborhood routes.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "runs",
+    "category": "route",
+    "date": "ran_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Distance",
+      "calculation": "Sum",
+      "measure": "distance_km",
+      "unit": "km",
+      "target": 300,
+      "id": "chart-0",
+      "view": "runs"
+    },
+    {
+      "type": "metric",
+      "title": "Sessions",
+      "calculation": "Count",
+      "id": "chart-1",
+      "view": "runs"
+    },
+    {
+      "type": "metric",
+      "title": "Average time",
+      "calculation": "Average",
+      "measure": "minutes",
+      "unit": "min",
+      "id": "chart-2",
+      "view": "runs",
+      "date": "ran_on"
+    },
+    {
+      "type": "scatter",
+      "title": "Distance and duration",
+      "x": "distance_km",
+      "y": "minutes",
+      "unit": "min",
+      "id": "chart-3",
+      "view": "runs"
+    },
+    {
+      "type": "line",
+      "title": "Time per outing",
+      "x": "ran_on",
+      "y": "minutes",
+      "unit": "min",
+      "id": "chart-4",
+      "view": "runs"
+    },
+    {
+      "type": "table",
+      "id": "runs",
+      "title": "Training log",
+      "view": "runs",
+      "related": [
+        {
+          "view": "routes",
+          "title": "Routes",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "observations",
+          "title": "Field notes",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Training log",
+          "fields": [
+            "session",
+            "route",
+            "ran_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "distance_km",
+            "minutes",
+            "effort"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "calendar",
+        "start": "ran_on",
+        "cardTitle": "session"
+      }
+    }
+  ]
+}

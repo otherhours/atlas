@@ -1,0 +1,97 @@
+{
+  "id": "home",
+  "title": "The lending shelf",
+  "description": "Follow a reading and listening journal spanning fiction, essays, independent films and audio.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "sessions",
+    "category": "medium",
+    "date": "logged_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Time spent",
+      "calculation": "Sum",
+      "measure": "minutes",
+      "unit": "min",
+      "target": 1800,
+      "id": "chart-0",
+      "view": "sessions"
+    },
+    {
+      "type": "metric",
+      "title": "Sessions",
+      "calculation": "Count",
+      "id": "chart-1",
+      "view": "sessions"
+    },
+    {
+      "type": "metric",
+      "title": "Titles",
+      "calculation": "Count",
+      "view": "library",
+      "id": "chart-2"
+    },
+    {
+      "type": "donut",
+      "title": "Time by medium",
+      "group": "medium",
+      "value": "minutes",
+      "unit": "min",
+      "id": "chart-3",
+      "view": "sessions"
+    },
+    {
+      "type": "area",
+      "title": "Session length",
+      "x": "logged_on",
+      "y": "minutes",
+      "unit": "min",
+      "id": "chart-4",
+      "view": "sessions"
+    },
+    {
+      "type": "table",
+      "id": "sessions",
+      "title": "Reading and viewing",
+      "view": "sessions",
+      "related": [
+        {
+          "view": "library",
+          "title": "Library",
+          "field": "work",
+          "target": "work"
+        },
+        {
+          "view": "reflections",
+          "title": "Reflections",
+          "field": "work",
+          "target": "work"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Reading and viewing",
+          "fields": [
+            "session",
+            "work",
+            "logged_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "medium",
+            "minutes",
+            "setting"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "work"
+      }
+    }
+  ]
+}

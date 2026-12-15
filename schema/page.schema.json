@@ -73,6 +73,185 @@
         },
         "view": {
           "$ref": "#/$defs/slug"
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "fields"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/column"
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "related": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "field",
+              "view",
+              "target"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "field": {
+                "$ref": "#/$defs/column"
+              },
+              "view": {
+                "$ref": "#/$defs/slug"
+              },
+              "target": {
+                "$ref": "#/$defs/column"
+              }
+            }
+          }
+        },
+        "display": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout",
+                "lane"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "board"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                },
+                "lane": {
+                  "$ref": "#/$defs/column"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "gallery"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "layout",
+                "start"
+              ],
+              "properties": {
+                "layout": {
+                  "enum": [
+                    "calendar",
+                    "timeline",
+                    "heatmap"
+                  ]
+                },
+                "start": {
+                  "$ref": "#/$defs/column"
+                },
+                "end": {
+                  "$ref": "#/$defs/column"
+                },
+                "cardTitle": {
+                  "$ref": "#/$defs/column"
+                }
+              }
+            }
+          ]
+        },
+        "summary": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "calculation",
+                "measure"
+              ],
+              "properties": {
+                "calculation": {
+                  "enum": [
+                    "Sum",
+                    "Average",
+                    "Minimum",
+                    "Maximum"
+                  ]
+                },
+                "measure": {
+                  "$ref": "#/$defs/column"
+                },
+                "group": {
+                  "$ref": "#/$defs/column"
+                },
+                "across": {
+                  "$ref": "#/$defs/column"
+                }
+              },
+              "dependentRequired": {
+                "across": [
+                  "group"
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "calculation"
+              ],
+              "properties": {
+                "calculation": {
+                  "const": "Count"
+                },
+                "group": {
+                  "$ref": "#/$defs/column"
+                },
+                "across": {
+                  "$ref": "#/$defs/column"
+                }
+              },
+              "dependentRequired": {
+                "across": [
+                  "group"
+                ]
+              }
+            }
+          ]
         }
       }
     },
@@ -199,6 +378,319 @@
           "maxLength": 32
         }
       }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "view",
+        "calculation"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "type": {
+          "const": "metric"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "calculation": {
+          "enum": [
+            "Count",
+            "Sum",
+            "Average",
+            "Minimum",
+            "Maximum",
+            "Latest"
+          ]
+        },
+        "measure": {
+          "$ref": "#/$defs/column"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        },
+        "target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 32
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "calculation": {
+                "const": "Count"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "measure"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "measure"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "calculation": {
+                "const": "Latest"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "area"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "x": {
+          "description": "Selected date or timestamp field, or a text field with an explicit dateFormat.",
+          "$ref": "#/$defs/column"
+        },
+        "y": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "dateFormat": {
+          "description": "Opt in to parsing ISO dates, offset-qualified ISO timestamps, and English month-name dates in a text column.",
+          "const": "iso-or-english-month"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "group",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "bar"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "group": {
+          "description": "Selected date or timestamp field.",
+          "$ref": "#/$defs/column"
+        },
+        "value": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "donut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "group",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "donut"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "group": {
+          "description": "Selected date or timestamp field.",
+          "$ref": "#/$defs/column"
+        },
+        "value": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "scatter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "scatter"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "x": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "y": {
+          "description": "Selected numeric field.",
+          "$ref": "#/$defs/column"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "markdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "markdown"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "date",
+        "headline"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "activity"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        },
+        "headline": {
+          "$ref": "#/$defs/column"
+        },
+        "body": {
+          "$ref": "#/$defs/column"
+        }
+      }
     }
   },
   "type": "object",
@@ -238,6 +730,27 @@
           },
           {
             "$ref": "#/$defs/breakdown"
+          },
+          {
+            "$ref": "#/$defs/metric"
+          },
+          {
+            "$ref": "#/$defs/area"
+          },
+          {
+            "$ref": "#/$defs/bar"
+          },
+          {
+            "$ref": "#/$defs/donut"
+          },
+          {
+            "$ref": "#/$defs/scatter"
+          },
+          {
+            "$ref": "#/$defs/markdown"
+          },
+          {
+            "$ref": "#/$defs/activity"
           }
         ]
       }
@@ -249,6 +762,48 @@
         "database",
         "capture"
       ]
+    },
+    "dashboardFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "category": {
+          "$ref": "#/$defs/column"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "category"
+          ]
+        },
+        {
+          "required": [
+            "date"
+          ]
+        }
+      ]
+    }
+  },
+  "dependentSchemas": {
+    "dashboardFilter": {
+      "required": [
+        "layout"
+      ],
+      "properties": {
+        "layout": {
+          "const": "dashboard"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('grouped transaction totals track search, scope and saved columns', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:48139/pages/tables?section=spending');
+  const button = name => page.getByRole('button', { name, exact: true });
+  const select = name => page.getByRole('combobox', { name, exact: true });
+  await button('Columns').click();
+  await select('Calculate').selectOption('Sum');
+  await select('Group by').selectOption('category');
+  const summary = page.getByRole('region', { name: 'Calculation results' });
+  await expect(summary).toContainText('This page only');
+  await expect(summary.locator('dd')).toHaveText(['-30.6', '130.5', '-16.2', '-21']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await button('Filter').click();
+  await select('Scope').selectOption('all');
+  await expect(summary).toContainText('All loaded matches');
+  await page.getByRole('searchbox', { name: /Search Transactions/ }).fill('sample');
+  await expect(summary.locator('dd')).toHaveText(['-18.75', '-16.2']);
+  await button('Views').click();
+  await page.getByLabel('View name').fill('Category totals');
+  await button('Save view').click();
+  await button('Default view').click();
+  await expect(summary).toHaveCount(0);
+  await button('Category totals').click();
+  await expect(summary.locator('dd')).toHaveText(['-18.75', '-16.2']);
+  await button('Columns').click();
+  await page.getByRole('checkbox', { name: 'Amount (USD)' }).uncheck();
+  await expect(summary).toHaveCount(0);
+});

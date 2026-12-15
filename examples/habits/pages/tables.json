@@ -1,0 +1,116 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "routines",
+      "title": "Routines",
+      "view": "routines",
+      "related": [
+        {
+          "view": "checkins",
+          "title": "Practice log",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "notes",
+          "title": "Weekly observations",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Routines",
+          "fields": [
+            "habit",
+            "cue",
+            "target_minutes"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "setting"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "checkins",
+      "title": "Practice log",
+      "view": "checkins",
+      "related": [
+        {
+          "view": "routines",
+          "title": "Routines",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "notes",
+          "title": "Weekly observations",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Practice log",
+          "fields": [
+            "activity",
+            "habit",
+            "completed_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "minutes",
+            "period"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "notes",
+      "title": "Weekly observations",
+      "view": "notes",
+      "related": [
+        {
+          "view": "routines",
+          "title": "Routines",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "checkins",
+          "title": "Practice log",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Weekly observations",
+          "fields": [
+            "title",
+            "habit",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "home",
+  "title": "City design office",
+  "description": "Coordinate research, reviews and handoffs across four public design projects.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "tasks",
+    "category": "owner",
+    "date": "started_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Planned hours",
+      "calculation": "Sum",
+      "measure": "hours",
+      "unit": "h",
+      "id": "chart-0",
+      "view": "tasks",
+      "date": "started_on"
+    },
+    {
+      "type": "metric",
+      "title": "Tasks",
+      "calculation": "Count",
+      "id": "chart-1",
+      "view": "tasks",
+      "date": "started_on"
+    },
+    {
+      "type": "metric",
+      "title": "Projects",
+      "calculation": "Count",
+      "view": "projects",
+      "id": "chart-2"
+    },
+    {
+      "type": "bar",
+      "title": "Hours by project",
+      "group": "project",
+      "value": "hours",
+      "unit": "h",
+      "id": "chart-3",
+      "view": "tasks"
+    },
+    {
+      "type": "donut",
+      "title": "Work by stage",
+      "group": "status",
+      "value": "hours",
+      "unit": "h",
+      "id": "chart-4",
+      "view": "tasks"
+    },
+    {
+      "type": "table",
+      "id": "tasks",
+      "title": "Project board",
+      "view": "tasks",
+      "related": [
+        {
+          "view": "projects",
+          "title": "Project briefs",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "decisions",
+          "title": "Decision history",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Project board",
+          "fields": [
+            "task",
+            "project",
+            "started_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "due_on",
+            "owner",
+            "status",
+            "hours"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "board",
+        "lane": "status",
+        "cardTitle": "task"
+      }
+    }
+  ]
+}
