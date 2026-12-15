@@ -24,13 +24,14 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - Signed area and bar charts, donut shares with bar fallback, scatter plots and category and point drill-down. Verified Studio Finance at 390, 820 and 1440 pixels.
 - View-scoped dashboard filters and category cross-filtering. Tested shared reads, filtered downloads, 5,000-row partial scope and conflict recovery from the original server page.
 - Markdown notes and rich-text activity feeds with original record inspection. Verified phone navigation and inert HTML and image markup.
+- Commands, direct capture shortcuts, pinned and recent Home destinations, search handoff and a browser-specific start page.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit against the product review.
 2. Continue profiling large views as new interactions land.
 3. Exercise the complete write workflows across disposable environments. Keep unknown outcomes explicit and never retry automatically.
-4. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
+4. Continue reviewing workspace search, quick capture and preferences across private session boundaries.
 5. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
 6. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
 7. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.

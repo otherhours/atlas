@@ -1,3 +1,4 @@
+import Commands, { destinations } from './Commands.jsx';
 import ActivityBlock from './ActivityBlock.jsx';
 import RichText from './RichText.jsx';
 import DashboardFilter from './DashboardFilter.jsx';
@@ -342,6 +343,9 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
   const [organize, setOrganize] = useState(false);
   const [editing, setEditing] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [commands, setCommands] = useState(false);
+  const [recent, setRecent] = useState([]);
+  const [start, setStart] = usePreference(scope + ':start', '');
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
@@ -353,12 +357,21 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
   const matches = (item) => item.title.toLowerCase().includes(filter.trim().toLowerCase());
   const configured = pages.find((p) => p.id === manifest.home) || pages[0];
   const overview = pages.find((p) => p.overview);
-  const home = overview && configured.id === 'weight' ? overview : configured;
+  const defaultHome = overview && configured.id === 'weight' ? overview : configured;
+  const home = pages.find(item => item.id === start) || defaultHome;
   const page = path === '/' ? home : pages.find((p) => path === '/pages/' + p.id);
   const plugin = modules.find((m) => path === '/modules/' + m.id);
   const selection = page || plugin;
   const selectedPath = page ? '/pages/' + page.id : plugin ? '/modules/' + plugin.id : '';
   const pinned = pins.includes(selectedPath);
+  const links = destinations(pages, modules, pins, recent.filter(value => value !== selectedPath));
+  const quickLinks = links.filter(item => item.path !== selectedPath && ['Pinned', 'Recent'].includes(item.kind)).slice(0, 6);
+  function togglePin() {
+    setPins(pinned ? pins.filter(value => value !== selectedPath) : [...pins, selectedPath]);
+  }
+  useEffect(() => {
+    if (selectedPath) setRecent(prev => [selectedPath, ...prev.filter(value => value !== selectedPath)].slice(0, 7));
+  }, [selectedPath]);
   const canEdit = page && layoutOf(page) === 'dashboard' && page.blocks.length > 1;
   const capture = pages.find((p) => p.id === 'capture');
   const normal = pages.filter((p) => p !== overview && p !== capture);
@@ -383,12 +396,13 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
     function shortcut(e) {
       if (
         !(e.metaKey || e.ctrlKey) ||
-        e.key.toLowerCase() !== 'k' ||
+        e.altKey || e.shiftKey || !['k', '/'].includes(e.key.toLowerCase()) ||
         document.querySelector('dialog[open]')
       )
         return;
       e.preventDefault();
-      openFinder();
+      if (e.key === '/') setCommands(true);
+      else openFinder();
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
@@ -405,6 +419,7 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
     setEditing(false);
     setError('');
     setSearching(false);
+    setCommands(false);
     setOrganize(false);
   }
   useEffect(() => {
@@ -445,7 +460,10 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
   function go(e) {
     if (e.metaKey || e.altKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    const url = new URL(e.currentTarget.href);
+    navigate(e.currentTarget.href);
+  }
+  function navigate(href) {
+    const url = new URL(href, location.href);
     if (url.pathname === '/') url.pathname = '/pages/' + home.id;
     if (url.href !== location.href) history.pushState(null, '', url);
     if (path === url.pathname) window.dispatchEvent(new Event('popstate'));
@@ -542,6 +560,11 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
           />
           <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
         </label>
+        <Button variant="ghost" className="command-open" aria-label="Commands"
+          aria-keyshortcuts="Control+/ Meta+/" title="Commands" onClick={() => setCommands(true)}>
+          <Icon name="commands" size={16} /><span>Commands</span>
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ /' : 'Ctrl /'}</kbd>
+        </Button>
         <div className="destinations">
           {[overview, capture].some((p) => p && matches(p)) && (
             <nav aria-label="Workspace">
@@ -685,11 +708,7 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
                   aria-pressed={pinned}
                   aria-label={pinned ? 'Unpin page' : 'Pin page'}
                   title={pinned ? 'Unpin page' : 'Pin page'}
-                  onClick={() =>
-                    setPins(
-                      pinned ? pins.filter((p) => p !== selectedPath) : [...pins, selectedPath],
-                    )
-                  }
+                  onClick={togglePin}
                 >
                   <Icon name="pin" size={16} />
                 </Button>
@@ -757,6 +776,14 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
               {error}
             </p>
           )}
+          {page?.overview && quickLinks.length > 0 && (
+            <div className="home-links" role="group" aria-label="Pinned and recent destinations">
+              {quickLinks.map(item => <a key={item.path} href={item.path} onClick={go}
+                className="primer-button primer-button-secondary">
+                <small>{item.kind}</small> {item.title}
+              </a>)}
+            </div>
+          )}
           {page ? (
             <Blocks
               key={page.id}
@@ -784,7 +811,26 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
           close={() => setOrganize(false)}
         />
       )}
-      {searching && <WorkspaceSearch manifest={manifest} close={() => setSearching(false)} />}
+      {commands && <Commands links={links} close={() => setCommands(false)}
+        navigate={href => {
+          navigate(href);
+          requestAnimationFrame(() => document.getElementById('content')?.focus({ preventScroll: true }));
+        }}
+        search={term => { setMobile(false); setSearching(term || true); }}
+        actions={[
+          ...(capture?.layout === 'capture' ? capture.blocks.map(block => ({
+            title: 'New entry · ' + block.title, kind: 'Capture', icon: 'plusBox',
+            path: '/pages/capture?section=' + encodeURIComponent(block.id),
+          })) : []),
+          ...(selection ? [{ title: pinned ? 'Unpin page' : 'Pin page', kind: 'Favorites', icon: 'pin', run: togglePin }] : []),
+          ...(page && page !== home ? [{ title: 'Set ' + page.title + ' as start page', kind: 'Preference', icon: 'home', run: () => setStart(page.id) }] : []),
+          ...(start ? [{ title: 'Restore default start page', kind: 'Preference', icon: 'home', run: () => setStart('') }] : []),
+          ...['light', 'dark', 'system'].filter(value => value !== theme).map(value => ({
+            title: 'Use ' + value + ' appearance', kind: 'Preference', icon: 'appearance', run: () => setTheme(value),
+          })),
+          ...(recent.length > 1 ? [{ title: 'Clear recent pages', kind: 'History', icon: 'close', run: () => setRecent([]) }] : []),
+        ]} />}
+      {searching && <WorkspaceSearch initialQuery={typeof searching === 'string' ? searching : ''} manifest={manifest} close={() => setSearching(false)} />}
     </div>
   );
 }

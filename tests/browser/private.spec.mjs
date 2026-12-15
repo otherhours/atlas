@@ -339,3 +339,23 @@ test.describe('private weight logging', () => {
     }
   });
 });
+
+test('private command text and recent destinations disappear on logout', async ({ page, workspace }) => {
+  await openWorkspace(page);
+  await page.keyboard.press('Control+/');
+  const input = page.getByRole('combobox', { name: 'Find pages and commands' });
+  await input.fill('database map');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/modules\/database-map$/);
+  await page.keyboard.press('Control+/');
+  await expect(page.getByRole('option', { name: /Weight Recent/ })).toBeVisible();
+  await input.fill('private-command-544');
+  await input.press('Escape');
+  await logout(page);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('private-command-544');
+  await signIn(page);
+  await expect(page.getByRole('button', { name: 'Commands' })).toBeVisible();
+  await page.keyboard.press('Control+/');
+  await expect(input).toHaveValue('');
+  await expect(page.getByRole('option', { name: /Weight Recent/ })).toHaveCount(0);
+});

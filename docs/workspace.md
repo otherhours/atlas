@@ -249,3 +249,13 @@ Markdown text is part of the page manifest. Use it for instructions or context s
 Activity requires a selected date or timestamp and a text headline. An optional text body renders rich text. The feed sorts the loaded records newest first, reports missing dates and incomplete results, and shows five more entries at a time. Select the headline to inspect the original record.
 
 Both blocks support a Markdown subset with level 3–5 headings, paragraphs, flat bullet and numbered lists, quotes, bold, italics, inline code, HTTPS links and local links to /pages/slug. Raw HTML and images display as text. Nested formatting is unsupported. Long inline passages over 4,000 characters display as plain text.
+
+## Commands and personal navigation
+
+Choose **Commands** in the sidebar or press **Ctrl /** on Windows and Linux or **⌘ /** on Mac. Type part of a page, module, preference or form name. Move with Up and Down and press Enter to select. Escape closes the dialog. **Ctrl K** or **⌘ K** still opens the page finder.
+
+- Choose a **New entry** command to open that configured capture form directly.
+- **Search records** carries your words to the record search dialog. Submit there to begin reading the permitted views.
+- **Pin page** adds the current destination to the sidebar. Pinned destinations and recent visits also appear first in Commands and on the generated Home dashboard.
+- **Set … as start page** changes where the root URL and Atlas logo take you. **Restore default start page** returns to the workspace default. Direct links still open the specified page.
+- Type **appearance** to switch themes. Pins, start page and appearance are saved in the browser. Recent destinations are held in memory until reload or sign-out. **Clear recent pages** removes the list immediately.

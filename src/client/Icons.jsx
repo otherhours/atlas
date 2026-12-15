@@ -1,6 +1,7 @@
 import React from 'react';
 
 const drawings = {
+  commands: <path d="M9 9V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V9Z" />,
   home: <path d="M3 10 12 3l9 7v10H15v-7H9v7H3z" />,
   weight: (
     <>
