@@ -1,3 +1,4 @@
+import ScatterBlock from './ScatterBlock.jsx';
 import MetricBlock from './MetricBlock.jsx';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Button } from './primer/button.tsx';
@@ -46,6 +47,7 @@ function initialWidth(block, blocks) {
   const i = blocks.indexOf(block);
   if (block.width) return block.width;
   if (block.type === 'metric') return 4;
+  if (['donut', 'bar', 'area', 'scatter'].includes(block.type)) return 6;
   if (blocks[0]?.type === 'form' && blocks[1]?.type === 'line' && i < 2)
     return i === 0 ? 4 : 8;
   if (block.type === 'line' && blocks[i + 1]?.type === 'form') return 8;
@@ -176,9 +178,11 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
             element = <MetricBlock {...opts} />;
           else if (block.type === 'preview' && view && source)
             element = <Preview {...opts} go={go} />;
-          else if (block.type === 'line' && view && source)
+          else if (block.type === 'scatter' && view && source)
+            element = <ScatterBlock {...opts} />;
+          else if (['line', 'area'].includes(block.type) && view && source)
             element = <LineBlock {...opts} go={go} />;
-          else if (block.type === 'breakdown' && view && source)
+          else if (['breakdown', 'bar', 'donut'].includes(block.type) && view && source)
             element = <BreakdownBlock {...opts} />;
           else if (block.type === 'form' && source)
             element = <FormBlock {...opts} onSave={refresh} />;

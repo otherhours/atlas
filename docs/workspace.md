@@ -200,3 +200,23 @@ On the Studio Finance dashboard, **Inspect records** opens the values behind eac
 ```
 
 Use Count without a measure. Sum, Average, Minimum, Maximum and Latest require a selected numeric measure. Set a selected date or timestamp to add a daily sparkline. Latest requires this field and uses the last loaded record among ties for the latest time. Timestamps use the workspace timezone for day boundaries. Missing or invalid required values are excluded from both the total and trend. A positive target adds a progress bar with the actual percentage shown even outside the bar’s range.
+
+## Dashboard charts
+
+Studio Finance shows four JSON chart blocks. Each uses fields selected in the specified view. Add an optional unit for amount labels. Charts report partial data when more records exist beyond the loaded rows.
+
+| Type | Fields | Interaction |
+| --- | --- | --- |
+| line or area | Date or timestamp x and numeric y | Switch between 30 days, 90 days and all loaded history. Arrow keys inspect each reading, including multiple records on the same day. Area fills to zero. |
+| bar or breakdown | Text group and numeric value | Totals by category. With negative totals, bars extend left or right from a shared zero. Choose a category to inspect contributing records. |
+| donut | Text group and numeric value | Percentages and amounts for up to six categories. Negative category totals, a zero or unrepresentable total, or additional categories switch the display to bars. |
+| scatter | Numeric x and y | Select the nearest point or use arrow keys in view order. Home and End jump to the first and last record. Enter opens the selected record, including points hidden behind another point. |
+
+```json
+[
+  { "id": "shares", "type": "donut", "title": "Funds by account", "view": "reserves", "group": "account", "value": "balance_usd", "unit": "USD" },
+  { "id": "categories", "type": "bar", "title": "Net by category", "view": "ledger", "group": "category", "value": "amount_usd", "unit": "USD" },
+  { "id": "activity", "type": "area", "title": "Transaction history", "view": "ledger", "x": "posted_on", "y": "amount_usd", "unit": "USD" },
+  { "id": "estimates", "type": "scatter", "title": "Planned vs. actual", "view": "ledger", "x": "planned_usd", "y": "amount_usd", "unit": "USD" }
+]
+```

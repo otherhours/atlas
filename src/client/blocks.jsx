@@ -990,7 +990,7 @@ export function FormBlock({ block, source, onSave, timeZone }) {
   );
 }
 
-function Plot({ points, type, unit, timeZone, title, trend, compact }) {
+function Plot({ points, type, unit, timeZone, title, trend, compact, filled }) {
   const chart = useRef(null);
   const [width, setWidth] = useState(656);
   useEffect(() => {
@@ -1015,6 +1015,7 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
   const ys = trend
     ? points.flatMap((point) => [point.y, point.average])
     : points.map((point) => point.y);
+  if (filled) ys.push(0);
   const min = Math.min(...ys),
     max = Math.max(...ys);
   const padding = (max - min) * 0.12 || Math.max(Math.abs(min) * 0.015, 1);
@@ -1049,16 +1050,17 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
           coordY(p.average).toFixed(2),
       )
       .join(' ');
+  const baseline = filled ? coordY(0) : floor;
   const area =
     line +
     ' L' +
     coordX(x1) +
     ',' +
-    floor +
+    baseline +
     ' L' +
     coordX(x0) +
     ',' +
-    floor +
+    baseline +
     'Z';
   const index =
     hovered === null ? points.length - 1 : Math.min(hovered, points.length - 1);
@@ -1150,7 +1152,13 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
             </g>
           );
         })}
-        <path d={area} fill={'url(#' + gid + ')'} />
+        {filled ? (
+          <>
+            <path d={area} fill="var(--primer-color-chart-series-1)" fillOpacity=".28" />
+            <path className="area-zero" d={'M' + left + ' ' + baseline + 'H' + (W - right)}
+              stroke="currentColor" strokeOpacity=".65" />
+          </>
+        ) : <path d={area} fill={'url(#' + gid + ')'} />}
         <path d={line} className="series-line" />
         {averageLine && <path d={averageLine} className="average-line" />}
         {hovered !== null && (
@@ -1370,6 +1378,7 @@ export function LineBlock({
           </div>
           <Plot
             key={days}
+            filled={block.type === 'area'}
             points={visible}
             title={block.title}
             type={axis}

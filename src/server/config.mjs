@@ -130,7 +130,7 @@ function validateView(view, sources, path) {
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric', 'bar', 'area', 'donut', 'scatter'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
   if (block.type === 'form') {
@@ -228,7 +228,7 @@ function validateBlock(block, views, sources, path) {
     }
     return;
   }
-  if (block.type === 'breakdown') {
+  if (['breakdown', 'bar', 'donut'].includes(block.type)) {
     shape(block, path, keys.concat(['view', 'group', 'value']), ['unit']);
     const source = sources.get(view.source);
     if (!view.select.includes(block.group) || source.fields[block.group] !== 'text') fail(path + '.group', 'expected a selected text category');
@@ -236,10 +236,12 @@ function validateBlock(block, views, sources, path) {
     if (block.unit !== undefined) label(block.unit, path + '.unit', 32);
     return;
   }
-  shape(block, path, keys.concat(['view', 'x', 'y']), ['unit', 'dateFormat']);
+  shape(block, path, keys.concat(['view', 'x', 'y']), block.type === 'scatter' ? ['unit'] : ['unit', 'dateFormat']);
   const src = sources.get(view.source);
   if (!view.select.includes(block.x) || !view.select.includes(block.y)) fail(path, 'axes must be selected in the view');
-  if (block.dateFormat !== undefined) {
+  if (block.type === 'scatter') {
+    oneOf(src.fields[block.x], ['number'], path + '.x');
+  } else if (block.dateFormat !== undefined) {
     oneOf(block.dateFormat, ['iso-or-english-month'], path + '.dateFormat');
     oneOf(src.fields[block.x], ['text'], path + '.x');
     if (view.limit !== undefined) fail(path + '.view', 'choose a view without a row limit for a text date axis');

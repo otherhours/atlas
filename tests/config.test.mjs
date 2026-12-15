@@ -53,6 +53,13 @@ for (const [name, mutate, file, expected] of [
   ['metric with invalid measure', p => {
     p.blocks[0] = { type: 'metric', id: 'm', title: 'Sum', view: 'weight-series', calculation: 'Sum', measure: 'measured_on' };
   }, 'pages/weight.json', /selected number/],
+  ['date on scatter axis', p => { p.blocks[0].type = 'scatter'; }, 'pages/weight.json', /number/],
+  ['number on area time axis', p => {
+    Object.assign(p.blocks[0], { type: 'area', x: 'weight_kg' });
+  }, 'pages/weight.json', /date, timestamp/],
+  ...['bar', 'donut'].map(type => [type + ' without category', p => {
+    p.blocks[0] = { type, id: 'grouped', title: 'Weights', view: 'weight-series', group: 'measured_on', value: 'weight_kg' };
+  }, 'pages/weight.json', /text category/]),
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],
