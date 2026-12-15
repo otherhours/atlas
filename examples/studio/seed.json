@@ -262,13 +262,13 @@
       "id": "630b3ec2-6f19-5ea8-8307-ddfb6c0c65ef",
       "held_on": "2026-01-14",
       "event": "Proofing session",
-      "outcome": "The green cover reproduced cleanly."
+      "outcome": "The **green cover** reproduced cleanly."
     },
     {
       "id": "46b5627b-9da1-561a-aa3f-e67998b3c1fe",
       "held_on": "2026-01-09",
       "event": "Paper delivery",
-      "outcome": "Two sample weights received."
+      "outcome": "Two sample weights received, *90 gsm* and *120 gsm*."
     }
   ]
 }

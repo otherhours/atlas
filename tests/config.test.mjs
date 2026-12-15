@@ -67,6 +67,12 @@ for (const [name, mutate, file, expected] of [
     p.layout = 'dashboard';
     p.dashboardFilter = { view: 'weight-series', category: 'secret' };
   }, 'pages/weight.json', /selected text field/],
+  ['empty Markdown', p => {
+    p.blocks[0] = { type: 'markdown', id: 'brief', title: 'Brief', text: '  ' };
+  }, 'pages/weight.json', /nonempty/],
+  ['activity headline must be text', p => {
+    p.blocks[0] = { type: 'activity', id: 'feed', title: 'Feed', view: 'weight-series', date: 'measured_on', headline: 'weight_kg' };
+  }, 'pages/weight.json', /selected text/],
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],

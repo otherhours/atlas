@@ -232,3 +232,20 @@ Set a page’s layout to dashboard and add a top-level property like the one on 
 Choose one view on that dashboard and at least one selected field. Category requires text. Date accepts dates or timestamps. The toolbar applies exact category matches and inclusive date boundaries in the workspace timezone. Blank dates remain included until you set a bound. On a matching bar or donut chart, the filter button beside a category selects it. Press again to clear it. The underlined label still opens its records.
 
 All blocks using that view share one read of up to 5,000 records. Other views stay independent, including balances on Studio Finance. Linked tables always use all loaded rows and paginate locally. Table search and local conditions further narrow table calculations and CSV without changing other blocks. A partial notice means additional records exist outside the loaded scope. Filter selections clear on page navigation or reload and are omitted from saved views. Configured view rules and write permissions stay in effect.
+
+## Notes and activity
+
+Studio Logs pairs a static project brief with dated records. Add these objects to a page’s blocks array.
+
+```json
+[
+  { "id": "brief", "type": "markdown", "title": "Winter print run", "text": "**Pocket edition**\n\n- Check proofs\n- Review [available funds](/pages/finance)" },
+  { "id": "recent", "type": "activity", "title": "Studio activity", "view": "milestones", "date": "held_on", "headline": "event", "body": "outcome" }
+]
+```
+
+Markdown text is part of the page manifest. Use it for instructions or context suitable for everyone who can access that manifest. Keep private content in authorized record views. A static note accepts up to 16,000 characters.
+
+Activity requires a selected date or timestamp and a text headline. An optional text body renders rich text. The feed sorts the loaded records newest first, reports missing dates and incomplete results, and shows five more entries at a time. Select the headline to inspect the original record.
+
+Both blocks support a Markdown subset with level 3–5 headings, paragraphs, flat bullet and numbered lists, quotes, bold, italics, inline code, HTTPS links and local links to /pages/slug. Raw HTML and images display as text. Nested formatting is unsupported. Long inline passages over 4,000 characters display as plain text.

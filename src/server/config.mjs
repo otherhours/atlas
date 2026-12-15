@@ -130,9 +130,14 @@ function validateView(view, sources, path) {
 function validateBlock(block, views, sources, path) {
   object(block, path);
   const keys = ['id', 'title', 'type'];
-  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric', 'bar', 'area', 'donut', 'scatter'], path + '.type');
+  oneOf(block.type, ['table', 'line', 'form', 'breakdown', 'metric', 'bar', 'area', 'donut', 'scatter', 'markdown', 'activity'], path + '.type');
   name(block.id, path + '.id', slug);
   label(block.title, path + '.title');
+  if (block.type === 'markdown') {
+    shape(block, path, keys.concat(['text']));
+    label(block.text, path + '.text', 16000);
+    return;
+  }
   if (block.type === 'form') {
     shape(block, path, keys.concat(['source', 'action', 'fields']));
     const source = sources.get(block.source);
@@ -145,6 +150,17 @@ function validateBlock(block, views, sources, path) {
 
   const view = views.get(block.view);
   if (!view) fail(path + '.view', 'unknown view');
+  if (block.type === 'activity') {
+    shape(block, path, keys.concat(['view', 'date', 'headline']), ['body']);
+    const { fields } = sources.get(view.source);
+    if (!view.select.includes(block.date) || !['date', 'timestamp'].includes(fields[block.date]))
+      fail(path + '.date', 'expected a selected date or timestamp');
+    for (const field of ['headline', 'body']) {
+      if (block[field] !== undefined && (!view.select.includes(block[field]) || fields[block[field]] !== 'text'))
+        fail(path + '.' + field, 'expected a selected text field');
+    }
+    return;
+  }
   if (block.type === 'metric') {
     const required = keys.concat(['view', 'calculation']);
     oneOf(block.calculation, ['Count', 'Sum', 'Average', 'Minimum', 'Maximum', 'Latest'], path + '.calculation');

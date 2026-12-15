@@ -1,3 +1,5 @@
+import ActivityBlock from './ActivityBlock.jsx';
+import RichText from './RichText.jsx';
 import DashboardFilter from './DashboardFilter.jsx';
 import ScatterBlock from './ScatterBlock.jsx';
 import MetricBlock from './MetricBlock.jsx';
@@ -48,7 +50,7 @@ function initialWidth(block, blocks) {
   const i = blocks.indexOf(block);
   if (block.width) return block.width;
   if (block.type === 'metric') return 4;
-  if (['donut', 'bar', 'area', 'scatter'].includes(block.type)) return 6;
+  if (['donut', 'bar', 'area', 'scatter', 'markdown', 'activity'].includes(block.type)) return 6;
   if (blocks[0]?.type === 'form' && blocks[1]?.type === 'line' && i < 2)
     return i === 0 ? 4 : 8;
   if (block.type === 'line' && blocks[i + 1]?.type === 'form') return 8;
@@ -176,6 +178,13 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           let element;
           if (block.type === 'table' && view && source)
             element = <TableBlock manifest={manifest} {...opts} onSave={refresh} />;
+          else if (block.type === 'markdown')
+            element = <section className="panel dashboard-note" aria-label={block.title}>
+              <h2>{block.title}</h2>
+              <RichText text={block.text} />
+            </section>;
+          else if (block.type === 'activity' && view && source)
+            element = <ActivityBlock {...opts} />;
           else if (block.type === 'metric' && view && source)
             element = <MetricBlock {...opts} />;
           else if (block.type === 'preview' && view && source)

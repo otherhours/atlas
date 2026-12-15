@@ -23,16 +23,16 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - KPI cards with daily sparklines, progress targets, keyboard inspection and source record navigation on Studio Finance.
 - Signed area and bar charts, donut shares with bar fallback, scatter plots and category and point drill-down. Verified Studio Finance at 390, 820 and 1440 pixels.
 - View-scoped dashboard filters and category cross-filtering. Tested shared reads, filtered downloads, 5,000-row partial scope and conflict recovery from the original server page.
+- Markdown notes and rich-text activity feeds with original record inspection. Verified phone navigation and inert HTML and image markup.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit against the product review.
 2. Continue profiling large views as new interactions land.
 3. Exercise the complete write workflows across disposable environments. Keep unknown outcomes explicit and never retry automatically.
-4. Add Markdown, rich text and activity.
-5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
-6. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
-7. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
-8. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.
+4. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
+5. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
+6. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
+7. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.
 
 Each milestone needs implementation, automated coverage, rendered review where applicable, documentation and a local commit. Keep remote systems unchanged.

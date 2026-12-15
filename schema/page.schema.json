@@ -629,6 +629,68 @@
           "maxLength": 32
         }
       }
+    },
+    "markdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "markdown"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "type",
+        "view",
+        "date",
+        "headline"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "type": {
+          "const": "activity"
+        },
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        },
+        "headline": {
+          "$ref": "#/$defs/column"
+        },
+        "body": {
+          "$ref": "#/$defs/column"
+        }
+      }
     }
   },
   "type": "object",
@@ -683,6 +745,12 @@
           },
           {
             "$ref": "#/$defs/scatter"
+          },
+          {
+            "$ref": "#/$defs/markdown"
+          },
+          {
+            "$ref": "#/$defs/activity"
           }
         ]
       }

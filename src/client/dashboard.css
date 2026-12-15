@@ -327,3 +327,50 @@
   .dashboard-filter > div { width: 100%; }
   .dashboard-filter .primer-field { flex: 1 1 9rem; }
 }
+
+.dashboard-note, .activity {
+  padding: var(--primer-space-base);
+  border: 1px solid var(--primer-color-border-subdued);
+  border-radius: var(--primer-shell-radius-panel);
+  overflow-wrap: anywhere;
+}
+.dashboard-note > h2, .activity > h2 { margin-bottom: var(--primer-space-base); }
+.activity > ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0 var(--primer-space-2);
+}
+.activity > ol > li {
+  position: relative;
+  border-inline-start: 1px solid var(--primer-color-border-subdued);
+  padding: 0 0 var(--primer-space-base) var(--primer-space-base);
+}
+.activity > ol > li::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  inset-inline-start: -5px;
+  top: .34em;
+  background: var(--primer-color-chart-series-1);
+}
+.activity time {
+  display: block;
+  font-size: var(--primer-control-meta-size);
+  color: var(--muted);
+}
+.activity li > button {
+  min-height: 32px;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--primer-font-weight-bold);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
