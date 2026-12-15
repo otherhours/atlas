@@ -1,0 +1,103 @@
+{
+  "id": "review",
+  "title": "Account review",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "transactions",
+    "date": "posted_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Money notes",
+      "view": "reviews",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "accounts",
+      "title": "Accounts",
+      "view": "accounts",
+      "related": [
+        {
+          "view": "transactions",
+          "title": "Transactions",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "reviews",
+          "title": "Money notes",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Accounts",
+          "fields": [
+            "account",
+            "institution",
+            "opening_usd"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "balance_usd"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "account"
+      }
+    },
+    {
+      "type": "table",
+      "id": "transactions",
+      "title": "Transactions",
+      "view": "transactions",
+      "related": [
+        {
+          "view": "accounts",
+          "title": "Accounts",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "reviews",
+          "title": "Money notes",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Transactions",
+          "fields": [
+            "description",
+            "account",
+            "posted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "category",
+            "amount_usd"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Sum",
+        "group": "category",
+        "across": "account",
+        "measure": "amount_usd"
+      }
+    }
+  ]
+}

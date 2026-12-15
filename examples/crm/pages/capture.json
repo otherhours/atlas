@@ -1,0 +1,35 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "proposals",
+      "type": "form",
+      "title": "Add proposal",
+      "source": "proposals",
+      "action": "create",
+      "fields": [
+        "title",
+        "client",
+        "opened_on",
+        "stage",
+        "value_usd",
+        "next_step"
+      ]
+    },
+    {
+      "id": "contacts",
+      "type": "form",
+      "title": "Log contact",
+      "source": "contacts",
+      "action": "create",
+      "fields": [
+        "title",
+        "client",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

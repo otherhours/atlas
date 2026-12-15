@@ -1,0 +1,105 @@
+{
+  "id": "review",
+  "title": "Workload review",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "tasks",
+    "date": "started_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Decision history",
+      "view": "decisions",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "projects",
+      "title": "Project briefs",
+      "view": "projects",
+      "related": [
+        {
+          "view": "tasks",
+          "title": "Project board",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "decisions",
+          "title": "Decision history",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Project briefs",
+          "fields": [
+            "project",
+            "lead",
+            "partner"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "deadline"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "project"
+      }
+    },
+    {
+      "type": "table",
+      "id": "tasks",
+      "title": "Project board",
+      "view": "tasks",
+      "related": [
+        {
+          "view": "projects",
+          "title": "Project briefs",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "decisions",
+          "title": "Decision history",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Project board",
+          "fields": [
+            "task",
+            "project",
+            "started_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "due_on",
+            "owner",
+            "status",
+            "hours"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Sum",
+        "group": "project",
+        "across": "owner",
+        "measure": "hours"
+      }
+    }
+  ]
+}

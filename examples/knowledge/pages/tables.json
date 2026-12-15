@@ -1,0 +1,117 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "topics",
+      "title": "Research topics",
+      "view": "topics",
+      "related": [
+        {
+          "view": "entries",
+          "title": "Notebook",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "connections",
+          "title": "Research connections",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Research topics",
+          "fields": [
+            "topic",
+            "question",
+            "collection"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "location"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "entries",
+      "title": "Notebook",
+      "view": "entries",
+      "related": [
+        {
+          "view": "topics",
+          "title": "Research topics",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "connections",
+          "title": "Research connections",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Notebook",
+          "fields": [
+            "title",
+            "topic",
+            "collected_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "stage",
+            "words",
+            "observation"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "connections",
+      "title": "Research connections",
+      "view": "connections",
+      "related": [
+        {
+          "view": "topics",
+          "title": "Research topics",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "entries",
+          "title": "Notebook",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Research connections",
+          "fields": [
+            "title",
+            "topic",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

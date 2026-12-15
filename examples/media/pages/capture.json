@@ -1,0 +1,35 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "sessions",
+      "type": "form",
+      "title": "Log a session",
+      "source": "sessions",
+      "action": "create",
+      "fields": [
+        "session",
+        "work",
+        "logged_on",
+        "medium",
+        "minutes",
+        "setting"
+      ]
+    },
+    {
+      "id": "reflections",
+      "type": "form",
+      "title": "Add reflection",
+      "source": "reflections",
+      "action": "create",
+      "fields": [
+        "title",
+        "work",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

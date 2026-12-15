@@ -1,0 +1,103 @@
+{
+  "id": "review",
+  "title": "Research index",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "entries",
+    "date": "collected_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Research connections",
+      "view": "connections",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "topics",
+      "title": "Research topics",
+      "view": "topics",
+      "related": [
+        {
+          "view": "entries",
+          "title": "Notebook",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "connections",
+          "title": "Research connections",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Research topics",
+          "fields": [
+            "topic",
+            "question",
+            "collection"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "location"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "topic"
+      }
+    },
+    {
+      "type": "table",
+      "id": "entries",
+      "title": "Notebook",
+      "view": "entries",
+      "related": [
+        {
+          "view": "topics",
+          "title": "Research topics",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "connections",
+          "title": "Research connections",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Notebook",
+          "fields": [
+            "title",
+            "topic",
+            "collected_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "stage",
+            "words",
+            "observation"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Count",
+        "group": "topic",
+        "across": "stage"
+      }
+    }
+  ]
+}

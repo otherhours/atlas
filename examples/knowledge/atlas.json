@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Fieldwork archive",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "topics",
+      "label": "Research topics",
+      "schema": "public",
+      "relation": "sample_knowledge_topics",
+      "fields": {
+        "id": "uuid",
+        "topic": "text",
+        "question": "text",
+        "collection": "text",
+        "location": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "entries",
+      "label": "Notebook",
+      "schema": "public",
+      "relation": "sample_knowledge_entries",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "topic": "text",
+        "collected_on": "date",
+        "stage": "text",
+        "words": "number",
+        "observation": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "topic",
+        "collected_on",
+        "stage",
+        "words",
+        "observation"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "connections",
+      "label": "Research connections",
+      "schema": "public",
+      "relation": "sample_knowledge_connections",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "topic": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "topic",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "topics",
+      "source": "topics",
+      "select": [
+        "topic",
+        "question",
+        "collection",
+        "location",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "topic",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "entries",
+      "source": "entries",
+      "select": [
+        "title",
+        "topic",
+        "collected_on",
+        "stage",
+        "words",
+        "observation",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "collected_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "connections",
+      "source": "connections",
+      "select": [
+        "title",
+        "topic",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

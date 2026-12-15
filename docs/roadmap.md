@@ -25,6 +25,7 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - View-scoped dashboard filters and category cross-filtering. Tested shared reads, filtered downloads, 5,000-row partial scope and conflict recovery from the original server page.
 - Markdown notes and rich-text activity feeds with original record inspection. Verified phone navigation and inert HTML and image markup.
 - Commands, direct capture shortcuts, pinned and recent Home destinations, search handoff and a browser-specific start page.
+- [Eight fictional workspaces](example-workspaces.md) with 482 synthetic records. Exercised every page, filtered dashboards, created a note and verified it in each activity feed.
 
 ## Next milestones
 
@@ -32,8 +33,7 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 2. Continue profiling large views as new interactions land.
 3. Exercise the complete write workflows across disposable environments. Keep unknown outcomes explicit and never retry automatically.
 4. Continue reviewing workspace search, quick capture and preferences across private session boundaries.
-5. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
-6. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
-7. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.
+5. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
+6. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.
 
 Each milestone needs implementation, automated coverage, rendered review where applicable, documentation and a local commit. Keep remote systems unchanged.

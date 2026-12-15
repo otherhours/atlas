@@ -1,0 +1,35 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "entries",
+      "type": "form",
+      "title": "Capture an observation",
+      "source": "entries",
+      "action": "create",
+      "fields": [
+        "title",
+        "topic",
+        "collected_on",
+        "stage",
+        "words",
+        "observation"
+      ]
+    },
+    {
+      "id": "connections",
+      "type": "form",
+      "title": "Link ideas",
+      "source": "connections",
+      "action": "create",
+      "fields": [
+        "title",
+        "topic",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

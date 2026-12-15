@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "The lending shelf",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "library",
+      "label": "Library",
+      "schema": "public",
+      "relation": "sample_media_library",
+      "fields": {
+        "id": "uuid",
+        "work": "text",
+        "creator": "text",
+        "medium": "text",
+        "subject": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "sessions",
+      "label": "Reading and viewing",
+      "schema": "public",
+      "relation": "sample_media_sessions",
+      "fields": {
+        "id": "uuid",
+        "session": "text",
+        "work": "text",
+        "logged_on": "date",
+        "medium": "text",
+        "minutes": "number",
+        "setting": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "session",
+        "work",
+        "logged_on",
+        "medium",
+        "minutes",
+        "setting"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "reflections",
+      "label": "Reflections",
+      "schema": "public",
+      "relation": "sample_media_reflections",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "work": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "work",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "library",
+      "source": "library",
+      "select": [
+        "work",
+        "creator",
+        "medium",
+        "subject",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "work",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "source": "sessions",
+      "select": [
+        "session",
+        "work",
+        "logged_on",
+        "medium",
+        "minutes",
+        "setting",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "logged_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "reflections",
+      "source": "reflections",
+      "select": [
+        "title",
+        "work",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

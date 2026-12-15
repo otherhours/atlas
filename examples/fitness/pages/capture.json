@@ -1,0 +1,35 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "runs",
+      "type": "form",
+      "title": "Log an outing",
+      "source": "runs",
+      "action": "create",
+      "fields": [
+        "session",
+        "route",
+        "ran_on",
+        "distance_km",
+        "minutes",
+        "effort"
+      ]
+    },
+    {
+      "id": "observations",
+      "type": "form",
+      "title": "Record a route note",
+      "source": "observations",
+      "action": "create",
+      "fields": [
+        "title",
+        "route",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

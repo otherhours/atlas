@@ -1,0 +1,494 @@
+{
+  "clients": [
+    {
+      "id": "7179c2c6-6b3c-4cf0-8d39-5f8074bad0f4",
+      "client": "Rill Paper",
+      "contact": "Ola Pike",
+      "sector": "Paper",
+      "city": "Salem"
+    },
+    {
+      "id": "54a9dc0d-5427-4220-82b2-35e13c7f13c5",
+      "client": "Cloudmill",
+      "contact": "Jo Lund",
+      "sector": "Software",
+      "city": "Tacoma"
+    },
+    {
+      "id": "4713d5da-3ab8-4fde-8564-fea7892fa2a6",
+      "client": "Aster Guild",
+      "contact": "Cam Ali",
+      "sector": "Arts",
+      "city": "Bend"
+    },
+    {
+      "id": "33f4b419-82c3-413d-8d21-1f78901a1157",
+      "client": "Greenway Farm",
+      "contact": "Bas Reed",
+      "sector": "Food",
+      "city": "Albany"
+    },
+    {
+      "id": "c5f0ba39-1b45-4f77-81d6-ed4800755f27",
+      "client": "Linden Press",
+      "contact": "Kai Bell",
+      "sector": "Publishing",
+      "city": "Eugene"
+    },
+    {
+      "id": "099eeb04-d9b9-41cc-8e1e-07e96dc0f30b",
+      "client": "Brass Studio",
+      "contact": "Tori Page",
+      "sector": "Design",
+      "city": "Portland"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "ca2c62a3-2b46-4eed-8da1-225480502abc",
+      "title": "Identity audit · Rill Paper",
+      "client": "Rill Paper",
+      "opened_on": "2025-08-23",
+      "stage": "Discovery",
+      "value_usd": 400,
+      "next_step": "Schedule call",
+      "revision": "eef5c0f4-ea34-4125-849d-769701e0b02e"
+    },
+    {
+      "id": "bb0f70e8-b95e-40e3-8f81-92dcafc08293",
+      "title": "Identity audit · Cloudmill",
+      "client": "Cloudmill",
+      "opened_on": "2025-08-28",
+      "stage": "Proposal",
+      "value_usd": 2650,
+      "next_step": "Send estimate",
+      "revision": "6c93985c-fb64-4dcc-86ab-41bddd8f82cb"
+    },
+    {
+      "id": "350d3fbd-6fb2-4915-8e06-45fe30ae5292",
+      "title": "Identity audit · Aster Guild",
+      "client": "Aster Guild",
+      "opened_on": "2025-09-02",
+      "stage": "Review",
+      "value_usd": 3025,
+      "next_step": "Check revisions",
+      "revision": "c838d2d4-7cb8-4ea5-8c3a-7d5ee839fbd3"
+    },
+    {
+      "id": "9c14407f-31c8-4ba0-8f98-f61aca1c5b98",
+      "title": "Identity audit · Greenway Farm",
+      "client": "Greenway Farm",
+      "opened_on": "2025-09-07",
+      "stage": "Won",
+      "value_usd": 1525,
+      "next_step": "Book kickoff",
+      "revision": "a84319bf-5ec6-4585-8a30-054fb406857a"
+    },
+    {
+      "id": "a3f21fdf-eb52-4240-8c02-6278c26e5161",
+      "title": "Identity audit · Linden Press",
+      "client": "Linden Press",
+      "opened_on": "2025-09-12",
+      "stage": "Declined",
+      "value_usd": 1775,
+      "next_step": "Close file",
+      "revision": "a4c0ef41-d00f-4a75-832f-a7c1a480bd68"
+    },
+    {
+      "id": "4ed5d46d-5bbc-4785-8756-61baabab7658",
+      "title": "Identity audit · Brass Studio",
+      "client": "Brass Studio",
+      "opened_on": "2025-09-17",
+      "stage": "Discovery",
+      "value_usd": 3775,
+      "next_step": "Schedule call",
+      "revision": "b06a07db-54a4-4973-84e0-978605bda791"
+    },
+    {
+      "id": "e980fe4a-5d88-4197-81ee-92023f5db8d4",
+      "title": "Window lettering · Rill Paper",
+      "client": "Rill Paper",
+      "opened_on": "2025-09-22",
+      "stage": "Won",
+      "value_usd": 3900,
+      "next_step": "Book kickoff",
+      "revision": "5cd6972b-1bb9-493a-88f9-0a484d680a91"
+    },
+    {
+      "id": "1dbab397-2ff5-4835-8c17-a8cf8e3a8e15",
+      "title": "Window lettering · Cloudmill",
+      "client": "Cloudmill",
+      "opened_on": "2025-09-27",
+      "stage": "Declined",
+      "value_usd": 2150,
+      "next_step": "Close file",
+      "revision": "a8cc715b-2c4a-4f09-8718-509acbeb4fd3"
+    },
+    {
+      "id": "faeb3b90-6da5-49a9-8605-9b33398ed9b3",
+      "title": "Window lettering · Aster Guild",
+      "client": "Aster Guild",
+      "opened_on": "2025-10-02",
+      "stage": "Discovery",
+      "value_usd": 2150,
+      "next_step": "Schedule call",
+      "revision": "dd761da1-c632-4779-8d80-328991795c00"
+    },
+    {
+      "id": "867e5824-f492-45d4-81db-997563e0e806",
+      "title": "Window lettering · Greenway Farm",
+      "client": "Greenway Farm",
+      "opened_on": "2025-10-07",
+      "stage": "Proposal",
+      "value_usd": 3900,
+      "next_step": "Send estimate",
+      "revision": "39251a53-0979-4405-84fa-66aee142fb7f"
+    },
+    {
+      "id": "c16bf2cc-aa68-4f9d-8150-e4ed28519519",
+      "title": "Window lettering · Linden Press",
+      "client": "Linden Press",
+      "opened_on": "2025-10-12",
+      "stage": "Review",
+      "value_usd": 3775,
+      "next_step": "Check revisions",
+      "revision": "d3a9ff8f-7b05-4864-8afa-e8b0810d2a2b"
+    },
+    {
+      "id": "89f9acf8-ca1c-4bf8-8b40-ac293e519707",
+      "title": "Window lettering · Brass Studio",
+      "client": "Brass Studio",
+      "opened_on": "2025-10-17",
+      "stage": "Won",
+      "value_usd": 1775,
+      "next_step": "Book kickoff",
+      "revision": "a1805cd1-6b93-47d0-8eeb-0f110e365899"
+    },
+    {
+      "id": "2885a91e-b2c8-4ff5-8478-83e2ee2545bd",
+      "title": "Catalog design · Rill Paper",
+      "client": "Rill Paper",
+      "opened_on": "2025-10-22",
+      "stage": "Proposal",
+      "value_usd": 1525,
+      "next_step": "Send estimate",
+      "revision": "52111988-f90f-42f9-8918-bcd8ffeb6e99"
+    },
+    {
+      "id": "086c2fd1-43a7-4f89-8e07-02099c7b7a5a",
+      "title": "Catalog design · Cloudmill",
+      "client": "Cloudmill",
+      "opened_on": "2025-10-27",
+      "stage": "Review",
+      "value_usd": 3025,
+      "next_step": "Check revisions",
+      "revision": "db87cadc-f6ed-4a40-8906-358fc1a3d6fa"
+    },
+    {
+      "id": "fe8f00a0-aec4-4033-8d24-43f8a2b299f5",
+      "title": "Catalog design · Aster Guild",
+      "client": "Aster Guild",
+      "opened_on": "2025-11-01",
+      "stage": "Won",
+      "value_usd": 2650,
+      "next_step": "Book kickoff",
+      "revision": "c8240c91-c001-48bc-885e-2561f42c64ca"
+    },
+    {
+      "id": "ae84074b-ef18-41d4-8d83-e9e0bff8aa3a",
+      "title": "Catalog design · Greenway Farm",
+      "client": "Greenway Farm",
+      "opened_on": "2025-11-06",
+      "stage": "Declined",
+      "value_usd": 400,
+      "next_step": "Close file",
+      "revision": "f3b7bce2-9d7c-4606-8c71-ad24d66ad076"
+    },
+    {
+      "id": "b1428740-6936-40ae-8ecb-5e9368278161",
+      "title": "Catalog design · Linden Press",
+      "client": "Linden Press",
+      "opened_on": "2025-11-11",
+      "stage": "Discovery",
+      "value_usd": 3525,
+      "next_step": "Schedule call",
+      "revision": "0d1b2ec6-cb26-4f78-8524-ddf62720676b"
+    },
+    {
+      "id": "054d75b8-88d0-443e-8b2b-63a17be86e76",
+      "title": "Catalog design · Brass Studio",
+      "client": "Brass Studio",
+      "opened_on": "2025-11-16",
+      "stage": "Proposal",
+      "value_usd": 1150,
+      "next_step": "Send estimate",
+      "revision": "97957e87-b1d9-4853-8f8c-ae1c76ebfb83"
+    },
+    {
+      "id": "06eb14ff-f419-4e02-8a57-ec486e59e783",
+      "title": "Season launch · Rill Paper",
+      "client": "Rill Paper",
+      "opened_on": "2025-11-21",
+      "stage": "Declined",
+      "value_usd": 525,
+      "next_step": "Close file",
+      "revision": "f9c15514-2247-4e11-8d4b-f806a3c6ae71"
+    },
+    {
+      "id": "9f315389-fafa-459a-8616-824bf45d7698",
+      "title": "Season launch · Cloudmill",
+      "client": "Cloudmill",
+      "opened_on": "2025-11-26",
+      "stage": "Discovery",
+      "value_usd": 1650,
+      "next_step": "Schedule call",
+      "revision": "1fadb6b0-234d-4094-85ca-69e80add38a9"
+    },
+    {
+      "id": "5b69fa31-0d1a-4d9a-80c6-077943129ba4",
+      "title": "Season launch · Aster Guild",
+      "client": "Aster Guild",
+      "opened_on": "2025-12-01",
+      "stage": "Proposal",
+      "value_usd": 900,
+      "next_step": "Send estimate",
+      "revision": "7def1858-1889-44f1-8f40-d7578aee99c5"
+    },
+    {
+      "id": "02a396be-3fe3-435d-87cd-b2065d21e64d",
+      "title": "Season launch · Greenway Farm",
+      "client": "Greenway Farm",
+      "opened_on": "2025-12-06",
+      "stage": "Review",
+      "value_usd": 1900,
+      "next_step": "Check revisions",
+      "revision": "6bdb29ab-1901-4fe6-8e36-5e91fafa0b2a"
+    },
+    {
+      "id": "2fb9af5d-ec81-4ac5-8f7e-e010ded37cde",
+      "title": "Season launch · Linden Press",
+      "client": "Linden Press",
+      "opened_on": "2025-12-11",
+      "stage": "Won",
+      "value_usd": 1025,
+      "next_step": "Book kickoff",
+      "revision": "1ff68341-2d92-46a4-8b14-65bda673608b"
+    },
+    {
+      "id": "2d37c285-60e4-4d86-8a50-11718c23d7c8",
+      "title": "Season launch · Brass Studio",
+      "client": "Brass Studio",
+      "opened_on": "2025-12-16",
+      "stage": "Declined",
+      "value_usd": 1900,
+      "next_step": "Close file",
+      "revision": "f24a6cae-7392-4e88-896d-f68ea9e76297"
+    },
+    {
+      "id": "5bec45e5-df03-4ed5-8edc-f62064cb2381",
+      "title": "Photo direction · Rill Paper",
+      "client": "Rill Paper",
+      "opened_on": "2025-12-21",
+      "stage": "Review",
+      "value_usd": 900,
+      "next_step": "Check revisions",
+      "revision": "c1a9afd0-c6ba-46de-8bab-025e5934a80e"
+    },
+    {
+      "id": "7ea751e3-f9ac-4006-8aa6-96cc2d82693c",
+      "title": "Photo direction · Cloudmill",
+      "client": "Cloudmill",
+      "opened_on": "2025-12-26",
+      "stage": "Won",
+      "value_usd": 1650,
+      "next_step": "Book kickoff",
+      "revision": "0106316a-5202-465d-82b2-4c1153031b33"
+    },
+    {
+      "id": "12b3e4a0-a77d-4051-8923-5bbc53a70c75",
+      "title": "Photo direction · Aster Guild",
+      "client": "Aster Guild",
+      "opened_on": "2025-12-31",
+      "stage": "Declined",
+      "value_usd": 525,
+      "next_step": "Close file",
+      "revision": "0b8429ef-36ca-47d0-8269-add703b829ce"
+    },
+    {
+      "id": "d4cda40a-10b1-461b-8f13-c82a26a9bac9",
+      "title": "Photo direction · Greenway Farm",
+      "client": "Greenway Farm",
+      "opened_on": "2026-01-05",
+      "stage": "Discovery",
+      "value_usd": 1150,
+      "next_step": "Schedule call",
+      "revision": "848b81f0-9e74-4c0c-8f87-9354acb5a8e6"
+    },
+    {
+      "id": "eba40b67-f05f-42ee-8512-30082b5ab6b4",
+      "title": "Photo direction · Linden Press",
+      "client": "Linden Press",
+      "opened_on": "2026-01-10",
+      "stage": "Proposal",
+      "value_usd": 3525,
+      "next_step": "Send estimate",
+      "revision": "6d295b9c-ee89-4b0d-8241-f28d274648f1"
+    },
+    {
+      "id": "071d0685-fcbb-43ca-8cc3-2de7ef35d89d",
+      "title": "Photo direction · Brass Studio",
+      "client": "Brass Studio",
+      "opened_on": "2026-01-15",
+      "stage": "Review",
+      "value_usd": 400,
+      "next_step": "Check revisions",
+      "revision": "347f5da0-3065-4b56-886e-d40e18283670"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "6325bb4b-2831-45eb-83f2-de7da0a094cc",
+      "title": "Brief received · Rill Paper",
+      "client": "Rill Paper",
+      "noted_on": "2025-10-22",
+      "detail": "Requested a paper sample pack.",
+      "revision": "a2d94c95-e8dd-4d0b-89e1-467f7b402def"
+    },
+    {
+      "id": "ac1ef1b1-1f1e-47dd-839f-696aae870ba3",
+      "title": "Brief received · Cloudmill",
+      "client": "Cloudmill",
+      "noted_on": "2025-10-27",
+      "detail": "The team wants a smaller first phase.",
+      "revision": "863dbfa9-a6e3-4b76-80c3-c3db33bbd034"
+    },
+    {
+      "id": "39b97cb7-a105-41ba-8473-082e983370a4",
+      "title": "Brief received · Aster Guild",
+      "client": "Aster Guild",
+      "noted_on": "2025-11-01",
+      "detail": "Review with the program director.",
+      "revision": "8fee3613-41d8-4fbc-863c-4a571fd3ce62"
+    },
+    {
+      "id": "44c4a4ff-51ca-4b85-8520-1fdafa16b6c9",
+      "title": "Brief received · Greenway Farm",
+      "client": "Greenway Farm",
+      "noted_on": "2025-11-06",
+      "detail": "Seasonal packaging needs a second size.",
+      "revision": "b0409cd6-98e8-4a04-847f-bcab2f5b7fd1"
+    },
+    {
+      "id": "550c2ef1-aacb-4aeb-8e3b-6179999997ee",
+      "title": "Brief received · Linden Press",
+      "client": "Linden Press",
+      "noted_on": "2025-11-11",
+      "detail": "Ask about print deadlines.",
+      "revision": "fb774a42-20b2-4294-8fa7-960976899543"
+    },
+    {
+      "id": "686157c4-1c7b-4fed-88c7-6367ae80e3da",
+      "title": "Brief received · Brass Studio",
+      "client": "Brass Studio",
+      "noted_on": "2025-11-16",
+      "detail": "Share a revised list of deliverables.",
+      "revision": "26f561cc-fa84-4ff2-8f02-253e91b78610"
+    },
+    {
+      "id": "86451271-caf2-4067-835a-25a2ac0a1d61",
+      "title": "Scope call · Rill Paper",
+      "client": "Rill Paper",
+      "noted_on": "2025-11-21",
+      "detail": "Requested a paper sample pack.",
+      "revision": "fe977745-e524-4f8b-8b4f-e66878469ef2"
+    },
+    {
+      "id": "907efd58-103a-455a-8872-fde8f5fef821",
+      "title": "Scope call · Cloudmill",
+      "client": "Cloudmill",
+      "noted_on": "2025-11-26",
+      "detail": "The team wants a smaller first phase.",
+      "revision": "7acca47d-c703-433c-8d2e-df44810955e7"
+    },
+    {
+      "id": "2c00becc-f5c5-4ee9-8da2-d558bea8abb3",
+      "title": "Scope call · Aster Guild",
+      "client": "Aster Guild",
+      "noted_on": "2025-12-01",
+      "detail": "Review with the program director.",
+      "revision": "5ebaf71e-0557-4a32-88b5-4cf964145ada"
+    },
+    {
+      "id": "5e5c3875-f106-48b2-8160-1e72efe62caa",
+      "title": "Scope call · Greenway Farm",
+      "client": "Greenway Farm",
+      "noted_on": "2025-12-06",
+      "detail": "Seasonal packaging needs a second size.",
+      "revision": "133f3931-ef3a-492f-87be-4c3582afe235"
+    },
+    {
+      "id": "5d5e8b56-3841-4bc7-8e02-6ffd7050b81b",
+      "title": "Scope call · Linden Press",
+      "client": "Linden Press",
+      "noted_on": "2025-12-11",
+      "detail": "Ask about print deadlines.",
+      "revision": "2c32f4bd-5791-479f-8e4e-b4f6364c7389"
+    },
+    {
+      "id": "12a788e0-659e-4c06-88ab-6ed869d9dd3f",
+      "title": "Scope call · Brass Studio",
+      "client": "Brass Studio",
+      "noted_on": "2025-12-16",
+      "detail": "Share a revised list of deliverables.",
+      "revision": "1d6b1ea9-2fbf-47c9-89e4-541a74966882"
+    },
+    {
+      "id": "bbce3aa8-c897-4e41-8ec0-1324d571975a",
+      "title": "Follow-up · Rill Paper",
+      "client": "Rill Paper",
+      "noted_on": "2025-12-21",
+      "detail": "Requested a paper sample pack.",
+      "revision": "31e63f51-3340-47d7-877e-207db2d559d6"
+    },
+    {
+      "id": "8876e049-9cdc-416b-8a06-6cc242928819",
+      "title": "Follow-up · Cloudmill",
+      "client": "Cloudmill",
+      "noted_on": "2025-12-26",
+      "detail": "The team wants a smaller first phase.",
+      "revision": "3338780a-4e4c-4462-8eac-a9beb8c9dc14"
+    },
+    {
+      "id": "2dbad8c5-b558-4f5d-8337-07ec44dea07f",
+      "title": "Follow-up · Aster Guild",
+      "client": "Aster Guild",
+      "noted_on": "2025-12-31",
+      "detail": "Review with the program director.",
+      "revision": "100d70aa-7805-4f13-84f4-3b2573bbc309"
+    },
+    {
+      "id": "bb512db1-ea1b-4299-806d-97500f0e0634",
+      "title": "Follow-up · Greenway Farm",
+      "client": "Greenway Farm",
+      "noted_on": "2026-01-05",
+      "detail": "Seasonal packaging needs a second size.",
+      "revision": "19eac3ad-c1c5-4a71-8b5f-c48d209b3f63"
+    },
+    {
+      "id": "447f8205-0d70-4e0d-8a83-18c4b2afb9e4",
+      "title": "Follow-up · Linden Press",
+      "client": "Linden Press",
+      "noted_on": "2026-01-10",
+      "detail": "Ask about print deadlines.",
+      "revision": "83bc81cb-80c8-49e6-835f-fb998d445b13"
+    },
+    {
+      "id": "d8581187-9bc4-44d0-8248-9eaa2786547c",
+      "title": "Follow-up · Brass Studio",
+      "client": "Brass Studio",
+      "noted_on": "2026-01-15",
+      "detail": "Share a revised list of deliverables.",
+      "revision": "d2535080-5ac9-42ff-88cd-2dd524d0afbb"
+    }
+  ]
+}

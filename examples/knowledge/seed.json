@@ -1,0 +1,398 @@
+{
+  "topics": [
+    {
+      "id": "ddcd69b8-5ae8-4196-8c14-2cbe4f7a09c8",
+      "topic": "Mapping",
+      "question": "Where did the shoreline move?",
+      "collection": "Maps",
+      "location": "Quay"
+    },
+    {
+      "id": "a65f5385-36f0-4d3b-8e45-b080003631fa",
+      "topic": "Sound",
+      "question": "Which sounds mark time?",
+      "collection": "Recordings",
+      "location": "Pier"
+    },
+    {
+      "id": "afe66ef4-6aef-4119-8ebf-3c62ec074b54",
+      "topic": "Botany",
+      "question": "What grows in the cracks?",
+      "collection": "Specimens",
+      "location": "Gardens"
+    },
+    {
+      "id": "a5afb86d-c4af-4985-85c7-4b33b68aef04",
+      "topic": "Oral history",
+      "question": "Which routes have disappeared?",
+      "collection": "Interviews",
+      "location": "Ferry"
+    },
+    {
+      "id": "8b36804c-9b48-4190-8662-ca60a788c30a",
+      "topic": "Typography",
+      "question": "Who painted the signs?",
+      "collection": "Photos",
+      "location": "High Street"
+    },
+    {
+      "id": "bb0812ac-8fdf-47f2-84a6-b684fbc95ca5",
+      "topic": "Materials",
+      "question": "Which buildings share a history?",
+      "collection": "Samples",
+      "location": "Works"
+    }
+  ],
+  "entries": [
+    {
+      "id": "d355a2fa-67fc-4d69-8e85-4f06149f7b80",
+      "title": "Tidal lines",
+      "topic": "Mapping",
+      "collected_on": "2025-09-21",
+      "stage": "Draft",
+      "words": 125,
+      "observation": "Tidal lines. Compare the earliest map with the walking route.",
+      "revision": "1c1c3ce2-7bd4-4956-8c7c-20161c2db0d6"
+    },
+    {
+      "id": "bc10a8f6-5a3e-4d2a-8f22-621b115db536",
+      "title": "Pier echoes",
+      "topic": "Sound",
+      "collected_on": "2025-09-25",
+      "stage": "Filed",
+      "words": 198,
+      "observation": "Pier echoes. Record a second sample from the opposite bank.",
+      "revision": "d1e6c9db-7486-4983-8b0f-8ece6fcd5147"
+    },
+    {
+      "id": "966336ae-1692-4c46-8845-0792e93df421",
+      "title": "Marsh grasses",
+      "topic": "Botany",
+      "collected_on": "2025-09-29",
+      "stage": "Reviewed",
+      "words": 271,
+      "observation": "Marsh grasses. Revisit this spot after the next seasonal change.",
+      "revision": "9d291489-8228-475e-8de5-24318301d3bc"
+    },
+    {
+      "id": "c0076a55-5260-4318-8c22-2d2e9bf00bef",
+      "title": "Ferry interviews",
+      "topic": "Oral history",
+      "collected_on": "2025-10-03",
+      "stage": "To revisit",
+      "words": 344,
+      "observation": "Ferry interviews. Ask which landmark helped people find their way.",
+      "revision": "70b481c9-3719-4c4d-8122-85c0a178234e"
+    },
+    {
+      "id": "c2807e8b-2039-4e7c-8fe9-1306489af80f",
+      "title": "Painted numbers",
+      "topic": "Typography",
+      "collected_on": "2025-10-07",
+      "stage": "Filed",
+      "words": 417,
+      "observation": "Painted numbers. Compare the shape of the numerals with the station signs.",
+      "revision": "f9864aba-8ce7-4b4c-8758-63594b884f1f"
+    },
+    {
+      "id": "2605028c-dcab-4fbf-8446-c5135bf71a66",
+      "title": "Reused timber",
+      "topic": "Materials",
+      "collected_on": "2025-10-11",
+      "stage": "Draft",
+      "words": 490,
+      "observation": "Reused timber. Look for matching surfaces on the east side.",
+      "revision": "c9608cb7-8227-4a4b-8916-73bd3763952d"
+    },
+    {
+      "id": "99f79ac9-12f3-467e-8fb4-78a7277e8aa6",
+      "title": "Survey marks",
+      "topic": "Mapping",
+      "collected_on": "2025-10-15",
+      "stage": "Filed",
+      "words": 563,
+      "observation": "Survey marks. Compare the earliest map with the walking route.",
+      "revision": "7d47910b-0e5c-49b2-8b30-8d611b253fca"
+    },
+    {
+      "id": "2ae35472-b6a0-4f6a-829e-b33e17b2825f",
+      "title": "Fog signals",
+      "topic": "Sound",
+      "collected_on": "2025-10-19",
+      "stage": "Reviewed",
+      "words": 136,
+      "observation": "Fog signals. Record a second sample from the opposite bank.",
+      "revision": "fd8f2ed2-fc5f-48f3-8b22-0e12099a1796"
+    },
+    {
+      "id": "3d764985-431e-4be3-8c25-c9b13362b298",
+      "title": "Rooftop gardens",
+      "topic": "Botany",
+      "collected_on": "2025-10-23",
+      "stage": "To revisit",
+      "words": 209,
+      "observation": "Rooftop gardens. Revisit this spot after the next seasonal change.",
+      "revision": "59bf8c9e-3705-4ea7-8059-256bf75a1653"
+    },
+    {
+      "id": "c67160cd-3746-4577-8c4b-238696d0a694",
+      "title": "Market memories",
+      "topic": "Oral history",
+      "collected_on": "2025-10-27",
+      "stage": "Filed",
+      "words": 282,
+      "observation": "Market memories. Ask which landmark helped people find their way.",
+      "revision": "65b6af9c-1417-4fd5-82b9-3fd587dac918"
+    },
+    {
+      "id": "5e02b512-183a-4120-866d-553b03128462",
+      "title": "Shop lettering",
+      "topic": "Typography",
+      "collected_on": "2025-10-31",
+      "stage": "Draft",
+      "words": 355,
+      "observation": "Shop lettering. Compare the shape of the numerals with the station signs.",
+      "revision": "f624e0bd-2f3b-4226-8b8d-f1fbf2c50b5d"
+    },
+    {
+      "id": "8f77c1ba-6ce1-4143-81bf-15776f3dbd88",
+      "title": "Brick stamps",
+      "topic": "Materials",
+      "collected_on": "2025-11-04",
+      "stage": "Filed",
+      "words": 428,
+      "observation": "Brick stamps. Look for matching surfaces on the east side.",
+      "revision": "f01f2956-d968-4aa1-8271-4d8c1d2c9073"
+    },
+    {
+      "id": "cbf3ea69-3f84-4497-8b69-ee9b9818b2c7",
+      "title": "Old footpaths",
+      "topic": "Mapping",
+      "collected_on": "2025-11-08",
+      "stage": "Reviewed",
+      "words": 501,
+      "observation": "Old footpaths. Compare the earliest map with the walking route.",
+      "revision": "ce6ae295-20ae-420e-874c-74ac725dc0a4"
+    },
+    {
+      "id": "140b79da-0680-4847-8557-2c529c62d079",
+      "title": "Dawn chorus",
+      "topic": "Sound",
+      "collected_on": "2025-11-12",
+      "stage": "To revisit",
+      "words": 574,
+      "observation": "Dawn chorus. Record a second sample from the opposite bank.",
+      "revision": "a429fc33-b7ad-48b0-81e7-071167091208"
+    },
+    {
+      "id": "0165201a-00a2-4e72-8472-6d7e9d528d6e",
+      "title": "Seed exchange",
+      "topic": "Botany",
+      "collected_on": "2025-11-16",
+      "stage": "Filed",
+      "words": 147,
+      "observation": "Seed exchange. Revisit this spot after the next seasonal change.",
+      "revision": "de837fe8-b879-4fc0-84ba-58f3f4d445bf"
+    },
+    {
+      "id": "aa24613f-a646-4dc0-83fb-10cdb65e4b2a",
+      "title": "School journeys",
+      "topic": "Oral history",
+      "collected_on": "2025-11-20",
+      "stage": "Draft",
+      "words": 220,
+      "observation": "School journeys. Ask which landmark helped people find their way.",
+      "revision": "f040cd3d-40c3-4bf6-82a6-84235bcbf6cd"
+    },
+    {
+      "id": "3b277b02-c701-4199-81eb-865e2a0e432f",
+      "title": "Bus transfers",
+      "topic": "Typography",
+      "collected_on": "2025-11-24",
+      "stage": "Filed",
+      "words": 293,
+      "observation": "Bus transfers. Compare the shape of the numerals with the station signs.",
+      "revision": "d03a0675-7e4b-42cc-8f5a-75aaac710fa3"
+    },
+    {
+      "id": "91f241ed-dd4f-4d5c-851c-ddc1c817bd1c",
+      "title": "Stone walls",
+      "topic": "Materials",
+      "collected_on": "2025-11-28",
+      "stage": "Reviewed",
+      "words": 366,
+      "observation": "Stone walls. Look for matching surfaces on the east side.",
+      "revision": "026c7c9a-2d4d-4696-8a4a-77dd801610a5"
+    },
+    {
+      "id": "03321c28-d4f1-467d-828e-9d39f1f1e1ef",
+      "title": "Water levels",
+      "topic": "Mapping",
+      "collected_on": "2025-12-02",
+      "stage": "To revisit",
+      "words": 439,
+      "observation": "Water levels. Compare the earliest map with the walking route.",
+      "revision": "38d1ebab-822b-4e73-8c6e-9c3c573a070e"
+    },
+    {
+      "id": "3c76f569-44be-4a36-8d46-bc224a353848",
+      "title": "Quiet courtyards",
+      "topic": "Sound",
+      "collected_on": "2025-12-06",
+      "stage": "Filed",
+      "words": 512,
+      "observation": "Quiet courtyards. Record a second sample from the opposite bank.",
+      "revision": "07b462f1-64dd-47d9-85e5-1cc8199ee41d"
+    },
+    {
+      "id": "c054389a-7aaa-4e33-88ef-4a300a5ab499",
+      "title": "Tree census",
+      "topic": "Botany",
+      "collected_on": "2025-12-10",
+      "stage": "Draft",
+      "words": 585,
+      "observation": "Tree census. Revisit this spot after the next seasonal change.",
+      "revision": "b05f6e94-452a-42b4-8c44-35882a6fa7e6"
+    },
+    {
+      "id": "240da797-46ee-4a84-832d-d2361bf50e2f",
+      "title": "Street games",
+      "topic": "Oral history",
+      "collected_on": "2025-12-14",
+      "stage": "Filed",
+      "words": 158,
+      "observation": "Street games. Ask which landmark helped people find their way.",
+      "revision": "c960d2cd-d61e-4910-878e-632821916cfd"
+    },
+    {
+      "id": "aab7d813-215b-4d8e-89d4-f08229a726c7",
+      "title": "Trail signs",
+      "topic": "Typography",
+      "collected_on": "2025-12-18",
+      "stage": "Reviewed",
+      "words": 231,
+      "observation": "Trail signs. Compare the shape of the numerals with the station signs.",
+      "revision": "61e6f262-bfd7-47fc-8397-2bfaede2286b"
+    },
+    {
+      "id": "b4a3dab5-10f4-471e-8086-e6c947a4a6f7",
+      "title": "Clay samples",
+      "topic": "Materials",
+      "collected_on": "2025-12-22",
+      "stage": "To revisit",
+      "words": 304,
+      "observation": "Clay samples. Look for matching surfaces on the east side.",
+      "revision": "f473f5cf-3bf2-49da-850b-e4cba07842e1"
+    },
+    {
+      "id": "fac0e530-4ea3-4516-884b-207c75f358a9",
+      "title": "Hill contours",
+      "topic": "Mapping",
+      "collected_on": "2025-12-26",
+      "stage": "Filed",
+      "words": 377,
+      "observation": "Hill contours. Compare the earliest map with the walking route.",
+      "revision": "cc205bf3-b05e-49e4-85fe-2f790633453c"
+    },
+    {
+      "id": "16b8572c-24a5-4c89-896b-246a63d2d9e0",
+      "title": "Rain recordings",
+      "topic": "Sound",
+      "collected_on": "2025-12-30",
+      "stage": "Draft",
+      "words": 450,
+      "observation": "Rain recordings. Record a second sample from the opposite bank.",
+      "revision": "f917b8f8-0ddd-446c-8720-2a664c2ff6cb"
+    },
+    {
+      "id": "d4bc3fa5-2c3f-4527-8d10-32a48ff19df8",
+      "title": "Winter buds",
+      "topic": "Botany",
+      "collected_on": "2026-01-03",
+      "stage": "Filed",
+      "words": 523,
+      "observation": "Winter buds. Revisit this spot after the next seasonal change.",
+      "revision": "0c0d04b2-88f4-4640-8e48-d7c7050d8544"
+    },
+    {
+      "id": "700708f8-a910-4aaf-8776-de26cfa03d9f",
+      "title": "Repair stories",
+      "topic": "Oral history",
+      "collected_on": "2026-01-07",
+      "stage": "Reviewed",
+      "words": 596,
+      "observation": "Repair stories. Ask which landmark helped people find their way.",
+      "revision": "74a8c30e-23a5-48ac-873a-08ea5d276839"
+    },
+    {
+      "id": "8a514377-b816-4e69-8182-1d98f4fd4c98",
+      "title": "Foundry marks",
+      "topic": "Typography",
+      "collected_on": "2026-01-11",
+      "stage": "To revisit",
+      "words": 169,
+      "observation": "Foundry marks. Compare the shape of the numerals with the station signs.",
+      "revision": "ac94044f-82f7-496d-8e2a-05ae727f91ca"
+    },
+    {
+      "id": "276997e1-eaa1-48f4-854d-d0429493ee89",
+      "title": "Window glass",
+      "topic": "Materials",
+      "collected_on": "2026-01-15",
+      "stage": "Filed",
+      "words": 242,
+      "observation": "Window glass. Look for matching surfaces on the east side.",
+      "revision": "135f7285-1f4d-4924-8ca4-1e43f18fde49"
+    }
+  ],
+  "connections": [
+    {
+      "id": "5548eeec-87f8-456f-85f5-febe09f1e393",
+      "title": "Tidal lines and Old footpaths",
+      "topic": "Mapping",
+      "noted_on": "2026-01-15",
+      "detail": "Compare **Tidal lines** with *Old footpaths*. Compare the earliest map with the walking route.",
+      "revision": "4a43d2d8-c198-43f9-81a9-df08d9f3dd01"
+    },
+    {
+      "id": "c8e22c78-3e00-43d9-887e-d58a1974b916",
+      "title": "Pier echoes and Dawn chorus",
+      "topic": "Sound",
+      "noted_on": "2026-01-06",
+      "detail": "Compare **Pier echoes** with *Dawn chorus*. Record a second sample from the opposite bank.",
+      "revision": "ebc693d5-e80c-4263-8418-9d97c188c9c2"
+    },
+    {
+      "id": "2bd98c7f-caa5-4ce7-8795-3b0ba29130c1",
+      "title": "Marsh grasses and Seed exchange",
+      "topic": "Botany",
+      "noted_on": "2025-12-28",
+      "detail": "Compare **Marsh grasses** with *Seed exchange*. Revisit this spot after the next seasonal change.",
+      "revision": "7276a45c-86e7-4236-85d4-751d71e2390f"
+    },
+    {
+      "id": "242b2935-bd76-4c8b-8855-003b0017f34d",
+      "title": "Ferry interviews and School journeys",
+      "topic": "Oral history",
+      "noted_on": "2025-12-19",
+      "detail": "Compare **Ferry interviews** with *School journeys*. Ask which landmark helped people find their way.",
+      "revision": "393fc54f-ffea-4b49-862a-c15b25ef421e"
+    },
+    {
+      "id": "1b60a2a3-3999-40d8-8dbf-6cd5b242faf7",
+      "title": "Painted numbers and Bus transfers",
+      "topic": "Typography",
+      "noted_on": "2025-12-10",
+      "detail": "Compare **Painted numbers** with *Bus transfers*. Compare the shape of the numerals with the station signs.",
+      "revision": "eb29d464-96d0-4e75-844a-b899a5213c06"
+    },
+    {
+      "id": "2f0f819e-cde0-48f2-8ce3-f19e35e61e8f",
+      "title": "Reused timber and Stone walls",
+      "topic": "Materials",
+      "noted_on": "2025-12-01",
+      "detail": "Compare **Reused timber** with *Stone walls*. Look for matching surfaces on the east side.",
+      "revision": "810ff552-44a1-4bee-8914-90e8a70e9013"
+    }
+  ]
+}

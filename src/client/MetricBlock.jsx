@@ -6,7 +6,9 @@ import RecordDetails from './RecordDetails.jsx';
 import { Button } from './primer/button.tsx';
 import './metrics.css';
 
-const format = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 });
+const rounded = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const tiny = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 3 });
+const formatMetric = value => (Math.abs(value) < .01 ? tiny : rounded).format(value);
 const percentage = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
 
 function Sparkline({ points, calculation }) {
@@ -25,7 +27,7 @@ function Sparkline({ points, calculation }) {
     }
     setCursor(left);
   }
-  const label = point => displayDate(point.day, 'date') + ' · ' + format.format(point.value);
+  const label = point => displayDate(point.day, 'date') + ' · ' + formatMetric(point.value);
   return (
     <div className="metric-history" tabIndex={0} role="group"
       aria-label="Daily values. Use arrow keys to inspect."
@@ -66,7 +68,7 @@ export default function MetricBlock({ block, view, source, revision, timeZone })
       ) : (
         <>
           <div className="metric-value">
-            <strong>{format.format(value)}</strong>
+            <strong title={String(value)}>{formatMetric(value)}</strong>
             {block.unit && <span>{block.unit}</span>}
           </div>
           {block.target && (
@@ -74,7 +76,7 @@ export default function MetricBlock({ block, view, source, revision, timeZone })
               <progress aria-label={block.title + ' progress'} max={block.target}
                 value={Math.min(block.target, Math.max(0, value))} />
               <small>{Number.isFinite(ratio) && percentage.format(ratio) + ' of '}
-                target {format.format(block.target)} {block.unit}</small>
+                target {formatMetric(block.target)} {block.unit}</small>
             </div>
           )}
           {points.length > 0 && <Sparkline points={points} calculation={block.calculation} />}

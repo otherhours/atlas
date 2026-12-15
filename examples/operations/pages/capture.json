@@ -1,0 +1,35 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "builds",
+      "type": "form",
+      "title": "Record a build",
+      "source": "builds",
+      "action": "create",
+      "fields": [
+        "release",
+        "service",
+        "built_on",
+        "duration_seconds",
+        "test_count",
+        "result"
+      ]
+    },
+    {
+      "id": "reviews",
+      "type": "form",
+      "title": "Add engineering note",
+      "source": "reviews",
+      "action": "create",
+      "fields": [
+        "title",
+        "service",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

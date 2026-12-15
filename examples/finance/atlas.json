@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "title": "Household ledger",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "schema": "public",
+      "relation": "sample_finance_accounts",
+      "fields": {
+        "id": "uuid",
+        "account": "text",
+        "institution": "text",
+        "opening_usd": "number",
+        "balance_usd": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "transactions",
+      "label": "Transactions",
+      "schema": "public",
+      "relation": "sample_finance_transactions",
+      "fields": {
+        "id": "uuid",
+        "description": "text",
+        "account": "text",
+        "posted_on": "date",
+        "category": "text",
+        "amount_usd": "number",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "description",
+        "account",
+        "posted_on",
+        "category",
+        "amount_usd"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "reviews",
+      "label": "Money notes",
+      "schema": "public",
+      "relation": "sample_finance_reviews",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "account": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "account",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "accounts",
+      "source": "accounts",
+      "select": [
+        "account",
+        "institution",
+        "opening_usd",
+        "balance_usd",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "account",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "transactions",
+      "source": "transactions",
+      "select": [
+        "description",
+        "account",
+        "posted_on",
+        "category",
+        "amount_usd",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "posted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "source": "reviews",
+      "select": [
+        "title",
+        "account",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

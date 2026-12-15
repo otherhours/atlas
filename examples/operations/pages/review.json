@@ -1,0 +1,103 @@
+{
+  "id": "review",
+  "title": "Service review",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "builds",
+    "date": "built_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Engineering notes",
+      "view": "reviews",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "services",
+      "title": "Service catalog",
+      "view": "services",
+      "related": [
+        {
+          "view": "builds",
+          "title": "Build history",
+          "field": "service",
+          "target": "service"
+        },
+        {
+          "view": "reviews",
+          "title": "Engineering notes",
+          "field": "service",
+          "target": "service"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Service catalog",
+          "fields": [
+            "service",
+            "team",
+            "runtime"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "cadence"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "service"
+      }
+    },
+    {
+      "type": "table",
+      "id": "builds",
+      "title": "Build history",
+      "view": "builds",
+      "related": [
+        {
+          "view": "services",
+          "title": "Service catalog",
+          "field": "service",
+          "target": "service"
+        },
+        {
+          "view": "reviews",
+          "title": "Engineering notes",
+          "field": "service",
+          "target": "service"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Build history",
+          "fields": [
+            "release",
+            "service",
+            "built_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "duration_seconds",
+            "test_count",
+            "result"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Count",
+        "group": "service",
+        "across": "result"
+      }
+    }
+  ]
+}

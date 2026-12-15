@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Client notebook",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "clients",
+      "label": "Clients",
+      "schema": "public",
+      "relation": "sample_crm_clients",
+      "fields": {
+        "id": "uuid",
+        "client": "text",
+        "contact": "text",
+        "sector": "text",
+        "city": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "proposals",
+      "label": "Proposals",
+      "schema": "public",
+      "relation": "sample_crm_proposals",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "client": "text",
+        "opened_on": "date",
+        "stage": "text",
+        "value_usd": "number",
+        "next_step": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "client",
+        "opened_on",
+        "stage",
+        "value_usd",
+        "next_step"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "contacts",
+      "label": "Contact history",
+      "schema": "public",
+      "relation": "sample_crm_contacts",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "client": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "client",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "clients",
+      "source": "clients",
+      "select": [
+        "client",
+        "contact",
+        "sector",
+        "city",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "client",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "proposals",
+      "source": "proposals",
+      "select": [
+        "title",
+        "client",
+        "opened_on",
+        "stage",
+        "value_usd",
+        "next_step",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "opened_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "contacts",
+      "source": "contacts",
+      "select": [
+        "title",
+        "client",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

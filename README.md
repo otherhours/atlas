@@ -21,6 +21,8 @@ ATLAS_CONFIG_DIR=examples/running npm run start:demo
 ATLAS_CONFIG_DIR=examples/studio ATLAS_DEMO_MODULES=1 npm run start:demo
 ```
 
+Choose from [eight fictional workspaces](docs/example-workspaces.md) covering personal finance, fitness, projects, CRM, media, habits, developer operations and personal knowledge. Start with `ATLAS_CONFIG_DIR=examples/finance npm run start:demo`.
+
 Studio includes seven configured pages. The optional Database Map and CI/CD modules add two specialized screens with synthetic data. [Module setup](docs/modules.md)
 
 ## Cloudflare Pages demo
@@ -107,7 +109,7 @@ The unit and request suites use synthetic data and an injected upstream. A separ
 
 ### Local browser tests
 
-`npm run test:browser` runs Chromium against the built client. Playwright starts the Demo, Running and Workspace examples on loopback ports 48137–48139. The private tests route browser requests directly to a fresh Atlas Node handler with simulated Supabase Auth and Data API responses. They cover owner access, session refresh and expiry, read-only measurement history, chart ranges and the schema snapshot. No Cloudflare deployment or Supabase credentials are required.
+`npm run test:browser` runs Chromium against the built client. Playwright starts the Demo, Running, Workspace and Studio examples on loopback ports 48137–48140. Profile tests launch temporary loopback servers on dynamic ports. The private tests route browser requests directly to a fresh Atlas Node handler with simulated Supabase Auth and Data API responses. They cover owner access, session refresh and expiry, read-only measurement history, chart ranges and the schema snapshot. No Cloudflare deployment or Supabase credentials are required.
 
 To check your own page definitions after building, point the configured workspace test at the directory containing `atlas.json` and `pages/`. This test signs in as a fixture owner and opens each page and section with generated rows. It leaves the configuration and database untouched.
 

@@ -1,0 +1,420 @@
+{
+  "projects": [
+    {
+      "id": "651cc26b-7335-455f-8575-6db70fbb56b6",
+      "project": "Harbor guide",
+      "lead": "Mara",
+      "partner": "Ferry office",
+      "deadline": "2026-01-27"
+    },
+    {
+      "id": "bc5bee48-6029-4d55-8a1b-6de9430d4f41",
+      "project": "Market signs",
+      "lead": "Sol",
+      "partner": "Growers union",
+      "deadline": "2026-02-02"
+    },
+    {
+      "id": "4a408b81-5b69-4df6-8431-9830d74b5b54",
+      "project": "Archive kiosk",
+      "lead": "Kit",
+      "partner": "History room",
+      "deadline": "2026-02-08"
+    },
+    {
+      "id": "4e35cc3a-9920-445d-8ff5-5b02f6616533",
+      "project": "Night maps",
+      "lead": "Ivo",
+      "partner": "Cycling club",
+      "deadline": "2026-02-14"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "5d6dfa50-52f4-483f-8c80-a17bcb0ae666",
+      "task": "Interview vendors",
+      "project": "Harbor guide",
+      "started_on": "2025-12-04",
+      "due_on": "2025-12-09",
+      "owner": "Mara",
+      "status": "Done",
+      "hours": 2,
+      "revision": "6bdb63f3-cdd9-4bfe-8dc4-0082f88c46ff"
+    },
+    {
+      "id": "6e8f799f-1b91-4c4f-8e89-202e2bbc07ba",
+      "task": "Interview vendors",
+      "project": "Market signs",
+      "started_on": "2025-12-07",
+      "due_on": "2025-12-12",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 9,
+      "revision": "30eb50b8-083e-4ada-81c3-187e80bd3ec7"
+    },
+    {
+      "id": "e2bcf215-2a17-455f-8c79-35dc7421fb74",
+      "task": "Interview vendors",
+      "project": "Archive kiosk",
+      "started_on": "2025-12-10",
+      "due_on": "2025-12-15",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 5,
+      "revision": "bc8dc629-31a4-4fd0-8571-e85e2a661f55"
+    },
+    {
+      "id": "69ab8408-9bba-4d0b-8acc-e9bdcb895a54",
+      "task": "Interview vendors",
+      "project": "Night maps",
+      "started_on": "2025-12-13",
+      "due_on": "2025-12-18",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 12,
+      "revision": "a4a7b8d1-c3a7-4b7b-8dfc-8a2eebd3c8bd"
+    },
+    {
+      "id": "14a66ded-970b-4951-8f32-8e233090536c",
+      "task": "Collect source files",
+      "project": "Harbor guide",
+      "started_on": "2025-12-10",
+      "due_on": "2025-12-15",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 8,
+      "revision": "106e13e9-b35c-4edd-8899-048a78e531ba"
+    },
+    {
+      "id": "019edddc-92f3-4b04-8d6c-85aa2b0d0b35",
+      "task": "Collect source files",
+      "project": "Market signs",
+      "started_on": "2025-12-13",
+      "due_on": "2025-12-18",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 4,
+      "revision": "aa661ec0-537a-4575-8911-0071ed859586"
+    },
+    {
+      "id": "cd2abb45-a1db-48c3-82c9-589fb9b8265c",
+      "task": "Collect source files",
+      "project": "Archive kiosk",
+      "started_on": "2025-12-16",
+      "due_on": "2025-12-21",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 11,
+      "revision": "1d34e17a-ce76-429a-868a-616b45b905f8"
+    },
+    {
+      "id": "aeb6512e-3e98-4cad-899b-89db2f4869b9",
+      "task": "Collect source files",
+      "project": "Night maps",
+      "started_on": "2025-12-19",
+      "due_on": "2025-12-24",
+      "owner": "Mara",
+      "status": "Done",
+      "hours": 7,
+      "revision": "0476e3a5-702f-4a54-8c23-2affd43263a0"
+    },
+    {
+      "id": "f897bca7-4d53-46f1-8405-689cb34529d7",
+      "task": "Sketch directions",
+      "project": "Harbor guide",
+      "started_on": "2025-12-16",
+      "due_on": "2025-12-21",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 3,
+      "revision": "0809bae0-b607-40c6-87c4-02b5e19d110b"
+    },
+    {
+      "id": "e4cd6204-dd67-4754-8bf6-e13db25dad4e",
+      "task": "Sketch directions",
+      "project": "Market signs",
+      "started_on": "2025-12-19",
+      "due_on": "2025-12-24",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 10,
+      "revision": "2b5b338e-a044-4a47-822d-d583f95de2e8"
+    },
+    {
+      "id": "d3b1bd3a-357c-41b4-8c42-3e018a1ca457",
+      "task": "Sketch directions",
+      "project": "Archive kiosk",
+      "started_on": "2025-12-22",
+      "due_on": "2025-12-27",
+      "owner": "Mara",
+      "status": "Done",
+      "hours": 6,
+      "revision": "7416975a-a4dc-4e4f-8fc5-0d93fd56706d"
+    },
+    {
+      "id": "7cbde8bc-e256-4d06-8ebb-5fcaf93f7ae7",
+      "task": "Sketch directions",
+      "project": "Night maps",
+      "started_on": "2025-12-25",
+      "due_on": "2025-12-30",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 2,
+      "revision": "2a1eb12a-a430-445c-8e32-a4ab8402f1a3"
+    },
+    {
+      "id": "fb35c212-c2d0-48b0-8888-14694da348a5",
+      "task": "Review prototypes",
+      "project": "Harbor guide",
+      "started_on": "2025-12-22",
+      "due_on": "2025-12-27",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 9,
+      "revision": "b91441c1-8695-48dd-8f5c-bd49ca57c04c"
+    },
+    {
+      "id": "4db26a5c-8cff-4084-83d7-92248b9ec6f6",
+      "task": "Review prototypes",
+      "project": "Market signs",
+      "started_on": "2025-12-25",
+      "due_on": "2025-12-30",
+      "owner": "Mara",
+      "status": "Done",
+      "hours": 5,
+      "revision": "4570de1b-eb73-4743-8cda-68be355d90d4"
+    },
+    {
+      "id": "c2851c9a-64b6-4637-89f4-d886a2a2dbfb",
+      "task": "Review prototypes",
+      "project": "Archive kiosk",
+      "started_on": "2025-12-28",
+      "due_on": "2026-01-02",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 12,
+      "revision": "068a7651-d8dd-4af3-8619-5824b4103c43"
+    },
+    {
+      "id": "90c098b8-ab52-4673-80e4-e3e13fab5043",
+      "task": "Review prototypes",
+      "project": "Night maps",
+      "started_on": "2025-12-31",
+      "due_on": "2026-01-05",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 8,
+      "revision": "21b3a768-2adf-40de-8e8c-dbeec43a053f"
+    },
+    {
+      "id": "ad7bf522-2d08-41f6-8b93-a2c9deecb62e",
+      "task": "Proof text",
+      "project": "Harbor guide",
+      "started_on": "2025-12-28",
+      "due_on": "2026-01-02",
+      "owner": "Mara",
+      "status": "Done",
+      "hours": 4,
+      "revision": "cd4a6011-20c7-434b-8658-bda84327ff97"
+    },
+    {
+      "id": "9c00a1b1-da3a-41f4-8740-f72bfc82b59c",
+      "task": "Proof text",
+      "project": "Market signs",
+      "started_on": "2025-12-31",
+      "due_on": "2026-01-05",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 11,
+      "revision": "67ae8226-37bd-4c87-8f39-cde9d8e5bf98"
+    },
+    {
+      "id": "8d935500-31c8-441c-85d5-96452cd516fc",
+      "task": "Proof text",
+      "project": "Archive kiosk",
+      "started_on": "2026-01-03",
+      "due_on": "2026-01-08",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 7,
+      "revision": "7d4cd644-4285-4904-8e88-f0e2c2cdab11"
+    },
+    {
+      "id": "ae63d630-447f-4da4-8ce7-c7ef69ff6b4d",
+      "task": "Proof text",
+      "project": "Night maps",
+      "started_on": "2026-01-06",
+      "due_on": "2026-01-11",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 3,
+      "revision": "3c75ee83-7be3-452f-8846-ef7aaef91ce1"
+    },
+    {
+      "id": "3a5f50f9-ae2d-4cbf-8198-c2b2e77023f1",
+      "task": "Prepare handoff",
+      "project": "Harbor guide",
+      "started_on": "2026-01-03",
+      "due_on": "2026-01-08",
+      "owner": "Sol",
+      "status": "Done",
+      "hours": 10,
+      "revision": "5047f001-367f-484e-8329-78952ed0d816"
+    },
+    {
+      "id": "96d28eca-b0a2-477a-8195-0400551cae79",
+      "task": "Prepare handoff",
+      "project": "Market signs",
+      "started_on": "2026-01-06",
+      "due_on": "2026-01-11",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 6,
+      "revision": "534bc1f0-e5a8-49ec-8cbb-5dd69046ed4b"
+    },
+    {
+      "id": "de48611a-05aa-457b-8883-6170f1495143",
+      "task": "Prepare handoff",
+      "project": "Archive kiosk",
+      "started_on": "2026-01-09",
+      "due_on": "2026-01-14",
+      "owner": "Ivo",
+      "status": "Done",
+      "hours": 2,
+      "revision": "2afe8f9a-1616-4d33-8b2c-36381ec6a861"
+    },
+    {
+      "id": "145e40b7-dbfd-49ac-82c2-1127ec638dd6",
+      "task": "Prepare handoff",
+      "project": "Night maps",
+      "started_on": "2026-01-12",
+      "due_on": "2026-01-17",
+      "owner": "Mara",
+      "status": "In progress",
+      "hours": 9,
+      "revision": "d8b8af11-8d0e-4d14-89df-fe693f2057ac"
+    },
+    {
+      "id": "d103a46d-d118-49a5-8dc3-137369151eda",
+      "task": "Check accessibility",
+      "project": "Harbor guide",
+      "started_on": "2026-01-09",
+      "due_on": "2026-01-14",
+      "owner": "Kit",
+      "status": "Done",
+      "hours": 5,
+      "revision": "e923b3a8-8ad0-45c2-8eba-ea28c97b6ea7"
+    },
+    {
+      "id": "842d3363-ee81-46a2-89c5-acd29db93ae3",
+      "task": "Check accessibility",
+      "project": "Market signs",
+      "started_on": "2026-01-12",
+      "due_on": "2026-01-17",
+      "owner": "Ivo",
+      "status": "In progress",
+      "hours": 12,
+      "revision": "a11977e7-014c-47ca-81e5-eb36c09739c2"
+    },
+    {
+      "id": "cc8b1bd3-5533-4a6e-8de4-5958bf3cb54b",
+      "task": "Check accessibility",
+      "project": "Archive kiosk",
+      "started_on": "2026-01-15",
+      "due_on": "2026-01-20",
+      "owner": "Mara",
+      "status": "In progress",
+      "hours": 8,
+      "revision": "162209fd-fb32-4d69-84be-bbbd1604f667"
+    },
+    {
+      "id": "41d93fc9-9773-45b7-821d-8707bb4ec18a",
+      "task": "Check accessibility",
+      "project": "Night maps",
+      "started_on": "2026-01-18",
+      "due_on": "2026-01-23",
+      "owner": "Sol",
+      "status": "Ready",
+      "hours": 4,
+      "revision": "f265fe6d-3ff1-4f57-8ce0-d5b935123f50"
+    },
+    {
+      "id": "c702358e-bb1e-4a6f-8d2d-4cf9c303be51",
+      "task": "Publish notes",
+      "project": "Harbor guide",
+      "started_on": "2026-01-15",
+      "due_on": "2026-01-20",
+      "owner": "Ivo",
+      "status": "In progress",
+      "hours": 11,
+      "revision": "70154626-1950-4414-84a2-fe0e835d3202"
+    },
+    {
+      "id": "03a26959-2f37-49cd-84c7-76ea5981a14a",
+      "task": "Publish notes",
+      "project": "Market signs",
+      "started_on": "2026-01-18",
+      "due_on": "2026-01-23",
+      "owner": "Mara",
+      "status": "Ready",
+      "hours": 7,
+      "revision": "67abd1ee-3e3b-4475-8c06-c50c98d44303"
+    },
+    {
+      "id": "57225cdb-b784-4563-8138-aaba43bcadfc",
+      "task": "Publish notes",
+      "project": "Archive kiosk",
+      "started_on": "2026-01-21",
+      "due_on": "2026-01-26",
+      "owner": "Sol",
+      "status": "Backlog",
+      "hours": 3,
+      "revision": "7aa3b254-b85f-4c13-8da7-82e3df6b2064"
+    },
+    {
+      "id": "ba843147-3de7-4097-8809-00d68e95348c",
+      "task": "Publish notes",
+      "project": "Night maps",
+      "started_on": "2026-01-24",
+      "due_on": "2026-01-29",
+      "owner": "Kit",
+      "status": "Backlog",
+      "hours": 10,
+      "revision": "dccdd1d3-4310-4802-8f03-225508212404"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "9be7679c-082a-4742-8d8a-6502f9b7c10c",
+      "title": "Folded format",
+      "project": "Harbor guide",
+      "noted_on": "2026-01-13",
+      "detail": "Keep the map legible on one folded sheet.",
+      "revision": "053d7d42-044e-4b48-8989-05b1ebbd8749"
+    },
+    {
+      "id": "ef5ccbf7-d27d-4041-8599-133d9ba15fad",
+      "title": "Use removable panels",
+      "project": "Market signs",
+      "noted_on": "2026-01-06",
+      "detail": "Seasonal prices change weekly.",
+      "revision": "c1d53fc2-559f-48d6-8dd5-fdb94fb8844a"
+    },
+    {
+      "id": "3ccfe6e2-b4d6-4a69-85a5-fe35d75b2578",
+      "title": "Audio first",
+      "project": "Archive kiosk",
+      "noted_on": "2025-12-30",
+      "detail": "The landing screen should offer audio before animation.",
+      "revision": "deb5f131-5612-44df-865a-f2c5c8366215"
+    },
+    {
+      "id": "5d0dbe47-6261-46bc-8694-390755a2d8ab",
+      "title": "Reflective keys",
+      "project": "Night maps",
+      "noted_on": "2025-12-23",
+      "detail": "Add a reflective border around trail numbers.",
+      "revision": "946c9081-d8e5-449e-8e29-3699fe7b0533"
+    }
+  ]
+}

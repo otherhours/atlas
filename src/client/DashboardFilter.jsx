@@ -65,15 +65,15 @@ function FilteredView({ filter, manifest, revision, versions, children }) {
         {fieldLabel(filter.category)}
         <Select value={category === undefined ? '' : JSON.stringify(category)}
           onChange={event => choose(event.target.value ? JSON.parse(event.target.value) : undefined)}>
-          <option value="">All categories</option>
+          <option value="">All</option>
           {options.map(value => <option key={JSON.stringify(value)} value={JSON.stringify(value)}>
             {value ?? 'Uncategorized'}
           </option>)}
         </Select>
       </label>}
       {filter.date && <>
-        <label className="primer-field">{fieldLabel(filter.date)} from
-          <Input type="date" value={from} onChange={event => setFrom(event.target.value)} />
+        <label className="primer-field">From
+          <Input type="date" aria-label={fieldLabel(filter.date) + ' from'} value={from} onChange={event => setFrom(event.target.value)} />
         </label>
         <label className="primer-field">Through
           <Input type="date" value={until} aria-invalid={!!reversed} onChange={event => setUntil(event.target.value)} />

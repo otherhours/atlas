@@ -1,0 +1,117 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "routes",
+      "title": "Routes",
+      "view": "routes",
+      "related": [
+        {
+          "view": "runs",
+          "title": "Training log",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "observations",
+          "title": "Field notes",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Routes",
+          "fields": [
+            "route",
+            "terrain",
+            "distance_km"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "ascent_m"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "runs",
+      "title": "Training log",
+      "view": "runs",
+      "related": [
+        {
+          "view": "routes",
+          "title": "Routes",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "observations",
+          "title": "Field notes",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Training log",
+          "fields": [
+            "session",
+            "route",
+            "ran_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "distance_km",
+            "minutes",
+            "effort"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "observations",
+      "title": "Field notes",
+      "view": "observations",
+      "related": [
+        {
+          "view": "routes",
+          "title": "Routes",
+          "field": "route",
+          "target": "route"
+        },
+        {
+          "view": "runs",
+          "title": "Training log",
+          "field": "route",
+          "target": "route"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Field notes",
+          "fields": [
+            "title",
+            "route",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

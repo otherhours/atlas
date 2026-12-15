@@ -1,0 +1,36 @@
+{
+  "id": "capture",
+  "title": "Capture",
+  "layout": "capture",
+  "blocks": [
+    {
+      "id": "tasks",
+      "type": "form",
+      "title": "Create task",
+      "source": "tasks",
+      "action": "create",
+      "fields": [
+        "task",
+        "project",
+        "started_on",
+        "due_on",
+        "owner",
+        "status",
+        "hours"
+      ]
+    },
+    {
+      "id": "decisions",
+      "type": "form",
+      "title": "Record decision",
+      "source": "decisions",
+      "action": "create",
+      "fields": [
+        "title",
+        "project",
+        "noted_on",
+        "detail"
+      ]
+    }
+  ]
+}

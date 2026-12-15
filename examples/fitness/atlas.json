@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Trail journal",
+  "timezone": "America/Denver",
+  "home": "home",
+  "sources": [
+    {
+      "id": "routes",
+      "label": "Routes",
+      "schema": "public",
+      "relation": "sample_fitness_routes",
+      "fields": {
+        "id": "uuid",
+        "route": "text",
+        "terrain": "text",
+        "distance_km": "number",
+        "ascent_m": "number"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "runs",
+      "label": "Training log",
+      "schema": "public",
+      "relation": "sample_fitness_runs",
+      "fields": {
+        "id": "uuid",
+        "session": "text",
+        "route": "text",
+        "ran_on": "date",
+        "distance_km": "number",
+        "minutes": "number",
+        "effort": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "session",
+        "route",
+        "ran_on",
+        "distance_km",
+        "minutes",
+        "effort"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "observations",
+      "label": "Field notes",
+      "schema": "public",
+      "relation": "sample_fitness_observations",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "route": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "route",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "routes",
+      "source": "routes",
+      "select": [
+        "route",
+        "terrain",
+        "distance_km",
+        "ascent_m",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "route",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "source": "runs",
+      "select": [
+        "session",
+        "route",
+        "ran_on",
+        "distance_km",
+        "minutes",
+        "effort",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "ran_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "observations",
+      "source": "observations",
+      "select": [
+        "title",
+        "route",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

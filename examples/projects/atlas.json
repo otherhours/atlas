@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "title": "City design office",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "projects",
+      "label": "Project briefs",
+      "schema": "public",
+      "relation": "sample_projects_projects",
+      "fields": {
+        "id": "uuid",
+        "project": "text",
+        "lead": "text",
+        "partner": "text",
+        "deadline": "date"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "tasks",
+      "label": "Project board",
+      "schema": "public",
+      "relation": "sample_projects_tasks",
+      "fields": {
+        "id": "uuid",
+        "task": "text",
+        "project": "text",
+        "started_on": "date",
+        "due_on": "date",
+        "owner": "text",
+        "status": "text",
+        "hours": "number",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "task",
+        "project",
+        "started_on",
+        "due_on",
+        "owner",
+        "status",
+        "hours"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "decisions",
+      "label": "Decision history",
+      "schema": "public",
+      "relation": "sample_projects_decisions",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "project": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "project",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "projects",
+      "source": "projects",
+      "select": [
+        "project",
+        "lead",
+        "partner",
+        "deadline",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "deadline",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "source": "tasks",
+      "select": [
+        "task",
+        "project",
+        "started_on",
+        "due_on",
+        "owner",
+        "status",
+        "hours",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "started_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "source": "decisions",
+      "select": [
+        "title",
+        "project",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}
