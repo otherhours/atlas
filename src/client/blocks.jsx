@@ -1,3 +1,4 @@
+import BulkEditor from './BulkEditor.jsx';
 import { rowKey } from '../server/query.mjs';
 import { editableFields, guardedRow as hasRevision, sameRecord } from './mutations.js';
 import { navigateTable } from './tableKeyboard.js';
@@ -163,6 +164,9 @@ export function TableBlock({
   const [offsets, setOffsets] = useState([0]);
   const offset = offsets.at(-1);
   const [editor, setEditor] = useState(null);
+  const [checked, setChecked] = useState(null);
+  const [targets, setTargets] = useState(null);
+  const selectButton = useRef(null);
   const [announcement, setAnnouncement] = useState('');
   const identity = source.identity || [];
   const guarded =
@@ -268,6 +272,15 @@ export function TableBlock({
   const more = full ? offset + PAGE_SIZE < matches.length : result.more;
   const selectedIndex = pageRows.findIndex((item) => item.row === selected);
   const guardedRow = row => guarded && hasRevision(source, row);
+  const selectable = checked ? pageRows.map(item => item.row).filter(guardedRow) : [];
+  const selectedRows = selectable.filter(row => checked.has(rowKey(source, row)));
+  function toggleRow(row) {
+    const key = rowKey(source, row);
+    const next = new Set(selectedRows.map(item => rowKey(source, item)));
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setChecked(next);
+  }
   function sortColumn(name) {
     setSort((current) =>
       current?.name !== name
@@ -338,6 +351,15 @@ export function TableBlock({
                     : rows.length +
                       (rows.length === 1 ? ' record' : ' records'))}
           </span>
+          {(writable.some(name => columns.includes(name)) || canDelete || checked) && (
+            <Button ref={selectButton} size="small" variant={checked ? 'secondary' : 'outline'}
+              aria-pressed={!!checked} onClick={() => {
+                setChecked(checked ? null : new Set());
+                setAnnouncement('');
+              }}>
+              {checked ? 'Exit selection' : 'Select rows'}
+            </Button>
+          )}
           {adaptive && (
             <NarrowTableTools
               title={block.title}
@@ -396,6 +418,35 @@ export function TableBlock({
           }}
         />
       </div>
+      {checked && (
+        <div className="primer-toolbar batch-toolbar">
+          <label>
+            <input type="checkbox" disabled={!selectable.length}
+              checked={!!selectable.length && selectedRows.length === selectable.length}
+              ref={node => { if (node) node.indeterminate = selectedRows.length > 0 && selectedRows.length < selectable.length; }}
+              onChange={event => setChecked(new Set(event.target.checked
+                ? selectable.map(row => rowKey(source, row)) : []))} />
+            Select page
+          </label>
+          <span role="status">{selectedRows.length} selected on this page</span>
+          <Button size="small" disabled={!selectedRows.length || !(canDelete || writable.some(name => columns.includes(name)))} onClick={() => setTargets(selectedRows)}>
+            Bulk actions
+          </Button>
+        </div>
+      )}
+      {targets && (
+        <BulkEditor targets={targets} columns={columns} fields={writable.filter(name => columns.includes(name))}
+          source={source} timeZone={timeZone}
+          onClose={(changed, deleted) => {
+            setTargets(null);
+            if (changed) {
+              setChecked(null);
+              if (deleted && offset && targets.length === pageRows.length) setOffsets([0]);
+              onSave(source.id);
+              selectButton.current?.focus();
+            }
+          }} />
+      )}
       {!identity.length && (
         <p className="table-note">
           Read-only view without a unique key. Changes to the source can shift
@@ -544,18 +595,23 @@ export function TableBlock({
                   <tr
                     role="row"
                     key={guardedRow(row) ? rowKey(source, row) : index}
+                    className={selectedRows.includes(row) ? 'row-selected' : undefined}
                     onClick={(e) => {
                       if (
-                        e.target.closest('button') ||
+                        e.target.closest('button, input, label') ||
                         window.getSelection()?.toString()
                       )
                         return;
+                      if (checked) {
+                        if (guardedRow(row)) toggleRow(row);
+                        return;
+                      }
                       e.currentTarget.querySelector('.record-open')?.focus();
                       setSelected(row);
                     }}
                   >
                     {columns.map((name, i) => {
-                      const editable = guardedRow(row) && writable.includes(name);
+                      const editable = !checked && guardedRow(row) && writable.includes(name);
                       const edit = anchor => openEditor(row, 'update', { name, anchor, title });
                       return (
                         <td
@@ -608,7 +664,13 @@ export function TableBlock({
                       );
                     })}
                     <td role="cell" className="row-actions">
-                      {guardedRow(row) && (
+                      {checked ? (
+                        <label className="batch-check">
+                          <input type="checkbox" aria-label={'Select ' + title}
+                            disabled={!guardedRow(row)} checked={selectedRows.includes(row)}
+                            onChange={() => toggleRow(row)} />
+                        </label>
+                      ) : guardedRow(row) && (
                         <>
                           {canEdit && (
                             <Button
@@ -664,7 +726,7 @@ export function TableBlock({
           timeZone={timeZone}
           onClose={() => setSelected(null)}
           onEdit={
-            canEdit && guardedRow(selected)
+            !checked && canEdit && guardedRow(selected)
               ? () => openEditor(selected, 'update')
               : undefined
           }

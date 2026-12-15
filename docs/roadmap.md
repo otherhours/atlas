@@ -15,12 +15,13 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - Keyboard cell navigation and focus restoration after record inspection.
 - Reused date and number formatters during search. In local headless Chromium, four queries on 5,000 synthetic transactions took 248–269 ms before and 42–49 ms after, measured from input through two animation frames. These are local observations. The large-view browser test checks matching counts and partial-result labels without a timing threshold.
 - Inline editing by pencil and F2 with per-record revision checks, draft review and focus restoration. Tested a lost response after a committed update.
+- Page-scoped multi-row selection, update and delete previews, sequential revision-checked writes and a per-record outcome report.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit and research comparable workflows in Airtable, Retool, Metabase, Linear, Notion and Supabase Studio. Record decisions and gaps.
 2. Continue profiling large views as new interactions land.
-3. Multi-row selection, bulk operations and CSV preview/import. Preserve per-record identity and revision checks. Distinguish confirmed, failed, uncertain and unattempted writes. Never retry uncertain writes automatically.
+3. CSV preview/import. Preserve per-record identity and revision checks. Distinguish confirmed, failed, uncertain and unattempted writes. Never retry uncertain writes automatically.
 4. Add boards, calendars, timelines, galleries, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
 5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
 6. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.

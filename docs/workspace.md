@@ -108,3 +108,11 @@ Tab to the table region and press an arrow key to enter the first cell. The arro
 In a writable table such as People, hover over a value and select its pencil, or focus the cell and press F2. Touch screens show the pencils directly. Confirm the record name and column, change the value, and choose Save. Enter submits a single-line input. Escape cancels. Use the row’s Edit record action to change several fields together.
 
 Atlas sends just the changed field with the original identity and revision. If another edit wins or the response is lost, **Refresh record** checks the original page before offering another save. Compare the current value with your draft. If the record moved out of the page, close the editor and locate it again. A lost response may mean the write already succeeded.
+
+## Update or delete several records
+
+Choose **Select rows** on a writable table. Check individual records or use **Select page** for all eligible rows on the displayed page. Even with the wider search scope, only selected records on the current page participate. Check the count after searching, sorting or changing pages.
+
+Choose **Bulk actions**, pick a field and enter its new value, or choose **Delete records** if enabled. **Review changes** lists the frozen targets with their identifiers and, for updates, the current values. Confirm the action and record count to begin. Deletion cannot be undone.
+
+Atlas sends one guarded request at a time. **Stop after current record** leaves the in-flight request running and skips the rest. The first conflict, failure or uncertain response also stops the operation. Earlier changes remain saved. Check the per-record results before choosing **Done** to reload the table. If a result is unconfirmed, look up the record before attempting another change.

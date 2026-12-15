@@ -468,3 +468,51 @@ dialog.primer-dialog.cell-editor::backdrop { opacity: 0.08; }
   white-space: nowrap;
   overflow: hidden;
 }
+
+.batch-toolbar {
+  margin-block-end: var(--primer-control-gap);
+  padding: var(--primer-control-gap);
+  border-radius: var(--primer-control-radius);
+  background: var(--primer-color-background-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+
+.batch-check,
+.batch-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: var(--primer-control-gap);
+  min-width: var(--primer-control-min-height);
+  min-height: var(--primer-control-min-height);
+  cursor: pointer;
+}
+
+.batch-check input,
+.batch-toolbar input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primer-color-focus);
+}
+
+.batch-toolbar button { margin-inline-start: auto; }
+.table-scroll tbody tr.row-selected { background: var(--primer-color-background-strong); }
+.bulk-editor .batch-list {
+  margin: 0;
+  padding: 0;
+  max-height: 45dvh;
+  overflow: auto;
+  list-style: none;
+}
+
+.batch-list li {
+  display: grid;
+  gap: var(--primer-control-stack-gap);
+  padding-block: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  overflow-wrap: anywhere;
+}
+
+.batch-list small { color: var(--primer-color-text-subdued); }
