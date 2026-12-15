@@ -68,3 +68,9 @@ The UTF-8 file uses source field names and raw values, so timestamps retain thei
 In **Filter**, add a condition for each comparison. Choose **All conditions** when every comparison must match, or **Any condition** when one is enough. **Add group** nests a separate choice inside the current one. For example, on the Data page, set Status to equal Open, then add a group where Task contains either “paper” or “cover”. Leave the outer choice on All and the inner choice on Any.
 
 Groups can be three levels deep including the root. Blank inputs stay inactive. Choose **Is empty** to match a missing value. **Views** saves the conditions and scope together. Search further narrows the matching records.
+
+## Calculate and group matching records
+
+Under **Columns**, choose **Calculate** to count rows or find a numeric column’s sum, average, minimum or maximum. Choose **Group by** to break the result down by a visible field. For example, sum Amount (USD) by Category in Transactions. Groups appear in the order their first record appears. Search, filters and scope apply before calculation.
+
+Count includes every matching row. Numeric operations skip missing values and show a dash when a group has no numeric values. Results use browser floating-point arithmetic and display up to 15 significant digits. Hiding a field used by the calculation clears it. Save a view to recall the calculation together with the filters.

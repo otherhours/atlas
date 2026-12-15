@@ -1,3 +1,4 @@
+import { SummaryControls } from './GroupSummary.jsx';
 import { downloadView } from './csv.js';
 import React, { useId, useRef, useState } from 'react';
 import FilterGroup from './FilterGroup.jsx';
@@ -184,6 +185,8 @@ export function TableTools({
                     onChange={(e) =>
                       setConfig({
                         ...config,
+                        ...(!e.target.checked && (key === config.group || key === config.measure)
+                          ? { calculation: '', group: '', measure: '' } : {}),
                         hidden: columns.filter((k) =>
                           k === key ? !e.target.checked : !visible.includes(k),
                         ),
@@ -193,6 +196,7 @@ export function TableTools({
                   {fieldLabel(key)}
                 </label>
               ))}
+              <SummaryControls columns={visible} fields={source.fields} config={config} setConfig={setConfig} />
               <div className="table-display primer-toolbar">
                 <label>
                   <input

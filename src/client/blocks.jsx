@@ -1,3 +1,4 @@
+import GroupSummary from './GroupSummary.jsx';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
@@ -417,6 +418,8 @@ export function TableBlock({
           <Icon name="close" size={13} />
         </Button>
       )}
+      <GroupSummary matches={matches} config={config} columns={columns} fields={source.fields}
+        timeZone={timeZone} full={full} partial={full && result.more} />
       <span className="atlas-a11y" id={scopeId}>
         {full
           ? 'Search and sorting apply to all loaded rows.'

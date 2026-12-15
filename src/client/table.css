@@ -365,3 +365,41 @@
 .filter-group > .primer-field {
   width: fit-content;
 }
+
+.summary-controls {
+  width: 100%;
+  border-top: 1px solid var(--primer-color-border-subdued);
+  padding-top: var(--primer-control-gap);
+}
+
+.group-summary {
+  background: var(--primer-color-background-subdued);
+  padding: var(--primer-control-padding-inline);
+  margin-block-end: var(--primer-control-gap);
+  border-radius: var(--primer-control-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.group-summary header,
+.group-summary dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--primer-control-gap);
+  overflow-wrap: anywhere;
+}
+
+.group-summary dl,
+.group-summary dd { margin: 0; }
+
+.group-summary dl > div {
+  padding-top: var(--primer-control-gap);
+  margin-top: var(--primer-control-gap);
+  border-top: 1px solid var(--primer-color-border-subdued);
+}
+
+.group-summary small {
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+}
