@@ -4,6 +4,8 @@ Atlas is a configurable visual workspace for Supabase. Run the app on Cloudflare
 
 [Report a security issue privately](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
 
+[Workspace guide](docs/workspace.md) · [Eight examples](docs/example-workspaces.md) · [Screenshots and architecture](docs/workspace-review.md) · [Roadmap](docs/roadmap.md)
+
 ## Run the demo
 
 Use Node 24.15 or later in the Node 24 LTS line. The downloadable archive includes the production client, so you can start it immediately with `npm run start:demo`. To build from a source checkout:
