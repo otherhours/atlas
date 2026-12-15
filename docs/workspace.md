@@ -98,3 +98,7 @@ Each link compares one local field with a field of the same type in another conf
 Open **Uncoated sample sheets** in Transactions, choose **Show Account**, then **Print fund**. Use Left and Right to step through loaded matches. Escape returns to the transaction. Related drawers are read-only. To follow the relationship in reverse, open Accounts and choose **Show Transactions** on a record.
 
 Atlas reads the target view on demand using the existing session and view limits. Each request returns up to 100 rows. The browser checks up to five batches per action and pauses sooner on a match. **Check more rows** continues the scan. Only the matching records appear in the drawer, but the browser receives the permitted projection for each scanned row. A link does not grant access or enforce row permissions.
+
+## Navigate a table by keyboard
+
+Tab to the table region and press an arrow key to enter the first cell. The arrow keys move between values on the displayed page. Home and End move to the first and last columns. Hold Control with Home or End to reach the first or last value on the page. Enter opens the current record. Escape closes details and returns to the cell. Press Escape again to focus the table region.

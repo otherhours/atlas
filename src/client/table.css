@@ -403,3 +403,9 @@
   color: var(--primer-color-text-subdued);
   font-size: var(--primer-control-meta-size);
 }
+
+.table-scroll td[data-field]:focus-visible {
+  outline: var(--primer-focus-ring-width) solid var(--primer-color-focus);
+  outline-offset: calc(-1 * var(--primer-focus-ring-width));
+  scroll-margin-block-start: var(--primer-control-min-height);
+}

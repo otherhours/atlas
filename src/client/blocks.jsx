@@ -1,3 +1,4 @@
+import { navigateTable } from './tableKeyboard.js';
 import GroupSummary from './GroupSummary.jsx';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
@@ -196,6 +197,7 @@ export function TableBlock({
   const [sort, setSort] = useState(null);
   const [selected, setSelected] = useState(null);
   const scopeId = useId();
+  const keyboardId = useId();
   const panel = useRef(null);
   const returnFocus = useRef(null);
   const visibleFields = view.select.filter(
@@ -426,6 +428,9 @@ export function TableBlock({
           ? 'Search and sorting apply to all loaded rows.'
           : 'Search and column sorting apply to the records on this page.'}
       </span>
+      <span className="atlas-a11y" id={keyboardId}>
+        Use arrow keys to move between values. Enter opens details. Escape returns to the table.
+      </span>
       {!result.rows?.length ? (
         <DataState result={result} />
       ) : matches.length === 0 ? (
@@ -456,6 +461,8 @@ export function TableBlock({
             (config.wrap ? ' full-text' : '')
           }
           tabIndex="0"
+          onKeyDown={navigateTable}
+          aria-describedby={keyboardId}
           role="region"
           aria-label={block.title}
         >
@@ -554,6 +561,7 @@ export function TableBlock({
                       <td
                         key={name}
                         role="cell"
+                        tabIndex={-1}
                         data-field={fieldLabel(name)}
                         data-align={kinds[i] === 'numeric' ? 'end' : undefined}
                         data-unit={
