@@ -1,3 +1,5 @@
+import { rowKey } from '../server/query.mjs';
+import { editableFields, guardedRow as hasRevision, sameRecord } from './mutations.js';
 import { navigateTable } from './tableKeyboard.js';
 import GroupSummary from './GroupSummary.jsx';
 import { Button } from './primer/button.tsx';
@@ -169,15 +171,8 @@ export function TableBlock({
     [...identity, source.versionField].every((name) =>
       view.select.includes(name),
     );
-  const canEdit =
-    guarded &&
-    source.permissions.includes('update') &&
-    source.writable.some(
-      (name) =>
-        view.select.includes(name) &&
-        !identity.includes(name) &&
-        name !== source.versionField,
-    );
+  const writable = guarded && source.permissions.includes('update') ? editableFields(source, view) : [];
+  const canEdit = writable.length > 0;
   const canDelete = guarded && source.permissions.includes('delete');
   const pref = scope + ':table:' + view.id + ':' + view.select.join(',');
   const [config, setConfig] = usePreference(pref + ':columns', {});
@@ -272,8 +267,7 @@ export function TableBlock({
   const pageRows = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
   const more = full ? offset + PAGE_SIZE < matches.length : result.more;
   const selectedIndex = pageRows.findIndex((item) => item.row === selected);
-  const guardedRow = (row) =>
-    [...identity, source.versionField].every((name) => row[name] != null);
+  const guardedRow = row => guarded && hasRevision(source, row);
   function sortColumn(name) {
     setSort((current) =>
       current?.name !== name
@@ -283,13 +277,13 @@ export function TableBlock({
           : null,
     );
   }
-  function openEditor(row, operation) {
+  function openEditor(row, operation, cell) {
     setSelected(null);
     setAnnouncement('');
     const pageStart = full
       ? Math.floor(result.rows.indexOf(row) / PAGE_SIZE) * PAGE_SIZE
       : offset;
-    setEditor({ row, operation, offset: pageStart, fromDetails: !!selected });
+    setEditor({ row, operation, cell, offset: pageStart, fromDetails: !!selected });
   }
   // Refresh replaces the rows, including the element that opened the editor.
   function closeEditor() {
@@ -306,10 +300,11 @@ export function TableBlock({
     returnFocus.current = null;
     if (document.activeElement !== document.body) return;
     const index = pageRows.findIndex(({ row }) =>
-      identity.every((name) => row[name] === target.row[name]),
+      sameRecord(source, row, target.row),
     );
     const triggers = panel.current.querySelectorAll('.record-open');
     const surviving = triggers[index];
+    const cell = target.cell && surviving?.closest('tr')?.cells[columns.indexOf(target.cell.name)];
     const opener =
       !target.fromDetails &&
       surviving?.parentElement.querySelector(
@@ -317,12 +312,13 @@ export function TableBlock({
       );
     const nearest = triggers[Math.min(target.index, triggers.length - 1)];
     (
+      cell ||
       opener ||
       surviving ||
       nearest ||
       panel.current.querySelector('input')
     )?.focus();
-  }, [result.rows, result.loading, pageRows, identity]);
+  }, [result.rows, result.loading, pageRows, source, columns]);
   return (
     <section className="panel table-panel" ref={panel}>
       <div className="atlas-record-tools primer-toolbar">
@@ -430,6 +426,7 @@ export function TableBlock({
       </span>
       <span className="atlas-a11y" id={keyboardId}>
         Use arrow keys to move between values. Enter opens details. Escape returns to the table.
+        {canEdit && ' Press F2 to edit a writable cell.'}
       </span>
       {!result.rows?.length ? (
         <DataState result={result} />
@@ -546,7 +543,7 @@ export function TableBlock({
                 return (
                   <tr
                     role="row"
-                    key={index}
+                    key={guardedRow(row) ? rowKey(source, row) : index}
                     onClick={(e) => {
                       if (
                         e.target.closest('button') ||
@@ -557,37 +554,59 @@ export function TableBlock({
                       setSelected(row);
                     }}
                   >
-                    {columns.map((name, i) => (
-                      <td
-                        key={name}
-                        role="cell"
-                        tabIndex={-1}
-                        data-field={fieldLabel(name)}
-                        data-align={kinds[i] === 'numeric' ? 'end' : undefined}
-                        data-unit={
-                          i === summary
-                            ? name
-                                .match(/_(usd|eur|gbp|cad)$/i)?.[1]
-                                .toUpperCase()
-                            : undefined
-                        }
-                        className={
-                          kinds[i] +
-                          (i === primary
-                            ? ' primary-field'
-                            : i === summary
-                              ? ' summary-field'
-                              : ' detail-field')
-                        }
-                      >
-                        <CellValue
-                          kind={kinds[i]}
-                          value={row[name]}
-                          type={source.fields[name]}
-                          timeZone={timeZone}
-                        />
-                      </td>
-                    ))}
+                    {columns.map((name, i) => {
+                      const editable = guardedRow(row) && writable.includes(name);
+                      const edit = anchor => openEditor(row, 'update', { name, anchor, title });
+                      return (
+                        <td
+                          key={name}
+                          role="cell"
+                          tabIndex={-1}
+                          aria-keyshortcuts={editable ? 'F2' : undefined}
+                          onKeyDown={editable ? event => {
+                            if (event.key !== 'F2' || event.repeat) return;
+                            event.preventDefault();
+                            edit(event.currentTarget);
+                          } : undefined}
+                          data-field={fieldLabel(name)}
+                          data-align={kinds[i] === 'numeric' ? 'end' : undefined}
+                          data-unit={
+                            i === summary
+                              ? name
+                                  .match(/_(usd|eur|gbp|cad)$/i)?.[1]
+                                  .toUpperCase()
+                              : undefined
+                          }
+                          className={
+                            kinds[i] +
+                            (i === primary
+                              ? ' primary-field'
+                              : i === summary
+                                ? ' summary-field'
+                                : ' detail-field')
+                          }
+                        >
+                          <CellValue
+                            kind={kinds[i]}
+                            value={row[name]}
+                            type={source.fields[name]}
+                            timeZone={timeZone}
+                          />
+                          {editable && (
+                            <button
+                              type="button"
+                              tabIndex={-1}
+                              className="edit-cell"
+                              aria-label={'Edit ' + fieldLabel(name) + ' for ' + title}
+                              title={'Edit ' + fieldLabel(name) + ' (F2)'}
+                              onClick={event => edit(event.currentTarget.closest('td'))}
+                            >
+                              <Icon name="edit" size={14} />
+                            </button>
+                          )}
+                        </td>
+                      );
+                    })}
                     <td role="cell" className="row-actions">
                       {guardedRow(row) && (
                         <>
@@ -705,6 +724,7 @@ export function TableBlock({
       )}
       {editor && (
         <RecordEditor
+          cell={editor.cell}
           operation={editor.operation}
           initial={editor.row}
           source={source}

@@ -35,6 +35,15 @@ export function timestampParts(value) {
   return [Date.parse(value), micros];
 }
 
+export function rowKey(source, record) {
+  return JSON.stringify(source.identity.map(key => {
+    const value = record[key];
+    if (source.fields[key] === 'uuid') return value.toLowerCase();
+    if (source.fields[key] === 'timestamp') return timestampParts(value);
+    return value;
+  }));
+}
+
 export function compareValues(type, left, right) {
   if (type === 'timestamp') {
     const [leftTime, leftMicros] = timestampParts(left);

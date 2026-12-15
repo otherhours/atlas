@@ -102,3 +102,9 @@ Atlas reads the target view on demand using the existing session and view limits
 ## Navigate a table by keyboard
 
 Tab to the table region and press an arrow key to enter the first cell. The arrow keys move between values on the displayed page. Home and End move to the first and last columns. Hold Control with Home or End to reach the first or last value on the page. Enter opens the current record. Escape closes details and returns to the cell. Press Escape again to focus the table region.
+
+## Edit a cell
+
+In a writable table such as People, hover over a value and select its pencil, or focus the cell and press F2. Touch screens show the pencils directly. Confirm the record name and column, change the value, and choose Save. Enter submits a single-line input. Escape cancels. Use the row’s Edit record action to change several fields together.
+
+Atlas sends just the changed field with the original identity and revision. If another edit wins or the response is lost, **Refresh record** checks the original page before offering another save. Compare the current value with your draft. If the record moved out of the page, close the editor and locate it again. A lost response may mean the write already succeeded.
