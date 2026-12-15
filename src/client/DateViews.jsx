@@ -57,10 +57,11 @@ function MonthGrid({ model, heatmap }) {
                 '--heat': Math.ceil(count / max * 4) * 10 + '%' }}
               aria-current={date === now ? 'date' : undefined}
               aria-pressed={day === i + 1}
-              aria-label={displayDate(date, 'date') + ' · ' + count + (count === 1 ? ' record' : ' records')}
               onClick={() => change(month, day === i + 1 ? undefined : i + 1)}>
-              {i + 1}
-              {count > 0 && <strong>{count}</strong>}
+              <span aria-hidden="true">{i + 1}</span>
+              <span className="atlas-a11y">{displayDate(date, 'date')} · </span>
+              {count > 0 ? <strong>{count}</strong> : <span className="atlas-a11y">0</span>}
+              <span className="atlas-a11y">{count === 1 ? ' record' : ' records'}</span>
             </button>
           );
         })}
@@ -127,7 +128,8 @@ export default function DateViews({ model, options, fields, timeZone, open, name
           const text = displayValue(row[title], fields[title], timeZone);
           return (
             <button type="button" className="record-open" key={index}
-              aria-label={'View details for ' + text} onClick={() => open(row)}>
+              aria-haspopup="dialog" onClick={() => open(row)}>
+              <span className="atlas-a11y">View details for </span>
               <span className="date-record">
                 <strong>{text}</strong>
                 <span>{displayValue(row[start], fields[start], timeZone)}

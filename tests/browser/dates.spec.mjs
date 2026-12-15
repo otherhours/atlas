@@ -37,10 +37,10 @@ test('phone calendar drills into a workspace day, handles missing dates and jump
   await page.keyboard.press('Enter');
   await expect(day).toHaveAttribute('aria-pressed', 'true');
   await expect(view.locator('.record-open').first()).toContainText('Morning proofs');
-  await button('View details for Evening proofs').click();
+  await view.getByRole('button', { name: /^View details for Evening proofs .*Feb 29, 2024/ }).click();
   await expect(page.getByRole('dialog')).toContainText('Feb 29, 2024');
   await page.keyboard.press('Escape');
-  await expect(button('View details for Evening proofs')).toBeFocused();
+  await expect(view.getByRole('button', { name: /^View details for Evening proofs .*Feb 29, 2024/ })).toBeFocused();
   await button('Missing or invalid dates (1)').click();
   await expect(view.locator('.record-open')).toHaveCount(1);
   await expect(view).toContainText('Unscheduled');

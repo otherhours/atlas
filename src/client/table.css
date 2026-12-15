@@ -169,7 +169,7 @@
   background: var(--primer-color-background-subdued);
 }
 
-.table-scroll th:not(:last-child) { min-width: calc(2 * var(--primer-control-min-height)); }
+.table-scroll th:not(:last-child) { padding-inline-end: 24px; min-width: calc(2 * var(--primer-control-min-height)); }
 .table-scroll th:is(.text, .calendar) { min-width: calc(3 * var(--primer-control-min-height)); }
 .table-scroll .sized-table th { min-width: 0; }
 .table-scroll .record-sort { max-width: 100%; text-align: inherit; }
@@ -180,7 +180,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-end: 0;
-  min-width: var(--primer-control-padding-inline);
+  min-width: 24px;
   cursor: col-resize;
   touch-action: none;
 }
