@@ -32,7 +32,11 @@ The live client uses a six-digit authenticator code. Every protected route requi
 
 **Recovery.** If the authenticator is lost, use the backup first. Otherwise verify the account through a trusted administrative channel, retire the lost factor and revoke affected sessions via Supabase Auth. Enroll again through the MFA-capable client. The restrictive policy can stay enabled during re-enrollment. Keep the owner and MFA policies in place and avoid rolling back to an older client that cannot challenge for MFA.
 
-**Session behavior.** Provisional credentials and authenticator setup material remain in memory for up to five minutes. Verified sessions use tab-scoped session storage. Atlas clears local access after 30 minutes of inactivity or 12 hours total, including on return from a suspended tab. These limits operate in the browser. Configure server-side limits separately where supported. A failed remote sign-out displays a warning. Previously issued access tokens may remain valid until expiry.
+**Session limits.** Provisional credentials and authenticator setup material remain in memory for up to five minutes. By default, Atlas clears local access after 30 minutes of inactivity or 12 hours total, including on return from a suspended tab. On a personal device, you can opt in during MFA verification to stay signed in for up to 24 hours, even while idle. The longer session starts only after successful verification. Refreshes never restart the clock.
+
+**Sign out when finished.** Atlas stores verified credentials in the tab’s `sessionStorage`. Browsers can copy this storage when duplicating a tab or restore it after a restart. Closing the browser can leave you signed in. Use **Sign out** in each open Atlas tab. Atlas warns you if it cannot confirm remote sign-out. Previously issued access tokens may remain valid until expiry.
+
+These limits operate in the browser and do not replace Auth or database authorization. Configure server-side limits separately where supported. See the [session roadmap](session-roadmap.md) for a server-managed persistent session design.
 
 Private saved views stay in memory until reload or sign-out. At startup, Atlas removes earlier private view entries with saved search and filter values. Presentation settings and demo views are preserved.
 

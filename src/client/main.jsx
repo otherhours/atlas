@@ -35,7 +35,7 @@ function Login({ onLogin, notice }) {
     setBusy(true);
     try {
       if (challenge) {
-        await challenge.verify(data.get('factor'), data.get('code'), data.has('others'));
+        await challenge.verify(data.get('factor'), data.get('code'), data.has('others'), data.has('trustedTab'));
       } else {
         const next = await signIn(data.get('email'), data.get('password'));
         if (next) {
@@ -82,10 +82,19 @@ function Login({ onLogin, notice }) {
                 <Input name="code" inputMode="numeric" autoComplete="one-time-code"
                   pattern="[0-9]{6}" maxLength={6} required autoFocus />
               </label>
-              <label className="checkbox-field">
-                <input type="checkbox" name="others" />
-                Sign out other sessions across this Supabase project, including other apps
-              </label>
+              <div className="primer-field checkbox-field">
+                <label htmlFor="trustedTab">Stay signed in to this tab for up to 24 hours (personal device only)</label>
+                <input type="checkbox" id="trustedTab" name="trustedTab" disabled={busy}
+                  aria-describedby="trustedTabHint" />
+                <small id="trustedTabHint">
+                  Duplicated tabs or tabs restored after a browser restart may keep you signed in.
+                  Sign out when you’re done.
+                </small>
+              </div>
+              <div className="primer-field checkbox-field">
+                <label htmlFor="others">Sign out other sessions across this Supabase project, including other apps</label>
+                <input type="checkbox" id="others" name="others" disabled={busy} />
+              </div>
             </>
           ) : (
             <>
