@@ -1,3 +1,4 @@
+import { downloadView } from './csv.js';
 import React, { useId, useRef, useState } from 'react';
 import { fieldLabel, normalizeSearch, compareValues } from './format.js';
 import { Icon } from './Icons.jsx';
@@ -99,6 +100,9 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
 }
 
 export function TableTools({
+  viewId,
+  matches,
+  partial,
   columns,
   visible,
   source,
@@ -301,6 +305,18 @@ export function TableTools({
               <Button variant="ghost" size="small" onClick={reset}>
                 Default view
               </Button>
+              <Button
+                variant="outline"
+                size="small"
+                disabled={!matches.length}
+                onClick={() => downloadView(viewId, visible, matches)}
+              >
+                Export CSV ({matches.length})
+              </Button>
+              <small>
+                Visible columns · {partial ? 'Partial results, loaded matches only' :
+                  full ? 'All loaded matches' : 'Matches on this page only'}
+              </small>
               {views.map((item) => (
                 <span className="saved-view" key={item.name}>
                   <Button

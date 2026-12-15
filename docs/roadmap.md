@@ -1,0 +1,24 @@
+# Atlas personal workspace roadmap
+
+Keep pages and sources in operator-owned JSON. The browser controls how someone explores and works with permitted data. No visual workspace editor is planned.
+
+## Baseline and evidence
+
+At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chromium tests passed. Captured nine desktop reference screenshots locally. TableBlock already computes sorted matches within a page or up to 5,000 loaded records. Use that same collection for exports, grouping and summaries so each operation agrees with the displayed scope.
+
+## Delivered
+
+- CSV download in Views with visible columns, scoped row count, partial-result notice and spreadsheet text escaping. Tested filtering through a Chromium download and serialization with unit fixtures.
+
+## Next milestones
+
+1. Complete the screen and architecture audit and research comparable workflows in Airtable, Retool, Metabase, Linear, Notion and Supabase Studio. Record decisions and gaps.
+2. Extend saved filters with nested all/any conditions. Add grouping, calculations, record links, configurable details and keyboard navigation. Measure large views.
+3. Inline edits, selection, bulk operations and CSV preview/import. Preserve per-record identity and revision checks. Distinguish confirmed, failed, uncertain and unattempted writes. Never retry uncertain writes automatically.
+4. Add boards, calendars, timelines, galleries, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
+5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
+6. Exercise synthetic finance, fitness, project, CRM, media, habits, developer operations and personal knowledge workspaces with related historical data.
+7. Verify visual consistency, light and dark themes, motion, keyboard, WCAG 2.2 AA, mobile and tablet behavior throughout. Review screenshots and retest corrections.
+8. Verify Node, Docker, public and private Pages builds, permissions, recovery, integration and visual regressions. Update onboarding, architecture, before/after evidence, limitations and future priorities.
+
+Each milestone needs implementation, automated coverage, rendered review where applicable, documentation and a local commit. Keep remote systems unchanged.

@@ -371,6 +371,9 @@ export function TableBlock({
           />
         </label>
         <TableTools
+          viewId={block.view}
+          matches={matches}
+          partial={full && result.more}
           {...{
             source,
             config,

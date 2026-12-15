@@ -56,3 +56,9 @@ node --env-file=/absolute/path/to/atlas.env src/server/main.mjs
 Verify a new note in both Morning planning and Logs, then restart Atlas and check that it is still there. To try optimistic concurrency, open a contact in two tabs, save in one, then try to save the older draft in the other. The second edit should require a refresh. Imported finance and work records are read-only in this configuration. Optional live integrations have their own operator settings. [Module setup](modules.md)
 
 For a disposable database initialized with starter rows and a second Auth user, run [the role checks](../examples/workspace/check-access.sql) as administrator. The checks switch database roles, test access to all ten relations and exercise all five writable sources. They roll back their test rows. Verify real sign-in and the Atlas HTTP path separately when connecting a hosted installation.
+
+## Export a table
+
+Open **Views** and select **Export CSV**. Check the count first. The download includes the visible columns in table order and matching records in sort order. By default it covers the current page. For a wider export, change the scope under **Filter** first. A partial result includes only loaded matches.
+
+The UTF-8 file uses source field names and raw values, so timestamps retain their offsets. Nulls and empty strings both export as empty cells. Atlas prefixes formula-like text with an apostrophe for spreadsheet use. Downloads remain on your device after sign-out.
