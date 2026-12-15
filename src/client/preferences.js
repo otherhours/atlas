@@ -9,9 +9,29 @@ export function preferenceKey(manifest, mode) {
   ].join(':');
 }
 
-// Store presentation choices only. Never cache the rows returned by a view.
+// Live view names, free-text searches and filters belong to this sign-in.
+// Keep them in memory across page switches, never in persistent browser storage.
+const privateViews = new Map();
+function isPrivateView(key) {
+  return key.startsWith('atlas.ui.v1:supabase:') && key.includes(':table:') && key.endsWith(':views');
+}
+
+export function clearPrivateViews() {
+  privateViews.clear();
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && isPrivateView(key)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage may be disabled. Never fall back to reading legacy view values.
+  }
+}
+
 export function usePreference(key, initial) {
+  const ephemeral = isPrivateView(key);
   const [value, setValue] = useState(() => {
+    if (ephemeral) return privateViews.get(key) ?? initial;
     try {
       const item = JSON.parse(localStorage.getItem(key));
       if (
@@ -27,6 +47,10 @@ export function usePreference(key, initial) {
   });
   function save(next) {
     setValue(next);
+    if (ephemeral) {
+      privateViews.set(key, next);
+      return;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {

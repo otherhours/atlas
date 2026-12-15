@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
+import {createHmac} from 'node:crypto';
+import {prepareFactor, verifyFactor} from '../../src/client/factors.js';
 import {createApp} from '../../src/server/main.mjs';
 
 const auth = 'http://127.0.0.1:9999';
@@ -64,6 +66,25 @@ function gateway(request, response) {
   })().catch(() => response.writeHead(502).end());
 }
 
+// Exercise enrollment against the isolated GoTrue container. No external account
+// or operator secret is accepted. The test factor exists for this job only.
+async function enrollFixture(origin, first) {
+  assert.equal(new URL(origin).hostname, '127.0.0.1');
+  const config = {url: origin, publishableKey: 'sb_publishable_disposable'};
+  const factor = await prepareFactor(config, first);
+  assert.ok(factor.secret, 'Disposable owner should start without a factor');
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...factor.secret.replaceAll('=', '')].map(c => alphabet.indexOf(c).toString(2).padStart(5,'0')).join('');
+  const key = Buffer.from(bits.match(/.{8}/g).map(octet => parseInt(octet, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const mac = createHmac('sha1', key).update(counter).digest();
+  const code = String((mac.readUInt32BE(mac.at(-1) & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
+  const verified = await verifyFactor(config, first, factor.choices[0].id, code);
+  assert.ok(verified.access_token);
+  return {authorization: 'Bearer ' + verified.access_token};
+}
+
 async function verify() {
   await ready(rest + '/');
   const router = await listen(gateway);
@@ -80,9 +101,18 @@ async function verify() {
       assert.ok(session.access_token);
       return {authorization:'Bearer ' + session.access_token};
     }
-    const owner = await login('owner');
+    const passwordOnly = await login('owner');
     const other = await login('other');
     atlas = await listen(await createApp(settings));
+    const blocked = await fetch(atlas.origin + '/api/manifest',{headers:passwordOnly});
+    assert.equal(blocked.status, 403);
+    assert.equal((await blocked.json()).code, 'MFA_REQUIRED');
+    const owner = await enrollFixture(router.origin, passwordOnly.authorization.slice(7));
+    const returning = await login('owner');
+    const choices = await prepareFactor({url:router.origin, publishableKey:settings.SUPABASE_PUBLISHABLE_KEY},
+      returning.authorization.slice(7));
+    assert.equal(choices.choices.length, 1);
+    assert.ok(!choices.secret, 'Existing owners must be challenged instead of enrolling a new factor');
     const manifest = await fetch(atlas.origin + '/api/manifest',{headers:owner});
     assert.equal(manifest.status,200);
     for (const view of (await manifest.json()).views) {
@@ -114,7 +144,7 @@ async function verify() {
     const otherWrite = await fetch(rest + '/atlas_workspace_morning_notes',{...denied,headers:{...denied.headers,...other}});
     assert.equal(otherWrite.status,403);
     assert.ok([401,403].includes((await fetch(direct)).status));
-    console.log('Actual Auth sign-in, Atlas record creation/read after restart, PostgREST projection, and owner-only RLS passed.');
+    console.log('Actual Auth sign-in and TOTP, Atlas record creation/read after restart, PostgREST projection, and owner-only RLS passed.');
   } finally {
     await atlas?.close();
     await router.close();

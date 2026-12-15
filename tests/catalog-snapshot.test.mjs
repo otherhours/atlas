@@ -1,3 +1,4 @@
+import {fixtureToken} from './helpers/assurance.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cp,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
@@ -48,7 +49,7 @@ test('Node and built Pages Worker return the capture only after owner auth with 
   await writeFile(join(directory,'catalog.json'),JSON.stringify(capture));
   function auth(url,options) {
     assert.equal(new URL(url).pathname,'/auth/v1/user','unexpected upstream: snapshot must be offline');
-    return Response.json({id:new Headers(options.headers).get('Authorization') === 'Bearer owner' ? owner : other});
+    return Response.json({id:new Headers(options.headers).get('Authorization') === 'Bearer ' + fixtureToken(owner) ? owner : other});
   }
   const live = await createApp({...env,ATLAS_CONFIG_DIR:directory},{fetchImpl:auth});
   async function nodeRequest(route, token) {
@@ -67,13 +68,13 @@ test('Node and built Pages Worker return the capture only after owner auth with 
     const path = '/api/modules/database-map';
     assert.equal((await request(path)).status,401);
     assert.equal((await request(path,'other')).status,403);
-    const response = await request(path,'owner');
+    const response = await request(path,fixtureToken(owner));
     assert.equal(response.status,200);
     const data = await response.json();
     assert.equal(data.source,'snapshot');
     assert.equal(data.capturedAt,capture.capturedAt);
     assert.deepEqual(data.tables,capture.tables);
-    const manifest = await (await request('/api/manifest','owner')).json();
+    const manifest = await (await request('/api/manifest',fixtureToken(owner))).json();
     assert.ok(manifest.modules.some(m=>m.id==='database-map'));
     assert.ok(!JSON.stringify(manifest).includes(capture.capturedAt));
   }

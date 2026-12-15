@@ -6,6 +6,7 @@ import { api } from './session.js';
 import { FormBlock, LineBlock, TableBlock } from './blocks.jsx';
 import { BreakdownBlock } from './BreakdownBlock.jsx';
 import { Icon } from './Icons.jsx';
+import atlasMark from './brand/atlas.svg?no-inline';
 import ModulePage from '../modules/ModulePage.jsx';
 import { workspacePages, layoutOf } from '../server/navigation.mjs';
 import { preferenceKey, usePreference } from './preferences.js';
@@ -15,11 +16,7 @@ import WorkspaceSearch from './WorkspaceSearch.jsx';
 export function Brand() {
   return (
     <span className="brand">
-      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="var(--primer-color-accent-vivid)" />
-        <path d="M4 29 18 7l7 12-4 4-3-5-8 14Z" fill="var(--primer-palette-white)" />
-        <path d="M12 34 28 17 37 29Q27 45 12 34Z" fill="var(--primer-palette-neutral-ink-light)" />
-      </svg>
+      <img src={atlasMark} width="32" height="32" alt="" />
       <span>Atlas</span>
     </span>
   );
@@ -47,6 +44,8 @@ class BlockBoundary extends React.Component {
 function initialWidth(block, blocks) {
   const i = blocks.indexOf(block);
   if (block.width) return block.width;
+  if (blocks[0]?.type === 'form' && blocks[1]?.type === 'line' && i < 2)
+    return i === 0 ? 4 : 8;
   if (block.type === 'line' && blocks[i + 1]?.type === 'form') return 8;
   if (block.type === 'form' && blocks[i - 1]?.type === 'line') return 4;
   return 12;

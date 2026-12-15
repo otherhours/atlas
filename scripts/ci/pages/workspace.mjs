@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadConfig, loadCatalogSnapshot } from '../../../src/server/config.mjs';
+import { enableWeightLog } from './weight-log.mjs';
 import { buildLivePages } from '../../build-live-pages.mjs';
 
 const examples = fileURLToPath(new URL('../../../examples', import.meta.url));
@@ -23,12 +24,13 @@ export async function packWorkspace(directory) {
   return value;
 }
 
-export async function buildProduction(value, outDir) {
+export async function withWorkspace(value, run, { weightLog = false } = {}) {
   if (!value || value.length > maxChars || !/^[A-Za-z0-9_-]+$/.test(value)) {
-    throw new Error('Missing or invalid ATLAS_WORKSPACE_B64.');
+    throw new Error('Missing or invalid WORKSPACE_B64.');
   }
   const bytes = gunzipSync(Buffer.from(value, 'base64url'), { maxOutputLength: 4 * 1024 * 1024 });
   const { config, snapshot } = JSON.parse(bytes.toString('utf8'));
+  if (weightLog) enableWeightLog(config, snapshot);
   const pages = config.pages;
   const root = await mkdtemp(join(tmpdir(), 'atlas-config-'));
   try {
@@ -41,11 +43,15 @@ export async function buildProduction(value, outDir) {
     }
     await writeFile(join(root, 'atlas.json'), JSON.stringify({...config, pages:pages.map(p => p.id)}));
     if (snapshot != null) await writeFile(join(root, 'catalog.json'), JSON.stringify(snapshot));
-    // The same loader validates all fields again before the Worker is built.
-    await buildLivePages({configDir:root, outDir, logLevel:'silent'});
+    return await run(root);
   } finally {
     await rm(root, {recursive:true, force:true});
   }
+}
+
+export function buildProduction(value, outDir, options) {
+  // The same loader validates all fields again before the Worker is built.
+  return withWorkspace(value, configDir => buildLivePages({configDir, outDir, logLevel:'silent'}), options);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -54,10 +60,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.stdout.write(await packWorkspace(path));
   } else if (action === 'build' && path) {
     try {
-      await buildProduction(process.env.ATLAS_WORKSPACE_B64, resolve(path));
+      await buildProduction(process.env.WORKSPACE_B64, resolve(path), {
+        weightLog: process.argv[4] === '--weight-log',
+      });
     } catch {
       // A validator error can include private field names or values.
-      console.error('Production build failed. Validate and repack ATLAS_WORKSPACE_B64.');
+      console.error('Production build failed. Validate and repack WORKSPACE_B64.');
       process.exitCode = 1;
     }
   } else {

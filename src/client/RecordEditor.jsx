@@ -94,12 +94,9 @@ export default function RecordEditor({
   async function refresh() {
     setState({ busy: true, stale: true });
     try {
-      const params = new URLSearchParams({
-        limit: String(limit),
-        offset: String(offset),
-      });
       const result = await api(
-        '/api/views/' + encodeURIComponent(view.id) + '/rows?' + params,
+        '/api/views/' + encodeURIComponent(view.id) + '/rows',
+        { page: { offset, limit } },
       );
       const latest = result.rows.find((row) =>
         source.identity.every((key) => row[key] === identity[key]),

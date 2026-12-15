@@ -322,7 +322,7 @@ export function TableTools({
                   </Button>
                 </span>
               ))}
-              <small>Saves filters, search, sorting and columns in this browser.</small>
+              <small>Saved views include search and filter values. In a private workspace they last until reload or sign-out.</small>
             </>
           )}
         </div>

@@ -1,6 +1,8 @@
-# Atlas
+# <img src="src/client/brand/atlas.svg" width="32" height="32" align="middle" alt=""> Atlas
 
 Atlas is a configurable visual workspace for Supabase. Run the app on Cloudflare Pages or on your own Node server. Compose tables, charts and forms into pages using JSON files you keep in your own directory. A page can bring together several sources. The **Morning planning** example shows open tasks due today, the latest three decisions, and a form that writes a morning note.
+
+[Report a security issue privately](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
 
 ## Run the demo
 
@@ -51,9 +53,9 @@ Compose publishes port 4173 on host loopback. Select an external directory with 
 
 ## Connect a real workspace
 
-1. Prepare one Supabase project and an existing email/password account for the operator. Copy an example directory outside the repository. Set the intended timezone, map your schema, and begin with read-only sources. Validate it with `npm run config:check -- /absolute/path/to/config`.
+1. Prepare one Supabase project and a permanent email/password account for the operator. Enable authenticator app (TOTP) enrollment and verification. Review the [MFA rollout](docs/live-pages.md#owner-sign-in-and-mfa-rollout) before updating an existing installation. Copy an example directory outside the repository. Set the intended timezone, map your schema, and begin with read-only sources. Validate it with `npm run config:check -- /absolute/path/to/config`.
 2. Ensure each configured relation has appropriate database grants and row-level security. Use a database-enforced unique key for each writable source. For a read-only relation without a unique key, set `identity: []`, `permissions: ["read"]`, and `writable: []`. UI configuration restricts what Atlas requests. The database remains responsible for who can see or change records. A disposable sample is provided in [the recipes](docs/recipes.md).
-3. Create a local environment file using the example below. Use a publishable key or a legacy anon key. Atlas forwards the signed-in user's access token and verifies the owner with Supabase Auth on each protected request. Live rows never use a service-role key.
+3. Create a local environment file using the example below. Use a publishable key or a legacy anon key. Atlas forwards the signed-in user's access token and verifies the owner with Supabase Auth and requires a verified second factor on each protected request. Live rows never use a service-role key.
 
 ```dotenv
 ATLAS_MODE=supabase

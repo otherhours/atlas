@@ -14,7 +14,7 @@ COPY src/server ./src/server
 COPY src/modules/*.mjs ./src/modules/
 COPY examples ./examples
 COPY scripts/check-config.mjs ./scripts/
-COPY package.json THIRD-PARTY-NOTICES.txt ./
+COPY package.json LICENSE THIRD-PARTY-NOTICES.txt ./
 USER node
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD node -e "fetch('http://127.0.0.1:'+(process.env.ATLAS_PORT||4173)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

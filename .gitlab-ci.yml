@@ -7,6 +7,9 @@ include:
 
 workflow:
   rules:
+    # Fork contributions run in their source project, without parent resources.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID != $CI_PROJECT_ID'
+      when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
       when: never
@@ -25,6 +28,7 @@ verify:
   stage: test
   image: node:24-bookworm
   script:
+    - git ls-files -z | node scripts/ci/check-build-paths.mjs
     - npm ci
     - npm run build
     - npm test
@@ -39,6 +43,7 @@ verify:
     - npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
     - WRANGLER_SEND_METRICS=false scripts/ci/pages/node_modules/.bin/wrangler pages deploy --help > /dev/null
   artifacts:
+    access: developer
     reports:
       junit: atlas-browser.xml
     paths: [dist-pages/]

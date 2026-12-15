@@ -1,4 +1,5 @@
 import example from 'virtual:atlas-pages-example';
+import {workspaceTarget} from './request-targets.js';
 import {createDemoAdapter, demoRowKey} from '../server/demo.mjs';
 import {alignFixtureDates} from '../server/seed-dates.mjs';
 
@@ -67,13 +68,13 @@ function rowsAdapter() {
 }
 
 export async function sessionStatus() { return {mode: 'demo', authenticated: true}; }
+export function watchSession() { return () => {}; }
 export async function signIn() {}
 export async function signOut() {}
 
 export async function api(path, options = {}) {
   options.signal?.throwIfAborted();
-  const url = new URL(path, location.origin);
-  if (url.origin !== location.origin) throw new Error('Unknown demo route.');
+  const url = new URL(workspaceTarget(path, options.page), location.origin);
   const method = options.method || 'GET';
   if (method === 'GET' && url.pathname === '/api/manifest') return manifest;
   const [, prefix, kind, id, resource, extra] = url.pathname.split('/');
@@ -85,12 +86,7 @@ export async function api(path, options = {}) {
   if (method === 'GET' && kind === 'views') {
     const view = config.views.find(view => view.id === id);
     if (!view) throw new Error('Unknown demo view.');
-    const page = {};
-    for (const [param, raw] of url.searchParams) {
-      if (!['offset', 'limit'].includes(param) || Object.hasOwn(page, param) || !/^\d+$/.test(raw)) throw new Error('Invalid pagination.');
-      page[param] = Number(raw);
-    }
-    return rowsAdapter().rows(view, page);
+    return rowsAdapter().rows(view, options.page);
   }
   if (kind === 'sources') {
     const source = config.sources.find(source => source.id === id);

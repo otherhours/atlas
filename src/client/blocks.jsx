@@ -43,15 +43,15 @@ export function useRows(viewId, offset, all, revision) {
       const limit = all ? 100 : PAGE_SIZE;
       let more = true;
       while (more) {
-        const params = new URLSearchParams({
-          offset: String(offset + rows.length),
-          limit: String(
-            all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
-          ),
-        });
         const data = await api(
-          '/api/views/' + encodeURIComponent(viewId) + '/rows?' + params,
-          { signal: controller.signal },
+          '/api/views/' + encodeURIComponent(viewId) + '/rows',
+          {
+            signal: controller.signal,
+            page: {
+              offset: offset + rows.length,
+              limit: all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
+            },
+          },
         );
         if (!active) return;
         if (!Array.isArray(data.rows))
@@ -731,10 +731,18 @@ export function FormBlock({ block, source, onSave, timeZone }) {
   const [status, setStatus] = useState({});
   const inputGroup = useId();
   const allowedFields = new Set(source.writable);
-  const permitted = block.fields.every((name) => allowedFields.has(name));
+  const permitted = source.permissions.includes('create') &&
+    block.fields.every((name) => allowedFields.has(name));
+  const dailyWeight = source.fields.Date === 'date' && source.fields.Weight === 'number' &&
+    source.identity.length === 1 && source.identity[0] === 'Date' &&
+    block.fields.length === 2 && block.fields.includes('Date') && block.fields.includes('Weight');
   async function save(event) {
     event.preventDefault();
     if (!permitted || status.busy) return;
+    if (dailyWeight && !(Number(values.Weight) > 0)) {
+      setStatus({ error: 'Enter a weight greater than zero.' });
+      return;
+    }
     setStatus({ busy: true });
     try {
       const record = Object.fromEntries(
@@ -752,10 +760,18 @@ export function FormBlock({ block, source, onSave, timeZone }) {
         body: JSON.stringify({ record }),
       });
       setValues(initialFormValues(block.fields, source, timeZone));
-      setStatus({ success: 'Record saved.' });
+      setStatus({
+        success: dailyWeight
+          ? 'Weight saved for ' + displayDate(record.Date, 'date', timeZone) + '.'
+          : 'Record saved.',
+      });
       onSave(source.id);
     } catch (error) {
-      setStatus({ error: error.message });
+      setStatus({
+        error: dailyWeight && error.status === 409
+          ? 'Weight already logged for this date. Choose another day.'
+          : error.message,
+      });
     }
   }
   return (
@@ -794,6 +810,7 @@ export function FormBlock({ block, source, onSave, timeZone }) {
                   type={inputType}
                   required={type !== 'boolean'}
                   step={type === 'number' ? 'any' : undefined}
+                  inputMode={type === 'number' ? 'decimal' : undefined}
                   disabled={status.busy}
                   {...(type === 'boolean'
                     ? { checked: values[name] }
@@ -814,7 +831,7 @@ export function FormBlock({ block, source, onSave, timeZone }) {
           })}
           <Button className="primary" disabled={status.busy} type="submit">
             {!status.busy && <Icon name="plus" size={16} />}{' '}
-            {status.busy ? 'Saving…' : 'Save record'}
+            {status.busy ? 'Saving…' : dailyWeight ? 'Save weight' : 'Save record'}
           </Button>
           {(status.error || status.success) && (
             <p
