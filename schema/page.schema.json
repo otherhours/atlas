@@ -694,6 +694,48 @@
         "database",
         "capture"
       ]
+    },
+    "dashboardFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/slug"
+        },
+        "category": {
+          "$ref": "#/$defs/column"
+        },
+        "date": {
+          "$ref": "#/$defs/column"
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "category"
+          ]
+        },
+        {
+          "required": [
+            "date"
+          ]
+        }
+      ]
+    }
+  },
+  "dependentSchemas": {
+    "dashboardFilter": {
+      "required": [
+        "layout"
+      ],
+      "properties": {
+        "layout": {
+          "const": "dashboard"
+        }
+      }
     }
   }
 }

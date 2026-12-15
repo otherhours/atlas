@@ -1,3 +1,6 @@
+import { useDashboard } from './rows.js';
+import { categoryOf } from './DashboardFilter.jsx';
+import { Button } from './primer/button.tsx';
 import React, { useMemo, useState } from 'react';
 import { DataState, useRows } from './blocks.jsx';
 import { Icon } from './Icons.jsx';
@@ -19,7 +22,7 @@ function categories(rows, block) {
       omitted++;
       continue;
     }
-    const category = row[block.group] || null;
+    const category = categoryOf(row[block.group]);
     if (!totals.has(category)) totals.set(category, { category, value: 0, records: [] });
     const group = totals.get(category);
     group.value += amount;
@@ -46,6 +49,7 @@ function Ring({ groups, total, unit }) {
 }
 
 export function BreakdownBlock({ block, view, source, revision, timeZone }) {
+  const dashboard = useDashboard(view.id);
   const result = useRows(view.id, 0, true, revision);
   const [selected, setSelected] = useState(null);
   const { groups, maximum, signed, total, omitted } = useMemo(
@@ -74,6 +78,13 @@ export function BreakdownBlock({ block, view, source, revision, timeZone }) {
                 <button type="button" aria-haspopup="dialog" onClick={() => setSelected(records[0])}>
                   {category ?? 'Uncategorized'}
                 </button>
+                {dashboard?.field === block.group && (
+                  <Button variant="ghost" size="small" aria-label={'Filter dashboard by ' + (category ?? 'Uncategorized')}
+                    aria-pressed={dashboard.category === category}
+                    onClick={() => dashboard.choose(dashboard.category === category ? undefined : category)}>
+                    <Icon name="sliders" size={16} />
+                  </Button>
+                )}
               </dt>
               <dd>{ring ? <span>{share.format(value / total)}</span> :
                 <span className={'bar-track' + (signed ? ' diverging' : '')} aria-hidden="true">
@@ -85,7 +96,7 @@ export function BreakdownBlock({ block, view, source, revision, timeZone }) {
           })}</dl>
         </div>
       </>}
-    {result.more && <p className="chart-note">Partial sums for the {result.rows.length.toLocaleString()} loaded records.</p>}
+    {result.more && <p className="chart-note">Partial sums for the {(result.loaded ?? result.rows.length).toLocaleString()} loaded records.</p>}
     {omitted > 0 && <p className="chart-note">{omitted} records without a numeric amount were excluded.</p>}
     {group && <RecordDetails title={recordTitle(selected, view.select, source.fields, timeZone)}
       group={group.category ?? 'Uncategorized'} row={selected} fields={view.select} source={source}

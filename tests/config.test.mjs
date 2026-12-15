@@ -60,6 +60,13 @@ for (const [name, mutate, file, expected] of [
   ...['bar', 'donut'].map(type => [type + ' without category', p => {
     p.blocks[0] = { type, id: 'grouped', title: 'Weights', view: 'weight-series', group: 'measured_on', value: 'weight_kg' };
   }, 'pages/weight.json', /text category/]),
+  ['dashboard filter outside dashboard layout', p => {
+    p.dashboardFilter = { view: 'weight-series', date: 'measured_on' };
+  }, 'pages/weight.json', /requires dashboard layout/],
+  ['dashboard filter on unselected field', p => {
+    p.layout = 'dashboard';
+    p.dashboardFilter = { view: 'weight-series', category: 'secret' };
+  }, 'pages/weight.json', /selected text field/],
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],

@@ -15,7 +15,7 @@ test('phone charts show proportional funds, aligned signed bars and source recor
   await expect(bars.locator('.bar-track.diverging')).toHaveCount(5);
   const widths = await bars.locator('.bar-track').evaluateAll(nodes => nodes.map(n => n.offsetWidth));
   expect(new Set(widths).size).toBe(1);
-  const category = bars.getByRole('button', { name: 'Production' });
+  const category = bars.getByRole('button', { name: 'Production', exact: true });
   await category.click();
   await expect(page.getByRole('dialog')).toContainText('Prototype setup charge');
   await page.keyboard.press('ArrowRight');

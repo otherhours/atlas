@@ -1,3 +1,5 @@
+import { PAGE_SIZE, CHART_LIMIT, useRows, useDashboard } from './rows.js';
+export { useRows } from './rows.js';
 import DateViews, { useDateWindow } from './DateViews.jsx';
 import CardViews, { cardOptions, groupCards } from './CardViews.jsx';
 import CsvImport from './CsvImport.jsx';
@@ -36,49 +38,6 @@ import {
 import { compileFilter, restoreFilter } from './filters.js';
 import './records.css';
 
-const PAGE_SIZE = 25;
-const CHART_LIMIT = 5000;
-export function useRows(viewId, offset, all, revision) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ loading: true });
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    const run = async () => {
-      setResult({ loading: true });
-      const rows = [];
-      const limit = all ? 100 : PAGE_SIZE;
-      let more = true;
-      while (more) {
-        const data = await api(
-          '/api/views/' + encodeURIComponent(viewId) + '/rows',
-          {
-            signal: controller.signal,
-            page: {
-              offset: offset + rows.length,
-              limit: all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
-            },
-          },
-        );
-        if (!active) return;
-        if (!Array.isArray(data.rows))
-          throw new Error('The view returned an invalid result.');
-        rows.push(...data.rows);
-        more = Boolean(data.hasMore);
-        if (!all || !data.rows.length || rows.length >= CHART_LIMIT) break;
-      }
-      if (active) setResult({ rows, more });
-    };
-    run().catch((error) => {
-      if (active) setResult({ error: error.message });
-    });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [viewId, offset, all, revision, attempt]);
-  return { ...result, retry: () => setAttempt((previous) => previous + 1) };
-}
 export function DataState({ result, empty = 'No records in this view.' }) {
   if (result.error)
     return (
@@ -193,16 +152,25 @@ export function TableBlock({
     (v) => v && typeof v.name === 'string' && v.config,
   );
   const [filter, setFilter] = useState(null);
-  const [full, setAll] = useState(false);
+  const dashboard = useDashboard(view.id);
+  const [allRows, setAll] = useState(false);
+  const full = !!dashboard || allRows;
   function setFull(value) {
     setAll(value);
     setOffsets([0]);
     setSelected(null);
   }
-  const result = useRows(view.id, full ? 0 : offset, full, revision);
+  const result = useRows(view.id, full ? 0 : offset, full, revision, true);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(null);
   const [selected, setSelected] = useState(null);
+  const dashboardKey = dashboard?.key;
+  useEffect(() => {
+    if (dashboardKey === undefined) return;
+    setOffsets([0]);
+    setChecked(null);
+    setSelected(null);
+  }, [dashboardKey]);
   const scopeId = useId();
   const keyboardId = useId();
   const panel = useRef(null);
@@ -234,7 +202,7 @@ export function TableBlock({
   const columnWidth = (key) =>
     Number.isFinite(config.widths?.[key]) ? config.widths[key] : 180;
   const actions = 1 + (canEdit ? 1 : 0) + (canDelete ? 1 : 0);
-  const current = { config, query, sort, filter, full };
+  const current = { config, query, sort, filter, full: allRows };
   function apply(saved) {
     setConfig(saved.config || defaults);
     setQuery(typeof saved.query === 'string' ? saved.query : '');
@@ -253,6 +221,7 @@ export function TableBlock({
   const rule = compileFilter(filter, source.fields);
   const matches = rows.filter(
     ({ row }) =>
+      (!dashboard || dashboard.includes(row)) &&
       (!rule || rule.test(row)) &&
       (!search ||
         columns.some(
@@ -357,7 +326,7 @@ export function TableBlock({
             {result.rows &&
               (full && result.more
                 ? matches.length + ' of ' + rows.length + ' loaded · partial'
-                : search || rule
+                : search || rule || dashboard?.active
                   ? matches.length +
                     ' of ' +
                     rows.length +
@@ -420,6 +389,7 @@ export function TableBlock({
           }}
           onImport={importFields.length && !checked ? () => setImporting(true) : undefined}
           dateScope={!!calendar}
+          dashboard={!!dashboard}
           hasConditions={!!rule}
           viewId={block.view}
           matches={matches}
@@ -525,12 +495,13 @@ export function TableBlock({
             variant="outline"
             size="small"
             onClick={() => {
+              dashboard?.clear();
               setQuery('');
               setFilter(null);
               setOffsets([0]);
             }}
           >
-            Clear search
+            {dashboard?.active ? 'Clear dashboard filters and search' : 'Clear search'}
           </Button>
         </div>
       ) : calendar ? (
@@ -1321,7 +1292,7 @@ export function LineBlock({
       />
       {block.dateFormat && result.more ? (
         <p role="status" className="notice">
-          More records exist beyond the {result.rows.length.toLocaleString()}{' '}
+          More records exist beyond the {(result.loaded ?? result.rows.length).toLocaleString()}{' '}
           loaded. A complete text-date series is needed to plot this view.
           Narrow the view or use a database date column.
         </p>

@@ -15,6 +15,10 @@ export default function ScatterBlock({ block, view, source, revision, timeZone }
     [result.rows, block.x, block.y]);
   const [cursor, setCursor] = useState(0);
   const [selected, setSelected] = useState(null);
+  React.useEffect(() => {
+    setCursor(0);
+    setSelected(null);
+  }, [result.rows]);
   const index = Math.min(cursor, data.points.length - 1);
   const active = data.points[index];
   const xLabel = fieldLabel(block.x);
@@ -79,7 +83,7 @@ export default function ScatterBlock({ block, view, source, revision, timeZone }
       </div>
       <p className="scatter-hint">Use arrow keys to explore points. Select a point to inspect its record.</p>
     </>}
-    {result.more && <p className="chart-note">Partial chart from {result.rows.length.toLocaleString()} loaded records.</p>}
+    {result.more && <p className="chart-note">Partial chart from {(result.loaded ?? result.rows.length).toLocaleString()} loaded records.</p>}
     {data.omitted > 0 && <p className="chart-note">Excluded {data.omitted.toLocaleString()} {data.omitted === 1 ? 'record' : 'records'} with missing or invalid values.</p>}
     {selected !== null && data.points[selected] && <RecordDetails
       title={title(data.points[selected])} group={block.title} row={data.points[selected].row}

@@ -1,3 +1,4 @@
+import DashboardFilter from './DashboardFilter.jsx';
 import ScatterBlock from './ScatterBlock.jsx';
 import MetricBlock from './MetricBlock.jsx';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -132,6 +133,7 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           )}
         </div>
       )}
+      <DashboardFilter filter={page.dashboardFilter} manifest={manifest} revision={revision} versions={versions}>
       <div className={'blocks layout-' + layout + (editing ? ' customizing' : '')}>
         {layout === 'capture' && (
           <div className="capture-options">
@@ -228,6 +230,7 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch }) {
           );
         })}
       </div>
+      </DashboardFilter>
     </>
   );
 }

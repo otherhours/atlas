@@ -86,5 +86,10 @@
       }
     }
   ],
-  "layout": "dashboard"
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "ledger",
+    "category": "category",
+    "date": "posted_on"
+  }
 }

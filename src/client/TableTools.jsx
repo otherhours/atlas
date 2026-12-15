@@ -94,6 +94,7 @@ export function TableTools({
   setFilter,
   full,
   setFull,
+  dashboard,
   views,
   saveViews,
   apply,
@@ -160,6 +161,7 @@ export function TableTools({
               <label className="primer-field">
                 Scope
                 <Select
+                  disabled={dashboard}
                   value={full ? 'all' : 'page'}
                   onChange={(e) => setFull(e.target.value === 'all')}
                 >

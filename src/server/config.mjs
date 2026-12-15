@@ -330,7 +330,7 @@ export async function loadConfig(dir) {
   for (const id of config.pages) {
     const path = 'pages/' + id + '.json';
     const page = await readConfigFile(root, path);
-    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout']);
+    shape(page, path, ['id', 'title', 'blocks'], ['description', 'layout', 'dashboardFilter']);
     if (page.id !== id) fail(path + '.id', 'must match page filename');
     label(page.title, path + '.title');
     if (page.layout !== undefined) oneOf(page.layout, ['dashboard', 'sections', 'database', 'capture'], path + '.layout');
@@ -339,6 +339,20 @@ export async function loadConfig(dir) {
     page.blocks.forEach((block, i) => validateBlock(block, views, sources, path + '.blocks[' + i + ']'));
     if (page.layout === 'capture' && page.blocks.some(block => block.type !== 'form')) fail(path, 'capture requires form blocks');
     if (page.layout === 'database' && page.blocks.some(block => block.type !== 'table')) fail(path, 'database requires table blocks');
+    if (page.dashboardFilter !== undefined) {
+      const filter = page.dashboardFilter;
+      const at = path + '.dashboardFilter';
+      shape(filter, at, ['view'], ['category', 'date']);
+      if (page.layout !== 'dashboard') fail(at, 'requires dashboard layout');
+      const view = views.get(filter.view);
+      if (!view || !page.blocks.some(block => block.view === view.id)) fail(at, 'expected a view on this dashboard');
+      const fields = sources.get(view.source).fields;
+      if (!filter.category && !filter.date) fail(at, 'expected a category or date');
+      if (filter.category !== undefined && (!view.select.includes(filter.category) || fields[filter.category] !== 'text'))
+        fail(at + '.category', 'expected a selected text field');
+      if (filter.date !== undefined && (!view.select.includes(filter.date) || !['date', 'timestamp'].includes(fields[filter.date])))
+        fail(at + '.date', 'expected a selected date or timestamp');
+    }
     unique(page.blocks.map(b => b.id), path + '.blocks');
     pages.push(page);
   }

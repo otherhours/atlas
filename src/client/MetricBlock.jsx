@@ -88,7 +88,7 @@ export default function MetricBlock({ block, view, source, revision, timeZone })
           </div>
         </>
       )}
-      {result.more && <p className="chart-note">Partial result from {result.rows.length.toLocaleString()} loaded records.</p>}
+      {result.more && <p className="chart-note">Partial result from {(result.loaded ?? result.rows.length).toLocaleString()} loaded records.</p>}
       {omitted > 0 && <p className="chart-note">Excluded {omitted} {omitted === 1 ? 'record' : 'records'} with missing or invalid values.</p>}
       {position >= 0 && (
         <RecordDetails title={recordTitle(selected, view.select, source.fields, timeZone)}
