@@ -11,7 +11,7 @@ import Workspace, { Brand } from './Workspace.jsx';
 
 clearPrivateViews();
 
-function Login({ onLogin, notice }) {
+function Login({ onLogin, notice, dismiss }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [challenge, setChallenge] = useState(null);
@@ -35,15 +35,12 @@ function Login({ onLogin, notice }) {
     setBusy(true);
     try {
       if (challenge) {
-        await challenge.verify(data.get('factor'), data.get('code'), data.has('others'), data.has('trustedTab'));
+        onLogin(await challenge.verify(data.get('factor'), data.get('code'), data.has('others'), data.has('trustedTab')));
       } else {
         const next = await signIn(data.get('email'), data.get('password'));
-        if (next) {
-          setChallenge(next);
-          return;
-        }
+        if (next.manifest) onLogin(next.manifest);
+        else setChallenge(next);
       }
-      onLogin();
     } catch (error) {
       setError(error.message);
       if (error.status) setChallenge(null);
@@ -56,7 +53,12 @@ function Login({ onLogin, notice }) {
       <div className="login-panel">
         <Brand />
         <h1>{challenge ? (challenge.secret ? 'Set up your authenticator' : 'Verify your sign-in') : 'Sign in to Atlas'}</h1>
-        {!challenge && notice && <p role="alert" className="error-text">{notice}</p>}
+        {!challenge && notice && (
+          <div role="alert" className="error-text">
+            {notice}
+            <Button variant="ghost" type="button" onClick={dismiss}>Dismiss</Button>
+          </div>
+        )}
         <form key={challenge ? 'code' : 'password'} className="entry-form" onSubmit={submit}>
           {challenge ? (
             <>
@@ -172,7 +174,16 @@ function Atlas() {
       window.removeEventListener('atlas:session-ended', ended);
     };
   }, [run]);
-  if (state.login) return <Login onLogin={refresh} notice={notice} />;
+  if (state.login) return (
+    <Login
+      onLogin={manifest => {
+        setNotice('');
+        setState({ manifest, mode: 'supabase' });
+      }}
+      notice={notice}
+      dismiss={() => setNotice('')}
+    />
+  );
   if (state.manifest)
     return (
       <Workspace

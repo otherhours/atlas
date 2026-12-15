@@ -6,6 +6,7 @@ import { isSessionStale as stale } from './session-policy.js';
 let settingsRequest;
 let refreshing;
 let generation = 0;
+let lastSuccessfulLogin = 0;
 
 function problem(status, message) {
   return Object.assign(new Error(message), { status });
@@ -13,7 +14,7 @@ function problem(status, message) {
 
 async function settings() {
   if (!settingsRequest) {
-    settingsRequest = fetch('/api/session-config', { cache: 'no-store', redirect: 'error' })
+    settingsRequest = fetch('/api/session-config', { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000) })
       .then(async response => {
         if (!response.ok) throw new Error('Unable to load workspace settings.');
         const value = await response.json();
@@ -152,14 +153,23 @@ async function revoke(config, token, scope = 'local') {
   } catch { return false; }
 }
 
+function validateManifest(manifest, mode) {
+  if (manifest?.mode !== mode || !Array.isArray(manifest.pages) || !manifest.pages.length ||
+      !manifest.pages.every(page => typeof page?.id === 'string' && Array.isArray(page.blocks)) ||
+      !Array.isArray(manifest.sources) || !Array.isArray(manifest.views) || typeof manifest.timezone !== 'string') {
+    throw problem(502, 'The workspace returned an incomplete manifest. Try again.');
+  }
+  return manifest;
+}
+
 async function checkOwner(session) {
   const response = await fetch('/api/manifest', {
     headers: { Authorization: 'Bearer ' + session.token }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000)
   }).catch(() => null);
-  if (response?.ok) return true;
+  if (response?.ok) return validateManifest(await response.json().catch(() => null), 'supabase');
   if (response?.status === 403) {
     const body = await response.json().catch(() => null);
-    if (body?.code === 'MFA_REQUIRED') return false;
+    if (body?.code === 'MFA_REQUIRED') return null;
     throw problem(403, 'This account does not own this workspace.');
   }
   throw problem(response?.status || 503, 'Could not verify workspace access. Try again.');
@@ -169,6 +179,7 @@ function remember(config, session, version, trustedTab = false) {
   if (version !== generation) throw problem(401, 'Your session has ended.');
   const now = Date.now();
   sessionStorage.setItem(storageKey(config), JSON.stringify({ ...session, started: now, active: now, trustedTab: trustedTab === true }));
+  lastSuccessfulLogin = version;
 }
 
 export async function signIn(email, password) {
@@ -177,9 +188,10 @@ export async function signIn(email, password) {
   const version = ++generation;
   const first = await exchange(config, 'password', { email, password });
   try {
-    if (await checkOwner(first)) {
+    const manifest = await checkOwner(first);
+    if (manifest) {
       remember(config, first, version);
-      return;
+      return { manifest };
     }
     // Only a verified owner with an insufficient assurance level reaches this step.
     const factor = await prepareFactor(config, first.token);
@@ -204,13 +216,15 @@ export async function signIn(email, password) {
         }
         pending = next;
         try {
-          if (!await checkOwner(next)) throw problem(403, 'A verified authenticator is required.');
+          const verified = await checkOwner(next);
+          if (!verified) throw problem(403, 'A verified authenticator is required.');
           if (closeOthers && !await revoke(config, next.token, 'others')) {
             throw problem(503, 'Could not confirm sign-out on other devices. Sign in again.');
           }
           if (!pending || Date.now() >= expires) throw problem(401, 'Verification expired. Sign in again.');
           remember(config, next, version, trustedTab);
           pending = null;
+          return verified;
         } catch (error) {
           await cancel();
           throw error;
@@ -229,9 +243,26 @@ export async function signOut() {
   if (config.mode !== 'supabase') return;
   const previous = saved(config);
   endSession(config);
-  if (previous?.token && !await revoke(config, previous.token)) {
+  // A failed sign-in leaves the same login screen responsible for this warning.
+  const login = lastSuccessfulLogin;
+  if (previous?.token && !await revoke(config, previous.token) && login === lastSuccessfulLogin) {
     throw new Error('Signed out of this tab. The authentication service could not confirm session revocation.');
   }
+}
+
+function rowObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+// Callers compare submitted values, identity and revision using the source schema.
+function confirmedWrite(status, body, method, payload) {
+  if (method === 'DELETE') return status === 200 && body?.deleted === true;
+  if (status !== (method === 'POST' ? 201 : 200) || !rowObject(body?.row)) return false;
+  const request = JSON.parse(payload);
+  const fields = method === 'POST'
+    ? Object.keys(request.record)
+    : [...Object.keys(request.identity), ...Object.keys(request.changes)];
+  return fields.length > 0 && fields.every(key => Object.hasOwn(body.row, key));
 }
 
 export async function api(path, options = {}) {
@@ -261,6 +292,14 @@ export async function api(path, options = {}) {
     if ((response.status === 401 || ownerDenied) && config.mode === 'supabase') endSession(config);
     const message = typeof body?.error === 'string' ? body.error : body?.error?.message;
     throw problem(response.status, message || 'The workspace could not complete this request.');
+  }
+  if (writing && !confirmedWrite(response.status, body, method, options.body)) {
+    throw problem(502, 'Save could not be confirmed. Check the history before trying again.');
+  }
+  if (path === '/api/manifest') return validateManifest(body, config.mode);
+  if (path.startsWith('/api/views/') &&
+      (!Array.isArray(body?.rows) || !body.rows.every(rowObject) || typeof body.hasMore !== 'boolean')) {
+    throw problem(502, 'The view returned an invalid result. Try again.');
   }
   return body;
 }

@@ -176,6 +176,10 @@ for (const enroll of [true, false]) {
   test(enroll ? 'first owner pairs an authenticator' : 'returning owner completes MFA', async ({page, workspace}) => {
     workspace.state.mfa = true;
     workspace.state.enroll = enroll;
+    const manifests = [];
+    page.on('response', response => {
+      if (new URL(response.url()).pathname === '/api/manifest') manifests.push(response.status());
+    });
     await page.goto('/');
     await signIn(page);
     const input = page.getByLabel('Authenticator code');
@@ -191,6 +195,7 @@ for (const enroll of [true, false]) {
     await input.fill('123456');
     await page.getByRole('button',{name:'Verify code'}).click();
     await expect(page.getByRole('table',{name:'Weight'})).toBeVisible();
+    expect(manifests).toEqual([403, 200]);
     expect(workspace.state.logoutScopes).toEqual(enroll ? ['others'] : []);
     expect(await page.evaluate(() => JSON.stringify(sessionStorage).includes('synthetic-setup-marker'))).toBe(false);
   });

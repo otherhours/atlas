@@ -53,12 +53,14 @@ export function workspaceTarget(path, page) {
   if (kind !== 'views') throw invalid();
   const target = '/api/views/' + id + '/rows';
   if (page === undefined) return target;
-  if (!page || Object.keys(page).length !== 2 || !Object.hasOwn(page, 'offset') ||
-      !Object.hasOwn(page, 'limit')) throw invalid();
+  if (!page || !Object.hasOwn(page, 'offset') || !Object.hasOwn(page, 'limit')) throw invalid();
+  const upcoming = Object.hasOwn(page, 'upcoming');
+  if (Object.keys(page).length !== (upcoming ? 3 : 2) ||
+      (upcoming && (id !== 'all-work' || page.upcoming !== true))) throw invalid();
   const {offset, limit} = page;
   if (offset === undefined || limit === undefined) throw invalid();
   normalizePage({}, {offset, limit});
-  return target + '?offset=' + offset + '&limit=' + limit;
+  return target + '?offset=' + offset + '&limit=' + limit + (upcoming ? '&upcoming=1' : '');
 }
 
 export function workspaceRequest(path, method = 'GET', page) {
@@ -67,8 +69,11 @@ export function workspaceRequest(path, method = 'GET', page) {
   if (writes ? !['POST','PATCH','DELETE'].includes(method) : method !== 'GET') {
     throw new Error('Unsupported workspace operation.');
   }
-  return ({headers, body, signal}) => fetch(target, {
-    ...privateRequest, mode: 'same-origin', method, headers, body,
-    signal: signal ?? AbortSignal.timeout(20000),
-  });
+  return ({headers, body, signal}) => {
+    const deadline = AbortSignal.timeout(20000);
+    return fetch(target, {
+      ...privateRequest, mode: 'same-origin', method, headers, body,
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    });
+  };
 }

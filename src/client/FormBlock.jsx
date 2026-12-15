@@ -45,7 +45,6 @@ export default function FormBlock({ block, source, onSave, timeZone, drafts }) {
   const snapshot = useSyncExternalStore(entry.subscribe, entry.read);
   const values = snapshot.values ?? initialFormValues(block.fields, source, timeZone);
   const { status } = snapshot;
-  const setStatus = next => entry.update(values, next);
   const inputGroup = useId();
   const allowedFields = new Set(source.writable);
   const permitted = source.permissions.includes('create') &&
@@ -55,8 +54,12 @@ export default function FormBlock({ block, source, onSave, timeZone, drafts }) {
     block.fields.length === 2 && block.fields.includes('Date') && block.fields.includes('Weight');
   async function save(event) {
     event.preventDefault();
-    if (!permitted || entry.read().status.busy || entry.read().status.uncertain) return;
-    if (dailyWeight && !(Number(values.Weight) > 0)) {
+    // A submit can follow the last input before React renders the new snapshot.
+    const current = entry.read();
+    if (!permitted || current.status.busy || current.status.uncertain) return;
+    const draft = current.values ?? values;
+    const setStatus = next => entry.update(draft, next);
+    if (dailyWeight && !(Number(draft.Weight) > 0)) {
       setStatus({ error: 'Enter a weight greater than zero.' });
       return;
     }
@@ -65,7 +68,7 @@ export default function FormBlock({ block, source, onSave, timeZone, drafts }) {
     try {
       const record = Object.fromEntries(
         block.fields.map((name) => {
-          let value = values[name];
+          let value = draft[name];
           if (source.fields[name] === 'number') value = Number(value);
           if (source.fields[name] === 'timestamp')
             value = new Date(value).toISOString();
@@ -144,8 +147,10 @@ export default function FormBlock({ block, source, onSave, timeZone, drafts }) {
                     ? { checked: values[name] }
                     : { value: values[name] })}
                   onChange={(event) => {
+                    const current = entry.read();
+                    if (current.status.busy || current.status.uncertain) return;
                     entry.update({
-                      ...values,
+                      ...(current.values ?? values),
                       [name]:
                         type === 'boolean'
                           ? event.target.checked

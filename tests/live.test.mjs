@@ -120,7 +120,7 @@ test('browser login verifies ownership, coordinates token refresh and clears pri
     if (dest.endsWith('grant_type=password')) return data({ access_token: 'first', refresh_token: 'renew', expires_in: 1 });
     if (dest === '/api/manifest') {
       assert.equal(init.headers.Authorization, 'Bearer first');
-      return data({});
+      return data({ mode: 'supabase', timezone: 'UTC', pages: [{ id: 'home', blocks: [] }], sources: [], views: [] });
     }
     if (dest.endsWith('grant_type=refresh_token')) {
       const calls = current.get('refresh-calls') ?? 0;
@@ -133,7 +133,7 @@ test('browser login verifies ownership, coordinates token refresh and clears pri
       assert.equal(init.credentials, 'omit');
       assert.equal(init.redirect, 'error');
       assert.equal(init.headers.get('authorization'), 'Bearer renewed');
-      return data({ rows: [] });
+      return data({ rows: [], hasMore: false });
     }
     if (dest.includes('/logout')) {
       assert.equal(init.headers.Authorization, 'Bearer renewed');

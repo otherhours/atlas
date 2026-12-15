@@ -38,6 +38,11 @@ test('only view reads accept numeric pages within server bounds', () => {
   const rows = '/api/views/entries/rows';
   const page = {limit: 100, offset: 0};
   assert.equal(workspaceTarget(rows, page), rows + '?offset=0&limit=100');
+  const tasks = '/api/views/all-work/rows';
+  assert.equal(workspaceTarget(tasks, {...page, upcoming: true}), tasks + '?offset=0&limit=100&upcoming=1');
+  assert.throws(() => workspaceTarget(rows, {...page, upcoming: true}));
+  assert.throws(() => workspaceTarget(tasks, {...page, upcoming: '1'}));
+  assert.throws(() => workspaceTarget(tasks, {...page, upcoming: true, extra: 1}));
   assert.equal(workspaceTarget(rows, {offset: 1000000, limit: 1}), rows + '?offset=1000000&limit=1');
   for (const path of ['/api/manifest', '/api/modules/ci-cd', '/api/sources/notes/rows']) {
     assert.throws(() => workspaceTarget(path, page));

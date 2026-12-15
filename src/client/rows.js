@@ -18,7 +18,7 @@ export function useRows(viewId, offset, all, revision, raw = false) {
 
 export const PAGE_SIZE = 25;
 export const CHART_LIMIT = 5000;
-export function useRemoteRows(viewId, offset, all, revision) {
+export function useRemoteRows(viewId, offset, all, revision, upcomingTask = null) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ loading: true });
   useEffect(() => {
@@ -30,6 +30,7 @@ export function useRemoteRows(viewId, offset, all, revision) {
       const rows = [];
       const limit = all ? 100 : PAGE_SIZE;
       let more = true;
+      let eligible = 0;
       while (more) {
         const data = await api(
           '/api/views/' + encodeURIComponent(viewId) + '/rows',
@@ -37,6 +38,7 @@ export function useRemoteRows(viewId, offset, all, revision) {
             signal: controller.signal,
             page: {
               offset: offset + rows.length,
+              ...(upcomingTask ? { upcoming: true } : {}),
               limit: all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
             },
           },
@@ -46,6 +48,14 @@ export function useRemoteRows(viewId, offset, all, revision) {
           throw new Error('The view returned an invalid result.');
         rows.push(...data.rows);
         more = Boolean(data.hasMore);
+        if (upcomingTask) {
+          // The adapter filters and orders by due date before paging.
+          eligible += data.rows.filter(upcomingTask).length;
+          if (eligible >= 5) {
+            more = false;
+            break;
+          }
+        }
         if (!all || !data.rows.length || rows.length >= CHART_LIMIT) break;
       }
       if (active) setResult({ rows, more });
@@ -57,6 +67,6 @@ export function useRemoteRows(viewId, offset, all, revision) {
       active = false;
       controller.abort();
     };
-  }, [viewId, offset, all, revision, attempt]);
+  }, [viewId, offset, all, revision, attempt, upcomingTask]);
   return { ...result, retry: () => setAttempt((previous) => previous + 1) };
 }

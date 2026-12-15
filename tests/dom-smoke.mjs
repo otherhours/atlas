@@ -467,3 +467,138 @@ test('the narrow list and full table share sort order and search results', async
   assert.equal(first(), 'Workshop ticket');
   assert.equal(doc.querySelector('[aria-label="Sort Transactions"]').value, option.value);
 });
+
+test('a committed create with a truncated response keeps the draft and never retries', async t => {
+  const app = await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/demo' });
+  const request = localFetch(app, origin);
+  let creates = 0;
+  const win = await mountClient(t, async (path, options) => {
+    const response = await request(path, options);
+    if (options?.method !== 'POST') return response;
+    assert.equal(response.status, 201);
+    creates++;
+    return new Response('{', { status: 201 });
+  }, '/pages/morning-planning');
+  const doc = win.document;
+  await until(() => doc.querySelector('input[name=priority]'), 'draft form');
+  const input = doc.querySelector('input[name=priority]');
+  const draft = 'Review the fixture';
+  enter(win, input, draft);
+  submit(win, input.form);
+  await until(() => doc.body.textContent.includes('Save could not be confirmed'), 'uncertain create');
+  assert.equal(input.value, draft);
+  assert.equal(input.disabled, true);
+  submit(win, input.form);
+  assert.doesNotMatch(doc.body.textContent, /Record saved/);
+  navigate(doc, 'Records');
+  await until(() => [...doc.querySelectorAll('td')].some(cell => cell.textContent === draft), 'committed draft');
+  assert.equal(creates, 1);
+});
+
+test('the dashboard stops when the first five qualifying tasks are available', async t => {
+  const request = localFetch(await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/workspace' }), origin);
+  let reads = 0;
+  const win = await mountClient(t, (input, options) => {
+    const url = new URL(input, origin);
+    if (url.pathname !== '/api/views/all-work/rows') return request(input, options);
+    reads++;
+    assert.equal(url.searchParams.get('upcoming'), '1');
+    assert.equal(url.searchParams.get('offset'), '0');
+    const rows = Array.from({ length: 7 }, (_, i) => ({
+      task: 'Preview ' + i, due_at: '2099-01-15T12:00:00Z', status: i === 0 ? ' Complete ' : 'Open',
+    }));
+    return Response.json({ rows, hasMore: true });
+  }, '/pages/home');
+  const items = () => [...win.document.querySelectorAll('.preview-tasks li .preview-name')].map(el => el.textContent);
+  await until(() => items().length === 5, 'five preview tasks');
+  assert.deepEqual(items(), ['Preview 1', 'Preview 2', 'Preview 3', 'Preview 4', 'Preview 5']);
+  assert.equal(reads, 1);
+});
+
+test('the preview counts only displayable open tasks and keeps the raw page offset', async t => {
+  const request = localFetch(await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/workspace' }), origin);
+  const offsets = [];
+  const win = await mountClient(t, (input, options) => {
+    const url = new URL(input, origin);
+    if (url.pathname !== '/api/views/all-work/rows') return request(input, options);
+    const offset = Number(url.searchParams.get('offset'));
+    offsets.push(offset);
+    const rows = Array.from({ length: 5 }, (_, i) => ({
+      task: 'Task ' + (offset + i), due_at: offset + i === 0 ? null : '2099-01-15T12:00:00Z',
+    }));
+    return Response.json({ rows, hasMore: true });
+  }, '/pages/home');
+  const items = () => [...win.document.querySelectorAll('.preview-tasks .preview-name')].map(el => el.textContent);
+  await until(() => items().length > 0, 'preview tasks');
+  assert.deepEqual(items(), ['Task 1', 'Task 2', 'Task 3', 'Task 4', 'Task 5']);
+  assert.deepEqual(offsets, [0, 5]);
+});
+
+test('a capped preview with only closed tasks does not claim there are no upcoming tasks', async t => {
+  const request = localFetch(await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/workspace' }), origin);
+  let reads = 0;
+  const win = await mountClient(t, (input, options) => {
+    if (new URL(input, origin).pathname !== '/api/views/all-work/rows') return request(input, options);
+    reads++;
+    const rows = Array(100).fill({ due_at: '2099-01-15T12:00:00Z', status: 'Done' });
+    return Response.json({ rows, hasMore: true });
+  }, '/pages/home');
+  const panel = () => win.document.querySelector('.preview-tasks')?.textContent;
+  await until(() => panel()?.includes('Task list incomplete'), 'incomplete task warning');
+  assert.doesNotMatch(panel(), /No upcoming tasks/);
+  assert.equal(reads, 50);
+});
+
+test('fresh login verifies the manifest once and delayed sign-out errors stay with the correct login', async t => {
+  const { request } = await privateWorkspace(origin);
+  let manifests = 0;
+  let rejectLogout;
+  const win = await mountClient(t, async (input, options) => {
+    const url = new URL(input, origin);
+    if (url.pathname === '/api/manifest') {
+      manifests++;
+      if (manifests === 1) return Response.json({});
+    }
+    if (url.pathname === '/auth/v1/logout' && manifests > 1) {
+      return new Promise(resolve => {
+        rejectLogout = () => resolve(new Response(null, { status: 503 }));
+      });
+    }
+    return request(input, options);
+  }, '/pages/weight');
+  const doc = win.document;
+  const login = async (password = 'fixture-only') => {
+    await until(() => doc.querySelector('[name=email]'), 'signed-out screen');
+    enter(win, doc.querySelector('[name=email]'), 'owner@example.invalid');
+    enter(win, doc.querySelector('[name=password]'), password);
+    submit(win, doc.querySelector('form'));
+  };
+  await login();
+  await until(() => doc.querySelector('[role=alert]')?.textContent.includes('incomplete manifest'), 'invalid manifest');
+  assert.equal(win.sessionStorage.length, 0);
+  await login();
+  await until(() => doc.querySelector('tbody td'), 'authorized workspace');
+  assert.equal(manifests, 2);
+  doc.querySelector('[aria-label="Sign out"]').click();
+  await until(() => doc.querySelector('[name=email]') && rejectLogout, 'immediate local logout');
+  assert.equal(win.sessionStorage.length, 0);
+  await login('incorrect');
+  await until(() => doc.body.textContent.includes('Sign-in failed'), 'failed sign-in');
+  rejectLogout();
+  await until(() => doc.body.textContent.includes('could not confirm'), 'logout warning');
+  byButton(doc, 'Dismiss').click();
+  await until(() => !doc.body.textContent.includes('could not confirm'), 'dismissed warning');
+  await login();
+  await until(() => doc.querySelector('tbody td'), 'next session');
+  assert.equal(manifests, 3);
+  rejectLogout = null;
+  doc.querySelector('[aria-label="Sign out"]').click();
+  await until(() => doc.querySelector('[name=email]') && rejectLogout, 'second local logout');
+  await login();
+  await until(() => doc.querySelector('tbody td'), 'another session');
+  rejectLogout();
+  await delay(20);
+  assert.ok(doc.querySelector('tbody td'));
+  assert.equal(doc.querySelector('[role=alert]'), null);
+  assert.equal(manifests, 4);
+});

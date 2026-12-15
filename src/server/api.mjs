@@ -1,5 +1,5 @@
 import {publicManifest} from './manifest.mjs';
-import {requestError, validateRecord, validateMutation} from './query.mjs';
+import {requestError, validateRecord, validateMutation, viewPage} from './query.mjs';
 
 const slug = '[a-z][a-z0-9_-]{0,63}';
 const viewPath = new RegExp('^/api/views/(' + slug + ')/rows$');
@@ -48,15 +48,6 @@ async function jsonBody(headers, body) {
   return data;
 }
 
-function paging(params) {
-  const values = {};
-  for (const [key, value] of params) {
-    if (!['offset','limit'].includes(key) || Object.hasOwn(values,key) || !/^\d+$/.test(value)) throw requestError('Invalid pagination parameters.');
-    values[key] = Number(value);
-  }
-  return values;
-}
-
 function lookup(collection, id) {
   const item = collection.find(entry => entry.id === id);
   if (!item) throw requestError('Resource not found.', 404);
@@ -83,7 +74,7 @@ export function createApi({config, adapter, session, modules}) {
     const viewMatch = viewPath.exec(pathname);
     if (viewMatch) {
       allowMethod(method,'GET');
-      return {status:200,payload:await adapter.rows(lookup(config.views,viewMatch[1]),paging(searchParams),token)};
+      return {status:200,payload:await adapter.rows(lookup(config.views,viewMatch[1]),viewPage(searchParams),token)};
     }
     const sourceMatch = sourcePath.exec(pathname);
     if (sourceMatch) {
