@@ -1,3 +1,4 @@
+import { blockTarget } from '../helpers/block-target.mjs';
 import { test as base, expect } from '@playwright/test';
 import { packWorkspace, withWorkspace } from '../../scripts/ci/pages/workspace.mjs';
 import { layoutOf } from '../../src/server/navigation.mjs';
@@ -136,8 +137,14 @@ test('parallel chart and table reads share a token refresh, then clear expired a
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 });
 
-test.describe('configured workspace', () => {
-  test.use({ directory: process.env.ATLAS_TEST_CONFIG_DIR });
+const operatorProfiles = process.env.ATLAS_TEST_CONFIG_DIR
+  ? [process.env.ATLAS_TEST_CONFIG_DIR]
+  : [undefined, ...['studio', 'finance', 'fitness', 'projects', 'crm', 'media', 'habits', 'operations', 'knowledge']
+      .map(name => 'examples/' + name)];
+
+for (const directory of operatorProfiles) test.describe('configured workspace · ' +
+    (process.env.ATLAS_TEST_CONFIG_DIR ? 'operator' : directory || 'read only'), () => {
+  test.use({ directory });
 
   test('all configured pages and sections render with synthetic data', async ({ page, workspace }) => {
     await page.goto('/');
@@ -156,7 +163,7 @@ test.describe('configured workspace', () => {
           const panel = page.locator('section').filter({
             has: page.getByRole('heading', { level: 2, name: block.title, exact: true }),
           });
-          const target = { table: 'tbody td', form: 'form', line: 'svg[role=img]', breakdown: 'dl' }[block.type];
+          const target = blockTarget(block);
           await expect(panel.locator(target).first()).toBeVisible();
         }
         await expect(page.getByRole('alert')).toHaveCount(0);

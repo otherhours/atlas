@@ -87,7 +87,7 @@ The full workspace layout is recognized by the page IDs `weight`, `morning-plann
 
 - **Sources** declare a schema, relation, field types, identity and permitted operations. A form writes to a named source.
 - **Views** select fields, filters and ordering from one source. Two blocks can display the same view. Limits cap the total results across pages.
-- **Pages** live under `pages/<slug>.json`. Each lists its table, line-chart, category breakdown or form blocks. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
+- **Pages** live under `pages/<slug>.json`. Combine tables, forms, metrics, line and area charts, bars, category breakdowns, donuts, scatter plots, Markdown and activity feeds. See the [workspace guide](docs/workspace.md) for field bindings and linked dashboard filters. Add the slug to the page list in `atlas.json` and restart. Order in that list sets navigation order. Direct links use `/pages/<slug>`.
 - **Layouts** support `dashboard` (the default), `sections` (one block at a time), `database` (a searchable table picker) and `capture` (one entry form at a time). Database pages accept table blocks and capture pages accept form blocks. Table-only pages named `tables` and untyped table-only `finance` pages use the database picker automatically. Specify `"layout": "dashboard"` to stack those tables.
 - **Modules** add compiled capabilities. They require explicit operator settings and are separate from configuration-only pages.
 
