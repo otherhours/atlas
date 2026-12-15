@@ -13,11 +13,12 @@ At 7f243d9 the Node build passed, 76 unit tests passed with one skip, and 36 Chr
 - Grouped record counts and numeric calculations in Columns. Verified mobile layout, scope, saved view, search and hiding a measure.
 - Configurable detail sections, related view navigation and arrow-key paging. Finance and All tables demonstrate account links in both directions.
 - Keyboard cell navigation and focus restoration after record inspection.
+- Reused date and number formatters during search. In local headless Chromium, four queries on 5,000 synthetic transactions took 248–269 ms before and 42–49 ms after, measured from input through two animation frames. These are local observations. The large-view browser test checks matching counts and partial-result labels without a timing threshold.
 
 ## Next milestones
 
 1. Complete the screen and architecture audit and research comparable workflows in Airtable, Retool, Metabase, Linear, Notion and Supabase Studio. Record decisions and gaps.
-2. Measure large views.
+2. Continue profiling large views as new interactions land.
 3. Inline edits, selection, bulk operations and CSV preview/import. Preserve per-record identity and revision checks. Distinguish confirmed, failed, uncertain and unattempted writes. Never retry uncertain writes automatically.
 4. Add boards, calendars, timelines, galleries, pivots, KPIs, sparklines, heatmaps, line, area, bar, scatter and donut charts, Markdown, rich text, progress and activity. Connect dashboard filters, drill-down and cross-filtering.
 5. Refine Home, favorites, recent activity, search, capture, commands, shortcuts and preferences. Check private session boundaries.
