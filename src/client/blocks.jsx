@@ -142,9 +142,10 @@ export function TableBlock({
   const canEdit = writable.length > 0;
   const canDelete = guarded && source.permissions.includes('delete');
   const defaults = { ...block.display, ...block.summary };
-  const pref = scope + ':table:' + view.id + ':' + view.select.join(',') +
-    (block.display || block.summary ? ':' + JSON.stringify(defaults) : '');
-  const [config, setConfig] = usePreference(pref + ':columns', defaults);
+  // Named views belong to the projection, even when blocks start in different layouts.
+  const pref = scope + ':table:' + view.id + ':' + view.select.join(',');
+  const layoutKey = block.display || block.summary ? pref + ':' + JSON.stringify(defaults) : pref;
+  const [config, setConfig] = usePreference(layoutKey + ':columns', defaults);
   const [storedViews, saveViews] = usePreference(pref + ':views', []);
   const views = storedViews.filter(
     (v) => v && typeof v.name === 'string' && v.config,

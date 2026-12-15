@@ -10,7 +10,7 @@ test('review freezes visible selected records and reports partial success on con
     const payload = route.request().postDataJSON();
     requests.push(payload);
     return requests.length === 1
-      ? route.fulfill({ json: { row: { ...payload.identity, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } })
+      ? route.fulfill({ json: { row: { ...payload.identity, ...payload.changes, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } })
       : route.fulfill({ status: 409, json: { error: 'Record changed' } });
   });
   await page.goto(people);
@@ -102,9 +102,9 @@ test('Stop allows only the already issued write to finish', async ({ page }) => 
   const paused = new Promise(resolve => { release = resolve; });
   await page.route(endpoint, async route => {
     requests++;
-    const { identity } = route.request().postDataJSON();
+    const { identity, changes } = route.request().postDataJSON();
     await paused;
-    await route.fulfill({ json: { row: { ...identity, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } });
+    await route.fulfill({ json: { row: { ...identity, ...changes, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } });
   });
   await page.goto(people);
   const button = name => page.getByRole('button', { name, exact: true });
@@ -124,6 +124,29 @@ test('Stop allows only the already issued write to finish', async ({ page }) => 
     release();
   }
   await expect(dialog).toContainText('1 of 5 saved');
+  await expect(dialog.getByText('Not attempted', { exact: true })).toHaveCount(4);
+  expect(requests).toBe(1);
+});
+
+test('unconfirmed update stops the batch when the returned value differs', async ({ page }) => {
+  let requests = 0;
+  await page.route(endpoint, route => {
+    requests++;
+    const { identity } = route.request().postDataJSON();
+    return route.fulfill({ json: { row: { ...identity, discipline: 'Different', version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } });
+  });
+  await page.goto(people);
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('Select rows').click();
+  await page.getByLabel('Select page').check();
+  await button('Bulk actions').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox').selectOption('discipline');
+  await dialog.getByLabel('New value').fill('Draft');
+  await button('Review changes').click();
+  await button('Update 5 records').click();
+  await expect(dialog).toContainText('Unconfirmed');
+  await expect(dialog).toContainText('0 of 5 saved');
   await expect(dialog.getByText('Not attempted', { exact: true })).toHaveCount(4);
   expect(requests).toBe(1);
 });

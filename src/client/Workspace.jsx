@@ -179,10 +179,10 @@ function Blocks({ page, manifest, revision, scope, go, editing, openSearch, draf
           else if (block.type === 'markdown')
             element = <section className="panel dashboard-note" aria-label={block.title}>
               <h2>{block.title}</h2>
-              <RichText text={block.text} />
+              <RichText text={block.text} go={go} />
             </section>;
           else if (block.type === 'activity' && view && source)
-            element = <ActivityBlock {...opts} />;
+            element = <ActivityBlock {...opts} go={go} />;
           else if (block.type === 'metric' && view && source)
             element = <MetricBlock {...opts} />;
           else if (block.type === 'preview' && view && source)
@@ -562,7 +562,7 @@ export default function Workspace({ manifest, mode, onLogout, theme, setTheme })
           />
           <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
         </label>
-        <Button variant="ghost" className="command-open" aria-label="Commands"
+        <Button variant="ghost" className="command-open"
           aria-keyshortcuts="Control+/ Meta+/" title="Commands" onClick={() => setCommands(true)}>
           <Icon name="commands" size={16} /><span>Commands</span>
           <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ /' : 'Ctrl /'}</kbd>

@@ -6,7 +6,7 @@ import './workspace.css';
 import './dashboard.css';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
-import { clearPrivateViews, usePreference } from './preferences.js';
+import { clearPrivateViews, migrateDemoViews, usePreference } from './preferences.js';
 import Workspace, { Brand } from './Workspace.jsx';
 
 clearPrivateViews();
@@ -150,7 +150,9 @@ function Atlas() {
         return;
       }
       const manifest = await api('/api/manifest');
-      if (active) setState({ manifest, mode: status.mode });
+      if (!active) return;
+      if (status.mode === 'demo') migrateDemoViews(manifest);
+      setState({ manifest, mode: status.mode });
     }
     window.addEventListener('atlas:session-ended', ended);
     start().catch((error) => {

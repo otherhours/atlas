@@ -115,7 +115,7 @@ Choose **Select rows** on a writable table. Check individual records or use **Se
 
 Choose **Bulk actions**, pick a field and enter its new value, or choose **Delete records** if enabled. **Review changes** lists the frozen targets with their identifiers and, for updates, the current values. Confirm the action and record count to begin. Deletion cannot be undone.
 
-Atlas sends one guarded request at a time. **Stop after current record** leaves the in-flight request running and skips the rest. The first conflict, failure or uncertain response also stops the operation. Earlier changes remain saved. Check the per-record results before choosing **Done** to reload the table. If a result is unconfirmed, look up the record before attempting another change.
+Atlas sends one guarded request at a time. **Stop after current record** leaves the in-flight request running and skips the rest. The first conflict, failure or uncertain response also stops the operation. An update is unconfirmed if the returned record has a different identity, lacks a new revision or differs from the submitted changes. Earlier changes remain saved. Check the per-record results before choosing **Done** to reload the table. If a result is unconfirmed, look up the record before attempting another change.
 
 ## Import new records from CSV
 
@@ -139,7 +139,7 @@ To set an initial layout, add a display property to a table block. Studio uses t
 "display": { "layout": "board", "lane": "stage", "cardTitle": "title" }
 ```
 
-For a gallery, use `"display": { "layout": "gallery", "cardTitle": "film" }` as in Studio’s Movies page. Choose fields selected by the view. The optional title must differ from the lane. The browser remembers layout changes. **Default view** restores the operator’s choice.
+For a gallery, use `"display": { "layout": "gallery", "cardTitle": "film" }` as in Studio’s Movies page. Choose fields selected by the view. The optional title must differ from the lane. The browser remembers layout changes. Named views remain available when the operator changes the default layout or summary for the same view and selected fields. **Default view** restores the operator’s choice.
 
 ## Explore dates
 
@@ -262,6 +262,6 @@ Choose **Commands** in the sidebar or press **Ctrl /** on Windows and Linux or *
 
 ## Capture drafts and uncertain saves
 
-Atlas keeps unsaved entry form values in memory during workspace navigation. Capture and a page with the same source and ordered fields share one draft and pending submission. Reloading the browser, leaving the app or signing out discards the draft. Use the sidebar or Commands to switch pages while working.
+Atlas keeps unsaved entry form values in memory during workspace navigation. Capture and a page with the same source and ordered fields share one draft and pending submission. Reloading the browser, leaving the app or signing out discards the draft. The sidebar, Commands and local page links in notes and activity keep drafts available as you navigate.
 
 If the response is lost or the returned values differ from your submission, saving is disabled and the draft stays visible. Check the matching table or search the workspace. Choose **Already saved · clear draft** if the record exists. Otherwise choose **I checked · resume editing** to unlock the form. This does not send another request. Changes made by a database trigger or normalization can also cause a mismatch.

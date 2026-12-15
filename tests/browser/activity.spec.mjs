@@ -41,3 +41,34 @@ test('feed sorts, expands and renders untrusted text without loading resources',
   await expect(feed.locator('img, a')).toHaveCount(0);
   expect(requested).toEqual([]);
 });
+
+test('local links in notes and activity preserve drafts and uncertain saves', async ({ page }) => {
+  await page.route('**/api/views/milestones/rows*', route => route.fulfill({ json: {
+    rows: [{ held_on: '2026-02-01', event: 'Review', outcome: '[Open weight](/pages/weight)' }],
+    hasMore: false,
+  } }));
+  let writes = 0;
+  await page.route('**/api/sources/weights/rows', route => {
+    writes++;
+    return route.abort();
+  });
+  await page.goto('/pages/weight');
+  const weight = page.locator('input[name="weight_kg"]');
+  const logs = page.getByRole('link', { name: 'Logs', exact: true });
+  await weight.fill('71.8');
+  await logs.click();
+  await page.getByRole('link', { name: 'studio contacts' }).click();
+  await expect(page).toHaveURL(/pages\/people$/);
+  await page.getByRole('link', { name: 'Weight', exact: true }).click();
+  await expect(weight).toHaveValue('71.8');
+
+  const save = page.getByRole('button', { name: 'Save record' });
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('Save could not be confirmed');
+  await logs.click();
+  await page.getByRole('link', { name: 'Open weight' }).click();
+  await expect(weight).toHaveValue('71.8');
+  await expect(save).toBeDisabled();
+  await expect(page.getByRole('button', { name: /resume editing/ })).toBeVisible();
+  expect(writes).toBe(1);
+});

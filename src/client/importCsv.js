@@ -1,4 +1,5 @@
-import { compareValues, matchesType, rowKey, validateRecord } from '../server/query.mjs';
+import { confirmsFields } from './mutations.js';
+import { matchesType, rowKey, validateRecord } from '../server/query.mjs';
 
 export const maxImportBytes = 2 * 1024 * 1024;
 export const maxImportRows = 500;
@@ -67,9 +68,7 @@ function typedValue(raw, type, field) {
 // was created. Allow equivalent timestamp offsets and UUID case changes.
 export function confirmsImport(source, record, saved) {
   return !!saved && source.identity.every(key => matchesType(source.fields[key], saved[key])) &&
-    Object.entries(record).every(([key, value]) =>
-      matchesType(source.fields[key], saved[key]) &&
-      compareValues(source.fields[key], value, saved[key]) === 0);
+    confirmsFields(source, record, saved);
 }
 
 export function previewImport(source, fields, rows, mapping) {

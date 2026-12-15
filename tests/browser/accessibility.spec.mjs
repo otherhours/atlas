@@ -42,3 +42,19 @@ for (const width of [390, 1440]) {
     await scan(page);
   });
 }
+
+for (const [platform, shortcut] of [['Linux x86_64', 'Ctrl /'], ['MacIntel', '⌘ /']]) {
+  test('Commands includes the visible shortcut and stays named when collapsed on ' + platform, async ({ page }) => {
+    await page.addInitScript(value => Object.defineProperty(navigator, 'platform', { value }), platform);
+    await page.addInitScript({ path: axe });
+    await page.goto('http://127.0.0.1:48140/pages/logs');
+    await expect(page.locator('.month-grid')).toBeVisible();
+    const trigger = page.locator('.command-open');
+    await expect(trigger).toHaveAccessibleName('Commands ' + shortcut);
+    await scan(page);
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(trigger).toHaveAccessibleName('Commands');
+    await trigger.click();
+    await expect(page.getByRole('dialog', { name: 'Commands' })).toBeVisible();
+  });
+}

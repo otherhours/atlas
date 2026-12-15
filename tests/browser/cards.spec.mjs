@@ -52,7 +52,7 @@ test('dragging a writable card opens a guarded proposal and keyboard editing is 
   await page.route('**/api/sources/collaborators/rows', route => {
     const body = route.request().postDataJSON();
     writes.push(body);
-    return route.fulfill({ json: { row: { ...body.identity, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } });
+    return route.fulfill({ json: { row: { ...body.identity, ...body.changes, version_id: '25a04081-f6d9-4f70-9c95-22c33c1b49ac' } } });
   });
   const { panel, button } = await layout(page, 'tables?section=collaborators', 'board');
   await button('Views').click();
@@ -70,4 +70,95 @@ test('dragging a writable card opens a guarded proposal and keyboard editing is 
   expect(writes).toHaveLength(1);
   expect(writes[0].changes).toEqual({ discipline: 'Photography' });
   expect(writes[0].identity.id).toBe('f1a38557-04f5-5c78-9356-9116dc4c5300');
+});
+
+test('saved views survive operator layout and summary changes for the same projection', async ({ page }) => {
+  const url = 'http://127.0.0.1:48140/pages/movies';
+  await page.route('**/api/manifest', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    const block = json.pages.find(item => item.id === 'movies').blocks[0];
+    delete block.display;
+    await route.fulfill({ response, json });
+  }, { times: 1 });
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.goto(url);
+  const search = page.getByRole('searchbox', { name: /Search Film list/ });
+  await search.fill('watch');
+  await button('Views').click();
+  await page.getByLabel('View name').fill('My watchlist');
+  await button('Save view').click();
+  await page.reload();
+  await expect(page.locator('.record-gallery')).toBeVisible();
+  await button('Views').click();
+  await button('My watchlist').click();
+  await expect(search).toHaveValue('watch');
+  await expect(page.getByRole('table', { name: 'Film list' })).toBeVisible();
+
+  await page.route('**/api/manifest', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.pages.find(item => item.id === 'movies').blocks[0].summary = { calculation: 'Count' };
+    await route.fulfill({ response, json });
+  });
+  await page.reload();
+  await button('Views').click();
+  await expect(button('My watchlist')).toBeVisible();
+  await button('Default view').click();
+  await expect(page.locator('.record-gallery')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Calculation results' })).toContainText('Record count');
+});
+
+test('existing demo views saved under layout defaults are recovered once without overwriting names', async ({ page }) => {
+  await page.goto('http://127.0.0.1:48140/pages/movies');
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('Views').click();
+  await page.getByLabel('View name').fill('Watchlist');
+  await button('Save view').click();
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => key.includes(':table:screenings:') && key.endsWith(':views'));
+    const legacy = key.slice(0, -6) + ':{"layout":"board","lane":"state"}:views';
+    localStorage.setItem(legacy, JSON.stringify([{ name: 'Watchlist', query: 'watch', config: { layout: 'board' } }]));
+  });
+  await page.reload();
+  await button('Views').click();
+  await expect(button('Watchlist')).toBeVisible();
+  await button('Watchlist (2)').click();
+  await expect(page.locator('.record-board')).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: /Search Film list/ })).toHaveValue('watch');
+  await button('Views').click();
+  await button('Remove view Watchlist (2)').click();
+  await page.reload();
+  await button('Views').click();
+  await expect(button('Watchlist')).toBeVisible();
+  await expect(button('Watchlist (2)')).toHaveCount(0);
+});
+
+test('side-by-side gallery and table share named views without overwriting each other', async ({ page }) => {
+  await page.route('**/api/manifest', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.pages.find(item => item.id === 'movies').blocks.push({
+      id: 'list', title: 'Film table', type: 'table', view: 'screenings',
+    });
+    await route.fulfill({ response, json });
+  });
+  await page.goto('http://127.0.0.1:48140/pages/movies');
+  const panels = page.locator('.table-panel');
+  const gallery = panels.first();
+  const table = panels.last();
+  const button = (panel, name) => panel.getByRole('button', { name, exact: true });
+  for (const [panel, name] of [[gallery, 'Gallery view'], [table, 'Table view']]) {
+    await button(panel, 'Views').click();
+    await panel.getByLabel('View name').fill(name);
+    await button(panel, 'Save view').click();
+  }
+  await expect(button(table, 'Gallery view')).toBeVisible();
+  await expect(button(gallery, 'Table view')).toBeVisible();
+  await button(table, 'Remove view Table view').click();
+  await expect(button(gallery, 'Table view')).toHaveCount(0);
+  await page.reload();
+  await button(table, 'Views').click();
+  await expect(button(table, 'Gallery view')).toBeVisible();
+  await expect(button(table, 'Table view')).toHaveCount(0);
 });
