@@ -4,6 +4,72 @@
   "description": "Current balances and entries in US dollars.",
   "blocks": [
     {
+      "type": "metric",
+      "id": "cash",
+      "title": "Available funds",
+      "view": "reserves",
+      "calculation": "Sum",
+      "measure": "balance_usd",
+      "target": 600,
+      "unit": "USD"
+    },
+    {
+      "type": "metric",
+      "id": "net",
+      "title": "Net activity",
+      "view": "ledger",
+      "calculation": "Sum",
+      "measure": "amount_usd",
+      "date": "posted_on",
+      "unit": "USD"
+    },
+    {
+      "type": "metric",
+      "id": "recent",
+      "title": "Last transaction",
+      "view": "ledger",
+      "calculation": "Latest",
+      "measure": "amount_usd",
+      "date": "posted_on",
+      "unit": "USD"
+    },
+    {
+      "id": "shares",
+      "type": "donut",
+      "title": "Funds by account",
+      "view": "reserves",
+      "group": "account",
+      "value": "balance_usd",
+      "unit": "USD"
+    },
+    {
+      "id": "categories",
+      "type": "bar",
+      "title": "Net by category",
+      "view": "ledger",
+      "group": "category",
+      "value": "amount_usd",
+      "unit": "USD"
+    },
+    {
+      "id": "activity",
+      "type": "area",
+      "title": "Transaction history",
+      "view": "ledger",
+      "x": "posted_on",
+      "y": "amount_usd",
+      "unit": "USD"
+    },
+    {
+      "id": "estimates",
+      "type": "scatter",
+      "title": "Planned vs. actual",
+      "view": "ledger",
+      "x": "planned_usd",
+      "y": "amount_usd",
+      "unit": "USD"
+    },
+    {
       "id": "reserves",
       "type": "table",
       "title": "Account balances",
@@ -13,7 +79,17 @@
       "id": "ledger",
       "type": "table",
       "title": "Ledger entries",
-      "view": "ledger"
+      "view": "ledger",
+      "summary": {
+        "calculation": "Sum",
+        "measure": "amount_usd"
+      }
     }
-  ]
+  ],
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "ledger",
+    "category": "category",
+    "date": "posted_on"
+  }
 }

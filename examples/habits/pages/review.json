@@ -1,0 +1,102 @@
+{
+  "id": "review",
+  "title": "Routine review",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "checkins",
+    "date": "completed_on"
+  },
+  "blocks": [
+    {
+      "type": "activity",
+      "id": "journal",
+      "title": "Weekly observations",
+      "view": "notes",
+      "date": "noted_on",
+      "headline": "title",
+      "body": "detail"
+    },
+    {
+      "type": "table",
+      "id": "routines",
+      "title": "Routines",
+      "view": "routines",
+      "related": [
+        {
+          "view": "checkins",
+          "title": "Practice log",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "notes",
+          "title": "Weekly observations",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Routines",
+          "fields": [
+            "habit",
+            "cue",
+            "target_minutes"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "setting"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "gallery",
+        "cardTitle": "habit"
+      }
+    },
+    {
+      "type": "table",
+      "id": "checkins",
+      "title": "Practice log",
+      "view": "checkins",
+      "related": [
+        {
+          "view": "routines",
+          "title": "Routines",
+          "field": "habit",
+          "target": "habit"
+        },
+        {
+          "view": "notes",
+          "title": "Weekly observations",
+          "field": "habit",
+          "target": "habit"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Practice log",
+          "fields": [
+            "activity",
+            "habit",
+            "completed_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "minutes",
+            "period"
+          ]
+        }
+      ],
+      "summary": {
+        "calculation": "Count",
+        "group": "habit",
+        "across": "period"
+      }
+    }
+  ]
+}

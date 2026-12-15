@@ -54,6 +54,7 @@ docker run --detach --name "$auth" --network "container:$db" \
   -e GOTRUE_JWT_SECRET="$jwt" -e GOTRUE_JWT_AUD=authenticated \
   -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true \
   -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_DISABLE_SIGNUP=false \
+  -e GOTRUE_MFA_TOTP_ENROLL_ENABLED=true -e GOTRUE_MFA_TOTP_VERIFY_ENABLED=true \
   supabase/gotrue:v2.199.0 >/dev/null
 
 docker run --detach --name "$runner" --network "container:$db" --workdir /atlas \

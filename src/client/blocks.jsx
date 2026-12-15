@@ -1,14 +1,22 @@
+import { PAGE_SIZE, CHART_LIMIT, useRows, useDashboard } from './rows.js';
+export { useRows } from './rows.js';
+import DateViews, { useDateWindow } from './DateViews.jsx';
+import CardViews, { cardOptions, groupCards } from './CardViews.jsx';
+import CsvImport from './CsvImport.jsx';
+import BulkEditor from './BulkEditor.jsx';
+import { rowKey } from '../server/query.mjs';
+import { editableFields, guardedRow as hasRevision, sameRecord } from './mutations.js';
+import { navigateTable } from './tableKeyboard.js';
+import GroupSummary from './GroupSummary.jsx';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { convertWeight, measurementStats } from './measurements.js';
 import { usePreference } from './preferences.js';
-import { api } from './session.js';
 import {
   compareValues,
   isTechnicalField,
-  isOpenTask,
   normalizeSearch,
   recordTitle,
   chartDate,
@@ -16,7 +24,6 @@ import {
   displayValue,
   fieldLabel,
   formatNumber,
-  today,
 } from './format.js';
 import { Icon } from './Icons.jsx';
 import RecordEditor from './RecordEditor.jsx';
@@ -25,64 +32,10 @@ import {
   TableTools,
   NarrowTableTools,
   ColumnHandle,
-  conditionLabel,
-  rowMatches,
 } from './TableTools.jsx';
+import { compileFilter, restoreFilter } from './filters.js';
 import './records.css';
 
-const PAGE_SIZE = 25;
-const CHART_LIMIT = 5000;
-export function useRows(viewId, offset, all, revision, upcoming = false) {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ loading: true });
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    const run = async () => {
-      setResult({ loading: true });
-      const rows = [];
-      const limit = all ? 100 : PAGE_SIZE;
-      let more = true;
-      let eligible = 0;
-      while (more) {
-        const params = new URLSearchParams({
-          offset: String(offset + rows.length),
-          limit: String(
-            all ? Math.min(limit, CHART_LIMIT - rows.length) : limit,
-          ),
-        });
-        if (upcoming) params.set('upcoming', '1');
-        const data = await api(
-          '/api/views/' + encodeURIComponent(viewId) + '/rows?' + params,
-          { signal: controller.signal },
-        );
-        if (!active) return;
-        if (!Array.isArray(data.rows))
-          throw new Error('The view returned an invalid result.');
-        rows.push(...data.rows);
-        more = Boolean(data.hasMore);
-        if (upcoming) {
-          eligible += data.rows.filter(isOpenTask).length;
-          // The adapter filters past dates and orders by due date before paging.
-          if (eligible >= 5) {
-            more = false;
-            break;
-          }
-        }
-        if (!all || !data.rows.length || rows.length >= CHART_LIMIT) break;
-      }
-      if (active) setResult({ rows, more });
-    };
-    run().catch((error) => {
-      if (active) setResult({ error: error.message });
-    });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [viewId, offset, all, revision, attempt, upcoming]);
-  return { ...result, retry: () => setAttempt((previous) => previous + 1) };
-}
 export function DataState({ result, empty = 'No records in this view.' }) {
   if (result.error)
     return (
@@ -101,7 +54,7 @@ export function DataState({ result, empty = 'No records in this view.' }) {
     );
   return <p className="notice muted">{empty}</p>;
 }
-function Heading({ block, icon, extra }) {
+export function Heading({ block, icon, extra }) {
   return (
     <div className="panel-head">
       <h2>
@@ -159,6 +112,7 @@ function CellValue({ kind, value, type, timeZone }) {
 }
 
 export function TableBlock({
+  manifest,
   block,
   view,
   source,
@@ -170,6 +124,12 @@ export function TableBlock({
   const [offsets, setOffsets] = useState([0]);
   const offset = offsets.at(-1);
   const [editor, setEditor] = useState(null);
+  const [checked, setChecked] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const importFields = source.permissions.includes('create')
+    ? view.select.filter(key => source.writable.includes(key)) : [];
+  const [targets, setTargets] = useState(null);
+  const selectButton = useRef(null);
   const [announcement, setAnnouncement] = useState('');
   const identity = source.identity || [];
   const guarded =
@@ -178,34 +138,40 @@ export function TableBlock({
     [...identity, source.versionField].every((name) =>
       view.select.includes(name),
     );
-  const canEdit =
-    guarded &&
-    source.permissions.includes('update') &&
-    source.writable.some(
-      (name) =>
-        view.select.includes(name) &&
-        !identity.includes(name) &&
-        name !== source.versionField,
-    );
+  const writable = guarded && source.permissions.includes('update') ? editableFields(source, view) : [];
+  const canEdit = writable.length > 0;
   const canDelete = guarded && source.permissions.includes('delete');
+  const defaults = { ...block.display, ...block.summary };
+  // Named views belong to the projection, even when blocks start in different layouts.
   const pref = scope + ':table:' + view.id + ':' + view.select.join(',');
-  const [config, setConfig] = usePreference(pref + ':columns', {});
+  const layoutKey = block.display || block.summary ? pref + ':' + JSON.stringify(defaults) : pref;
+  const [config, setConfig] = usePreference(layoutKey + ':columns', defaults);
   const [storedViews, saveViews] = usePreference(pref + ':views', []);
   const views = storedViews.filter(
     (v) => v && typeof v.name === 'string' && v.config,
   );
   const [filter, setFilter] = useState(null);
-  const [full, setAll] = useState(false);
+  const dashboard = useDashboard(view.id);
+  const [allRows, setAll] = useState(false);
+  const full = !!dashboard || allRows;
   function setFull(value) {
     setAll(value);
     setOffsets([0]);
     setSelected(null);
   }
-  const result = useRows(view.id, full ? 0 : offset, full, revision);
+  const result = useRows(view.id, full ? 0 : offset, full, revision, true);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(null);
   const [selected, setSelected] = useState(null);
+  const dashboardKey = dashboard?.key;
+  useEffect(() => {
+    if (dashboardKey === undefined) return;
+    setOffsets([0]);
+    setChecked(null);
+    setSelected(null);
+  }, [dashboardKey]);
   const scopeId = useId();
+  const keyboardId = useId();
   const panel = useRef(null);
   const returnFocus = useRef(null);
   const visibleFields = view.select.filter(
@@ -235,12 +201,12 @@ export function TableBlock({
   const columnWidth = (key) =>
     Number.isFinite(config.widths?.[key]) ? config.widths[key] : 180;
   const actions = 1 + (canEdit ? 1 : 0) + (canDelete ? 1 : 0);
-  const current = { config, query, sort, filter, full };
+  const current = { config, query, sort, filter, full: allRows };
   function apply(saved) {
-    setConfig(saved.config || {});
+    setConfig(saved.config || defaults);
     setQuery(typeof saved.query === 'string' ? saved.query : '');
     setSort(available.includes(saved.sort?.name) ? saved.sort : null);
-    setFilter(available.includes(saved.filter?.field) ? saved.filter : null);
+    setFilter(restoreFilter(saved.filter, available, source.fields));
     setFull(!!saved.full);
   }
   function resize(name, width) {
@@ -251,9 +217,11 @@ export function TableBlock({
   }
   const search = normalizeSearch(query);
   const rows = (result.rows || []).map((row, index) => ({ row, index }));
+  const rule = compileFilter(filter, source.fields);
   const matches = rows.filter(
     ({ row }) =>
-      rowMatches(row, filter, source) &&
+      (!dashboard || dashboard.includes(row)) &&
+      (!rule || rule.test(row)) &&
       (!search ||
         columns.some(
           (name) =>
@@ -276,11 +244,27 @@ export function TableBlock({
     if (full && result.rows && offset && offset >= matches.length)
       setOffsets([0]);
   }, [full, result.rows, offset, matches.length]);
-  const pageRows = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
+  const slice = full ? matches.slice(offset, offset + PAGE_SIZE) : matches;
+  const cards = cardOptions(columns, source.fields, config);
+  const calendar = useDateWindow(matches, cards, source.fields, timeZone, full ? 0 : offset);
+  const groups = cards.layout === 'board' ? groupCards(slice, cards.lane) : [[null, slice]];
+  const pageRows = calendar ? calendar.rows :
+    cards.layout === 'board' ? groups.flatMap(group => group[1]) : slice;
+  useEffect(() => {
+    if (cards.dated) setChecked(null);
+  }, [cards.dated]);
   const more = full ? offset + PAGE_SIZE < matches.length : result.more;
   const selectedIndex = pageRows.findIndex((item) => item.row === selected);
-  const guardedRow = (row) =>
-    [...identity, source.versionField].every((name) => row[name] != null);
+  const guardedRow = row => guarded && hasRevision(source, row);
+  const selectable = checked ? pageRows.map(item => item.row).filter(guardedRow) : [];
+  const selectedRows = selectable.filter(row => checked.has(rowKey(source, row)));
+  function toggleRow(row) {
+    const key = rowKey(source, row);
+    const next = new Set(selectedRows.map(item => rowKey(source, item)));
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setChecked(next);
+  }
   function sortColumn(name) {
     setSort((current) =>
       current?.name !== name
@@ -290,13 +274,13 @@ export function TableBlock({
           : null,
     );
   }
-  function openEditor(row, operation) {
+  function openEditor(row, operation, cell) {
     setSelected(null);
     setAnnouncement('');
     const pageStart = full
       ? Math.floor(result.rows.indexOf(row) / PAGE_SIZE) * PAGE_SIZE
       : offset;
-    setEditor({ row, operation, offset: pageStart, fromDetails: !!selected });
+    setEditor({ row, operation, cell, offset: pageStart, fromDetails: !!selected });
   }
   // Refresh replaces the rows, including the element that opened the editor.
   function closeEditor() {
@@ -313,10 +297,11 @@ export function TableBlock({
     returnFocus.current = null;
     if (document.activeElement !== document.body) return;
     const index = pageRows.findIndex(({ row }) =>
-      identity.every((name) => row[name] === target.row[name]),
+      sameRecord(source, row, target.row),
     );
     const triggers = panel.current.querySelectorAll('.record-open');
     const surviving = triggers[index];
+    const cell = target.cell && surviving?.closest('tr')?.cells[columns.indexOf(target.cell.name)];
     const opener =
       !target.fromDetails &&
       surviving?.parentElement.querySelector(
@@ -324,12 +309,13 @@ export function TableBlock({
       );
     const nearest = triggers[Math.min(target.index, triggers.length - 1)];
     (
+      cell ||
       opener ||
       surviving ||
       nearest ||
       panel.current.querySelector('input')
     )?.focus();
-  }, [result.rows, result.loading, pageRows, identity]);
+  }, [result.rows, result.loading, pageRows, source, columns]);
   return (
     <section className="panel table-panel" ref={panel}>
       <div className="atlas-record-tools primer-toolbar">
@@ -339,7 +325,7 @@ export function TableBlock({
             {result.rows &&
               (full && result.more
                 ? matches.length + ' of ' + rows.length + ' loaded · partial'
-                : search || filter
+                : search || rule || dashboard?.active
                   ? matches.length +
                     ' of ' +
                     rows.length +
@@ -349,7 +335,21 @@ export function TableBlock({
                     : rows.length +
                       (rows.length === 1 ? ' record' : ' records'))}
           </span>
-          {adaptive && (
+          {!calendar && (writable.some(name => columns.includes(name)) || canDelete || checked) && (
+            <Button ref={selectButton} size="small" variant={checked ? 'secondary' : 'outline'}
+              aria-pressed={!!checked} onClick={() => {
+                setChecked(checked ? null : new Set());
+                setAnnouncement('');
+              }}>
+              {checked ? 'Exit selection' : 'Select rows'}
+            </Button>
+          )}
+          {cards.layout !== 'table' && (
+            <Button variant="outline" size="small" onClick={() => setConfig({ ...config, layout: 'table' })}>
+              Show table
+            </Button>
+          )}
+          {adaptive && cards.layout === 'table' && (
             <NarrowTableTools
               title={block.title}
               columns={columns}
@@ -382,6 +382,17 @@ export function TableBlock({
           />
         </label>
         <TableTools
+          onCardSort={value => {
+            setSort(value);
+            if (full) setOffsets([0]);
+          }}
+          onImport={importFields.length && !checked ? () => setImporting(true) : undefined}
+          dateScope={!!calendar}
+          dashboard={!!dashboard}
+          hasConditions={!!rule}
+          viewId={block.view}
+          matches={matches}
+          partial={full && result.more}
           {...{
             source,
             config,
@@ -403,13 +414,48 @@ export function TableBlock({
           }}
         />
       </div>
+      {importing && (
+        <CsvImport source={source} fields={importFields} onClose={changed => {
+          setImporting(false);
+          if (changed) onSave(source.id);
+        }} />
+      )}
+      {checked && (
+        <div className="primer-toolbar batch-toolbar">
+          <label>
+            <input type="checkbox" disabled={!selectable.length}
+              checked={!!selectable.length && selectedRows.length === selectable.length}
+              ref={node => { if (node) node.indeterminate = selectedRows.length > 0 && selectedRows.length < selectable.length; }}
+              onChange={event => setChecked(new Set(event.target.checked
+                ? selectable.map(row => rowKey(source, row)) : []))} />
+            Select page
+          </label>
+          <span role="status">{selectedRows.length} selected on this page</span>
+          <Button size="small" disabled={!selectedRows.length || !(canDelete || writable.some(name => columns.includes(name)))} onClick={() => setTargets(selectedRows)}>
+            Bulk actions
+          </Button>
+        </div>
+      )}
+      {targets && (
+        <BulkEditor targets={targets} columns={columns} fields={writable.filter(name => columns.includes(name))}
+          source={source} timeZone={timeZone}
+          onClose={(changed, deleted) => {
+            setTargets(null);
+            if (changed) {
+              setChecked(null);
+              if (deleted && offset && targets.length === pageRows.length) setOffsets([0]);
+              onSave(source.id);
+              selectButton.current?.focus();
+            }
+          }} />
+      )}
       {!identity.length && (
         <p className="table-note">
           Read-only view without a unique key. Changes to the source can shift
           records between pages.
         </p>
       )}
-      {filter && (filter.op === 'empty' || filter.value) && (
+      {rule && (
         <Button
           variant="secondary"
           size="small"
@@ -420,16 +466,20 @@ export function TableBlock({
           }}
         >
           <span className="atlas-a11y">Remove filter</span>
-          {fieldLabel(filter.field)}{' '}
-          {conditionLabel(filter.op, source.fields[filter.field]).toLowerCase()}{' '}
-          {filter.value}
+          {rule.count === 1 ? rule.label : rule.count + ' conditions'}
           <Icon name="close" size={13} />
         </Button>
       )}
+      <GroupSummary matches={matches} config={config} columns={columns} source={source}
+        timeZone={timeZone} full={full} partial={full && result.more} />
       <span className="atlas-a11y" id={scopeId}>
         {full
           ? 'Search and sorting apply to all loaded rows.'
           : 'Search and column sorting apply to the records on this page.'}
+      </span>
+      <span className="atlas-a11y" id={keyboardId}>
+        Use arrow keys to move between values. Enter opens details. Escape returns to the table.
+        {canEdit && ' Press F2 to edit a writable cell.'}
       </span>
       {!result.rows?.length ? (
         <DataState result={result} />
@@ -444,14 +494,26 @@ export function TableBlock({
             variant="outline"
             size="small"
             onClick={() => {
+              dashboard?.clear();
               setQuery('');
               setFilter(null);
               setOffsets([0]);
             }}
           >
-            Clear search
+            {dashboard?.active ? 'Clear dashboard filters and search' : 'Clear search'}
           </Button>
         </div>
+      ) : calendar ? (
+        <DateViews model={calendar} options={cards} fields={source.fields}
+          timeZone={timeZone} name={block.title} open={setSelected}
+          scope={full ? result.more ? 'Partial results · loaded matches only' : 'All loaded matches' : 'This page only'} />
+      ) : cards.layout !== 'table' ? (
+        <CardViews {...cards} groups={groups} fields={source.fields} columns={columns}
+          timeZone={timeZone} name={block.title} open={setSelected}
+          selecting={!!checked} selected={selectedRows} toggle={toggleRow} eligible={guardedRow}
+          editable={writable.includes(cards.lane)}
+          edit={(row, anchor, suggestion, title) =>
+            openEditor(row, 'update', { name: cards.lane, anchor, suggestion, title })} />
       ) : (
         <div
           className={
@@ -461,6 +523,8 @@ export function TableBlock({
             (config.wrap ? ' full-text' : '')
           }
           tabIndex="0"
+          onKeyDown={navigateTable}
+          aria-describedby={keyboardId}
           role="region"
           aria-label={block.title}
         >
@@ -544,49 +608,83 @@ export function TableBlock({
                 return (
                   <tr
                     role="row"
-                    key={index}
+                    key={guardedRow(row) ? rowKey(source, row) : index}
+                    className={selectedRows.includes(row) ? 'row-selected' : undefined}
                     onClick={(e) => {
                       if (
-                        e.target.closest('button') ||
+                        e.target.closest('button, input, label') ||
                         window.getSelection()?.toString()
                       )
                         return;
+                      if (checked) {
+                        if (guardedRow(row)) toggleRow(row);
+                        return;
+                      }
                       e.currentTarget.querySelector('.record-open')?.focus();
                       setSelected(row);
                     }}
                   >
-                    {columns.map((name, i) => (
-                      <td
-                        key={name}
-                        role="cell"
-                        data-field={fieldLabel(name)}
-                        data-align={kinds[i] === 'numeric' ? 'end' : undefined}
-                        data-unit={
-                          i === summary
-                            ? name
-                                .match(/_(usd|eur|gbp|cad)$/i)?.[1]
-                                .toUpperCase()
-                            : undefined
-                        }
-                        className={
-                          kinds[i] +
-                          (i === primary
-                            ? ' primary-field'
-                            : i === summary
-                              ? ' summary-field'
-                              : ' detail-field')
-                        }
-                      >
-                        <CellValue
-                          kind={kinds[i]}
-                          value={row[name]}
-                          type={source.fields[name]}
-                          timeZone={timeZone}
-                        />
-                      </td>
-                    ))}
+                    {columns.map((name, i) => {
+                      const editable = !checked && guardedRow(row) && writable.includes(name);
+                      const edit = anchor => openEditor(row, 'update', { name, anchor, title });
+                      return (
+                        <td
+                          key={name}
+                          role="cell"
+                          tabIndex={-1}
+                          aria-keyshortcuts={editable ? 'F2' : undefined}
+                          onKeyDown={editable ? event => {
+                            if (event.key !== 'F2' || event.repeat) return;
+                            event.preventDefault();
+                            edit(event.currentTarget);
+                          } : undefined}
+                          data-field={fieldLabel(name)}
+                          data-align={kinds[i] === 'numeric' ? 'end' : undefined}
+                          data-unit={
+                            i === summary
+                              ? name
+                                  .match(/_(usd|eur|gbp|cad)$/i)?.[1]
+                                  .toUpperCase()
+                              : undefined
+                          }
+                          className={
+                            kinds[i] +
+                            (i === primary
+                              ? ' primary-field'
+                              : i === summary
+                                ? ' summary-field'
+                                : ' detail-field')
+                          }
+                        >
+                          <CellValue
+                            kind={kinds[i]}
+                            value={row[name]}
+                            type={source.fields[name]}
+                            timeZone={timeZone}
+                          />
+                          {editable && (
+                            <button
+                              type="button"
+                              tabIndex={-1}
+                              className="edit-cell"
+                              aria-label={'Edit ' + fieldLabel(name) + ' for ' + title}
+                              title={'Edit ' + fieldLabel(name) + ' (F2)'}
+                              onClick={event => edit(event.currentTarget.closest('td'))}
+                            >
+                              <Icon name="edit" size={14} />
+                            </button>
+                          )}
+                        </td>
+                      );
+                    })}
                     <td role="cell" className="row-actions">
-                      {guardedRow(row) && (
+                      {checked ? (
+                        <label className="batch-check">
+                          <input type="checkbox" aria-label={'Select ' + title}
+                            disabled={!guardedRow(row)} checked={selectedRows.includes(row)}
+                            onChange={() => toggleRow(row)} />
+                        </label>
+                      ) : guardedRow(row) && (
                         <>
                           {canEdit && (
                             <Button
@@ -631,6 +729,9 @@ export function TableBlock({
       )}
       {selectedIndex >= 0 && (
         <RecordDetails
+          manifest={manifest}
+          sections={block.sections}
+          related={block.related}
           title={recordTitle(selected, columns, source.fields, timeZone)}
           group={block.title}
           row={selected}
@@ -639,7 +740,7 @@ export function TableBlock({
           timeZone={timeZone}
           onClose={() => setSelected(null)}
           onEdit={
-            canEdit && guardedRow(selected)
+            !checked && canEdit && guardedRow(selected)
               ? () => openEditor(selected, 'update')
               : undefined
           }
@@ -657,7 +758,7 @@ export function TableBlock({
           total={pageRows.length}
         />
       )}
-      {(offset > 0 || more) && (
+      {!(calendar && full) && (offset > 0 || more) && (
         <div className="table-foot">
           <span>
             {result.rows?.length
@@ -699,6 +800,7 @@ export function TableBlock({
       )}
       {editor && (
         <RecordEditor
+          cell={editor.cell}
           operation={editor.operation}
           initial={editor.row}
           source={source}
@@ -723,125 +825,7 @@ export function TableBlock({
   );
 }
 
-function initialFormValues(fields, source, timeZone) {
-  return Object.fromEntries(
-    fields.map((name) => [
-      name,
-      source.fields[name] === 'date'
-        ? today(timeZone)
-        : source.fields[name] === 'boolean'
-          ? false
-          : '',
-    ]),
-  );
-}
-export function FormBlock({ block, source, onSave, timeZone }) {
-  const [values, setValues] = useState(() =>
-    initialFormValues(block.fields, source, timeZone),
-  );
-  const [status, setStatus] = useState({});
-  const inputGroup = useId();
-  const allowedFields = new Set(source.writable);
-  const permitted = block.fields.every((name) => allowedFields.has(name));
-  async function save(event) {
-    event.preventDefault();
-    if (!permitted || status.busy) return;
-    setStatus({ busy: true });
-    try {
-      const record = Object.fromEntries(
-        block.fields.map((name) => {
-          let value = values[name];
-          if (source.fields[name] === 'number') value = Number(value);
-          if (source.fields[name] === 'timestamp')
-            value = new Date(value).toISOString();
-          return [name, value];
-        }),
-      );
-      await api('/api/sources/' + encodeURIComponent(source.id) + '/rows', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ record }),
-      });
-      setValues(initialFormValues(block.fields, source, timeZone));
-      setStatus({ success: 'Record saved.' });
-      onSave(source.id);
-    } catch (error) {
-      setStatus({ error: error.message });
-    }
-  }
-  return (
-    <section className="panel form-panel">
-      <Heading block={block} icon="edit" />
-      {!permitted ? (
-        <p className="notice muted">This source is read-only.</p>
-      ) : (
-        <form className="entry-form" onSubmit={save}>
-          {block.fields.map((name) => {
-            const type = source.fields[name];
-            const id = inputGroup + '-' + name;
-            const Control = type === 'boolean' ? 'input' : Input;
-            const inputType =
-              {
-                number: 'number',
-                date: 'date',
-                timestamp: 'datetime-local',
-                boolean: 'checkbox',
-              }[type] || 'text';
-            return (
-              <div
-                className={
-                  'primer-field form-field' +
-                  (type === 'boolean' ? ' checkbox-field' : '')
-                }
-                key={name}
-              >
-                <label htmlFor={id}>
-                  {fieldLabel(name)}
-                  {type === 'timestamp' && ' (your local time)'}
-                </label>
-                <Control
-                  id={id}
-                  name={name}
-                  type={inputType}
-                  required={type !== 'boolean'}
-                  step={type === 'number' ? 'any' : undefined}
-                  disabled={status.busy}
-                  {...(type === 'boolean'
-                    ? { checked: values[name] }
-                    : { value: values[name] })}
-                  onChange={(event) => {
-                    setValues({
-                      ...values,
-                      [name]:
-                        type === 'boolean'
-                          ? event.target.checked
-                          : event.target.value,
-                    });
-                    setStatus({});
-                  }}
-                />
-              </div>
-            );
-          })}
-          <Button className="primary" disabled={status.busy} type="submit">
-            {!status.busy && <Icon name="plus" size={16} />}{' '}
-            {status.busy ? 'Saving…' : 'Save record'}
-          </Button>
-          {(status.error || status.success) && (
-            <p
-              role={status.error ? 'alert' : 'status'}
-              className={status.error ? 'error-text' : 'success-text'}
-            >
-              {status.error || status.success}
-            </p>
-          )}
-        </form>
-      )}
-    </section>
-  );
-}
-
-function Plot({ points, type, unit, timeZone, title, trend, compact }) {
+function Plot({ points, type, unit, timeZone, title, trend, compact, filled }) {
   const chart = useRef(null);
   const [width, setWidth] = useState(656);
   useEffect(() => {
@@ -866,6 +850,7 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
   const ys = trend
     ? points.flatMap((point) => [point.y, point.average])
     : points.map((point) => point.y);
+  if (filled) ys.push(0);
   const min = Math.min(...ys),
     max = Math.max(...ys);
   const padding = (max - min) * 0.12 || Math.max(Math.abs(min) * 0.015, 1);
@@ -900,16 +885,17 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
           coordY(p.average).toFixed(2),
       )
       .join(' ');
+  const baseline = filled ? coordY(0) : floor;
   const area =
     line +
     ' L' +
     coordX(x1) +
     ',' +
-    floor +
+    baseline +
     ' L' +
     coordX(x0) +
     ',' +
-    floor +
+    baseline +
     'Z';
   const index =
     hovered === null ? points.length - 1 : Math.min(hovered, points.length - 1);
@@ -1001,7 +987,13 @@ function Plot({ points, type, unit, timeZone, title, trend, compact }) {
             </g>
           );
         })}
-        <path d={area} fill={'url(#' + gid + ')'} />
+        {filled ? (
+          <>
+            <path d={area} fill="var(--primer-color-chart-series-1)" fillOpacity=".28" />
+            <path className="area-zero" d={'M' + left + ' ' + baseline + 'H' + (W - right)}
+              stroke="currentColor" strokeOpacity=".65" />
+          </>
+        ) : <path d={area} fill={'url(#' + gid + ')'} />}
         <path d={line} className="series-line" />
         {averageLine && <path d={averageLine} className="average-line" />}
         {hovered !== null && (
@@ -1164,7 +1156,7 @@ export function LineBlock({
       />
       {block.dateFormat && result.more ? (
         <p role="status" className="notice">
-          More records exist beyond the {result.rows.length.toLocaleString()}{' '}
+          More records exist beyond the {(result.loaded ?? result.rows.length).toLocaleString()}{' '}
           loaded. A complete text-date series is needed to plot this view.
           Narrow the view or use a database date column.
         </p>
@@ -1221,6 +1213,7 @@ export function LineBlock({
           </div>
           <Plot
             key={days}
+            filled={block.type === 'area'}
             points={visible}
             title={block.title}
             type={axis}

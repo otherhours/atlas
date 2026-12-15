@@ -43,8 +43,8 @@ export async function* searchRows(manifest, query, signal) {
       let data;
       try {
         data = await api(
-          '/api/views/' + encodeURIComponent(view.id) + '/rows?offset=' + offset + '&limit=100',
-          { signal },
+          '/api/views/' + encodeURIComponent(view.id) + '/rows',
+          { signal, page: { offset, limit: 100 } },
         );
       } catch (error) {
         if (signal.aborted) return;
@@ -82,10 +82,10 @@ export async function* searchRows(manifest, query, signal) {
   yield { results: [], scanned, failed, done: true };
 }
 
-export default function WorkspaceSearch({ manifest, close }) {
+export default function WorkspaceSearch({ manifest, close, initialQuery = '' }) {
   const ref = useRef(null);
   const current = useRef(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialQuery);
   const [progress, setProgress] = useState(null);
   const [matches, setMatches] = useState([]);
   const [index, setIndex] = useState(-1);

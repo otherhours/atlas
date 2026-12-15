@@ -1,0 +1,95 @@
+{
+  "id": "home",
+  "title": "Household ledger",
+  "description": "Follow freelance income, daily purchases and reserve interest across three accounts.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "transactions",
+    "category": "category",
+    "date": "posted_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Net cash flow",
+      "calculation": "Sum",
+      "measure": "amount_usd",
+      "unit": "USD",
+      "id": "chart-0",
+      "view": "transactions",
+      "date": "posted_on"
+    },
+    {
+      "type": "metric",
+      "title": "Entries",
+      "calculation": "Count",
+      "id": "chart-1",
+      "view": "transactions"
+    },
+    {
+      "type": "metric",
+      "title": "Snapshot balance",
+      "calculation": "Sum",
+      "measure": "balance_usd",
+      "unit": "USD",
+      "target": 16000,
+      "view": "accounts",
+      "id": "chart-2"
+    },
+    {
+      "type": "bar",
+      "title": "Net by category",
+      "group": "category",
+      "value": "amount_usd",
+      "unit": "USD",
+      "id": "chart-3",
+      "view": "transactions"
+    },
+    {
+      "type": "donut",
+      "title": "Balance split",
+      "group": "account",
+      "value": "balance_usd",
+      "unit": "USD",
+      "view": "accounts",
+      "id": "chart-4"
+    },
+    {
+      "type": "table",
+      "id": "transactions",
+      "title": "Transactions",
+      "view": "transactions",
+      "related": [
+        {
+          "view": "accounts",
+          "title": "Accounts",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "reviews",
+          "title": "Money notes",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Transactions",
+          "fields": [
+            "description",
+            "account",
+            "posted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "category",
+            "amount_usd"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -242,3 +242,35 @@ dialog.primer-dialog::backdrop {
     font-size: var(--primer-control-font-size-large);
   }
 }
+
+.detail-section h3 {
+  margin: var(--primer-space-large-100) 0 0;
+  font-size: var(--primer-font-size-large-100);
+  font-weight: var(--primer-font-weight-bold);
+}
+
+.detail-section h3 + .atlas-details-fields {
+  margin-top: 0;
+}
+
+.related-records {
+  display: grid;
+  gap: var(--primer-control-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.related-records > .primer-button {
+  justify-content: space-between;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.related-records > [role="status"] {
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+
+.related-records > [role="status"]:empty {
+  display: none;
+}

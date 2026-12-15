@@ -1,17 +1,10 @@
-import { compareValues, timestampParts, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation, upcomingView } from './query.mjs';
+import { compareValues, rowKey as demoRowKey, matchesType, normalizePage, orderedFields, requestError, todayBounds, validateRecord, validateMutation, upcomingView } from './query.mjs';
 
 function hasIdentity(source, record) {
   return source.identity.every(field => record[field] != null);
 }
 
-export function demoRowKey(source, record) {
-  return JSON.stringify(source.identity.map(key => {
-    const value = record[key];
-    if (source.fields[key] === 'uuid') return value.toLowerCase();
-    if (source.fields[key] === 'timestamp') return timestampParts(value);
-    return value;
-  }));
-}
+export { rowKey as demoRowKey } from './query.mjs';
 
 export function createDemoAdapter(config, seed, { now = () => new Date(), persistChange } = {}) {
   if (!seed || typeof seed !== 'object' || Array.isArray(seed)) throw new Error('Demo seed must be an object keyed by source ID.');
@@ -51,11 +44,11 @@ export function createDemoAdapter(config, seed, { now = () => new Date(), persis
 
   return {
     async rows(view, options) {
+      const source = sources.get(view.source);
+      if (options?.upcoming) view = upcomingView(view, source);
       const { offset, limit } = normalizePage(view, options);
       const count = Math.min(limit, Math.max(0, (view.limit ?? Infinity) - offset));
       if (!count) return { rows: [], hasMore: false };
-      const source = sources.get(view.source);
-      if (options?.upcoming) view = upcomingView(view, source);
       const order = orderedFields(view, source);
       const filters = view.filters || [];
       const bounds = filters.some(f => f.op === 'today' || f.op === 'fromToday') ? todayBounds(config.timezone, now()) : null;

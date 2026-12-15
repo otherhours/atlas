@@ -1,0 +1,95 @@
+{
+  "id": "home",
+  "title": "Fieldwork archive",
+  "description": "Collect observations for a neighborhood atlas and link notebook entries to open questions.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "entries",
+    "category": "topic",
+    "date": "collected_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Entries",
+      "calculation": "Count",
+      "id": "chart-0",
+      "view": "entries"
+    },
+    {
+      "type": "metric",
+      "title": "Words",
+      "calculation": "Sum",
+      "measure": "words",
+      "target": 12000,
+      "id": "chart-1",
+      "view": "entries"
+    },
+    {
+      "type": "metric",
+      "title": "Topics",
+      "calculation": "Count",
+      "view": "topics",
+      "id": "chart-2"
+    },
+    {
+      "type": "bar",
+      "title": "Words by topic",
+      "group": "topic",
+      "value": "words",
+      "id": "chart-3",
+      "view": "entries"
+    },
+    {
+      "type": "donut",
+      "title": "Draft progress",
+      "group": "stage",
+      "value": "words",
+      "id": "chart-4",
+      "view": "entries"
+    },
+    {
+      "type": "table",
+      "id": "entries",
+      "title": "Notebook",
+      "view": "entries",
+      "related": [
+        {
+          "view": "topics",
+          "title": "Research topics",
+          "field": "topic",
+          "target": "topic"
+        },
+        {
+          "view": "connections",
+          "title": "Research connections",
+          "field": "topic",
+          "target": "topic"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Notebook",
+          "fields": [
+            "title",
+            "topic",
+            "collected_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "stage",
+            "words",
+            "observation"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "board",
+        "lane": "stage",
+        "cardTitle": "title"
+      }
+    }
+  ]
+}

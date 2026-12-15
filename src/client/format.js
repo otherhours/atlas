@@ -118,28 +118,38 @@ export function chartDate(value, type, dateFormat) {
 export function dateValue(value, type) {
   if (value == null || value === '') return NaN;
   if (type === 'date') {
-    const text = String(value);
-    return /^\d{4}-\d{2}-\d{2}$/.test(text)
-      ? Date.parse(text + 'T00:00:00Z')
-      : NaN;
+    return matchesType('date', value) ? Date.parse(value) : NaN;
   }
   return new Date(value).getTime();
 }
 
+// Large searches compare both raw and displayed cell values. Reuse formatters
+// across rows without caching any workspace data.
+const dates = new Map();
+const preciseNumber = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 17 });
+const roundedNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+
 export function displayDate(value, type, timeZone, short = false) {
   const ms = typeof value === 'number' ? value : dateValue(value, type);
   if (!Number.isFinite(ms)) return '—';
+  const zone = type === 'date' ? 'UTC' : timeZone;
+  const key = type + ':' + Boolean(short) + ':' + zone;
+  const cached = dates.get(key);
+  if (cached) return cached.format(ms);
   const options = {
     month: 'short',
     day: 'numeric',
-    timeZone: type === 'date' ? 'UTC' : timeZone,
+    timeZone: zone,
   };
   if (!short) options.year = 'numeric';
   if (type === 'timestamp' && !short) {
     options.hour = 'numeric';
     options.minute = '2-digit';
   }
-  return new Intl.DateTimeFormat(undefined, options).format(ms);
+  const formatter = new Intl.DateTimeFormat(undefined, options);
+  if (dates.size >= 16) dates.delete(dates.keys().next().value);
+  dates.set(key, formatter);
+  return formatter.format(ms);
 }
 
 export function displayValue(value, type, timeZone) {
@@ -148,17 +158,13 @@ export function displayValue(value, type, timeZone) {
     return displayDate(value, type, timeZone);
   if (type === 'boolean') return value ? 'Yes' : 'No';
   if (type === 'number' && Number.isFinite(Number(value)))
-    return new Intl.NumberFormat(undefined, {
-      maximumSignificantDigits: 17,
-    }).format(Number(value));
+    return preciseNumber.format(Number(value));
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 }
 
 export function formatNumber(value) {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(
-    value,
-  );
+  return roundedNumber.format(value);
 }
 
 export function isOpenTask(row) {

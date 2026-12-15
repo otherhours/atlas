@@ -253,3 +253,139 @@
   .database-bar:has(.table-finder) { grid-template-columns: minmax(0, 1fr); }
   .database-bar > button { grid-row: 3; grid-column: 1; }
 }
+
+.breakdown dt {
+  display: flex;
+  align-items: center;
+  gap: var(--primer-control-gap);
+}
+.breakdown dt button[aria-haspopup] {
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.share-layout {
+  display: grid;
+  grid-template-columns: minmax(120px, 36%) 1fr;
+  align-items: center;
+  gap: var(--primer-space-base);
+}
+.share-ring {
+  width: min(100%, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+}
+.share-ring span {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--primer-color-background-base);
+  overflow-wrap: anywhere;
+  font-weight: var(--primer-font-weight-bold);
+}
+.share-ring small { font-weight: normal; color: var(--muted); }
+.share-layout .breakdown-row { grid-template-columns: 1fr; gap: var(--primer-space-1); }
+.share-layout dt i { flex: none; width: .8em; height: .8em; border-radius: 50%; }
+.breakdown dd {
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: 1fr min(12ch, 44%);
+  text-align: end;
+}
+.share-layout dd { grid-template-columns: 1fr 1fr; }
+.share-layout dd span:first-child { text-align: start; }
+@container (max-width: 380px) {
+  .share-layout { grid-template-columns: 1fr; }
+  .share-ring { max-width: 144px; }
+}
+.dashboard-filter {
+  flex-wrap: wrap;
+  align-items: end;
+  padding-block-end: var(--primer-space-base);
+  margin-block-end: var(--primer-space-6);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+}
+.dashboard-filter > div { margin-inline-end: auto; }
+.dashboard-filter p { margin: 0; color: var(--muted); }
+.dashboard-filter .primer-field { max-width: 100%; flex: 0 1 11rem; }
+.dashboard-filter select, .dashboard-filter input { width: 100%; min-width: 0; min-height: 42px; }
+.breakdown dt button[aria-pressed=true] { color: var(--primer-color-chart-series-1); background: var(--wash); }
+@media (max-width: 600px) {
+  .dashboard-filter > div { width: 100%; }
+  .dashboard-filter .primer-field { flex: 1 1 9rem; }
+}
+
+.dashboard-note, .activity {
+  padding: var(--primer-space-base);
+  border: 1px solid var(--primer-color-border-subdued);
+  border-radius: var(--primer-shell-radius-panel);
+  overflow-wrap: anywhere;
+}
+.dashboard-note > h2, .activity > h2 { margin-bottom: var(--primer-space-base); }
+.activity > ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0 var(--primer-space-2);
+}
+.activity > ol > li {
+  position: relative;
+  border-inline-start: 1px solid var(--primer-color-border-subdued);
+  padding: 0 0 var(--primer-space-base) var(--primer-space-base);
+}
+.activity > ol > li::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  inset-inline-start: -5px;
+  top: .34em;
+  background: var(--primer-color-chart-series-1);
+}
+.activity time {
+  display: block;
+  font-size: var(--primer-control-meta-size);
+  color: var(--muted);
+}
+.activity li > button {
+  min-height: 32px;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--primer-font-weight-bold);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+@media (min-width: 740px) and (max-width: 860px), (min-width: 1060px) and (max-width: 1100px) {
+  .blocks .slot-metric { grid-column: span var(--span); }
+}
+.dashboard-filter .primer-select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .dashboard-filter .primer-select { appearance: auto; }
+}

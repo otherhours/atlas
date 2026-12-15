@@ -1,0 +1,548 @@
+{
+  "library": [
+    {
+      "id": "444dad5d-42d7-4066-8bbf-d643c2df9673",
+      "work": "The Quiet Estuary",
+      "creator": "Ada Spring",
+      "medium": "Novel",
+      "subject": "Ecology"
+    },
+    {
+      "id": "7b85fafe-8193-4e5a-8e72-8ed9de94722a",
+      "work": "Sea Glass Radio",
+      "creator": "Ley Moss",
+      "medium": "Audio",
+      "subject": "Memory"
+    },
+    {
+      "id": "186c5356-c5ea-4143-8310-6ab113f44733",
+      "work": "The First Viaduct",
+      "creator": "Omi West",
+      "medium": "Film",
+      "subject": "Travel"
+    },
+    {
+      "id": "6d22042c-c964-484b-80ee-d32ff71ec27a",
+      "work": "Plum Season",
+      "creator": "Thi Lane",
+      "medium": "Essay",
+      "subject": "Ecology"
+    },
+    {
+      "id": "53a9ae46-8b12-4a3a-824c-80373e3a8de5",
+      "work": "Paper Satellites",
+      "creator": "Kim Pole",
+      "medium": "Novel",
+      "subject": "Memory"
+    },
+    {
+      "id": "bebd3fcf-4658-478c-80e8-3f7a1298290f",
+      "work": "The Archive Ferry",
+      "creator": "Rae Hart",
+      "medium": "Audio",
+      "subject": "Travel"
+    },
+    {
+      "id": "87657ec8-f772-4984-8374-9aaac34490b5",
+      "work": "Shoreline Atlas",
+      "creator": "Ada Spring",
+      "medium": "Film",
+      "subject": "Ecology"
+    },
+    {
+      "id": "e0e78334-84ae-4c92-8f95-97098ea97f5a",
+      "work": "Lantern Weather",
+      "creator": "Ley Moss",
+      "medium": "Essay",
+      "subject": "Memory"
+    },
+    {
+      "id": "f5bf30e3-af71-40c7-8b77-233577a7bd30",
+      "work": "A House of Moss",
+      "creator": "Omi West",
+      "medium": "Novel",
+      "subject": "Travel"
+    },
+    {
+      "id": "f1315d95-96cd-43a3-85e7-7a510e83777a",
+      "work": "Inland Bridges",
+      "creator": "Thi Lane",
+      "medium": "Audio",
+      "subject": "Ecology"
+    },
+    {
+      "id": "9d03b631-4806-4eaf-87cf-2d335ffc9bad",
+      "work": "Beyond the Dunes",
+      "creator": "Kim Pole",
+      "medium": "Film",
+      "subject": "Memory"
+    },
+    {
+      "id": "cfdd2921-28b4-443a-8a0e-e26d070cfc7e",
+      "work": "Salt Orchard",
+      "creator": "Rae Hart",
+      "medium": "Essay",
+      "subject": "Travel"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "61b9beab-bcc2-4626-834d-875040f23177",
+      "session": "Part 1 · The Quiet Estuary",
+      "work": "The Quiet Estuary",
+      "logged_on": "2025-10-02",
+      "medium": "Novel",
+      "minutes": 15,
+      "setting": "Train",
+      "revision": "9852cc9c-597e-4c1c-8966-167d9aca4ea7"
+    },
+    {
+      "id": "354ba726-1718-4070-86d1-39c24102136c",
+      "session": "Part 1 · The Archive Ferry",
+      "work": "The Archive Ferry",
+      "logged_on": "2025-10-05",
+      "medium": "Audio",
+      "minutes": 28,
+      "setting": "Home",
+      "revision": "45a73132-b0f2-46c7-8db5-79ea9c3c067a"
+    },
+    {
+      "id": "8423e767-5735-4869-8b35-14ab81b946ec",
+      "session": "Part 1 · Beyond the Dunes",
+      "work": "Beyond the Dunes",
+      "logged_on": "2025-10-08",
+      "medium": "Film",
+      "minutes": 41,
+      "setting": "Library",
+      "revision": "97f65e39-3c81-4b4e-8683-a0faca7ef422"
+    },
+    {
+      "id": "0789c249-d64d-4d75-8cf7-acea3af6f050",
+      "session": "Part 1 · Plum Season",
+      "work": "Plum Season",
+      "logged_on": "2025-10-11",
+      "medium": "Essay",
+      "minutes": 54,
+      "setting": "Train",
+      "revision": "d9ba8dea-dbd0-42a1-8f57-d79785e2546a"
+    },
+    {
+      "id": "0682f6c5-896d-4183-8134-605430a250ea",
+      "session": "Part 1 · A House of Moss",
+      "work": "A House of Moss",
+      "logged_on": "2025-10-14",
+      "medium": "Novel",
+      "minutes": 67,
+      "setting": "Home",
+      "revision": "2b0ddbfe-1118-4cfa-8da7-2931ea4196b7"
+    },
+    {
+      "id": "1166bd39-723b-43f4-8597-a8be5f091c8b",
+      "session": "Part 1 · Sea Glass Radio",
+      "work": "Sea Glass Radio",
+      "logged_on": "2025-10-17",
+      "medium": "Audio",
+      "minutes": 27,
+      "setting": "Library",
+      "revision": "f05672f8-af67-4912-84ee-90b331e32ea4"
+    },
+    {
+      "id": "74608fa2-be42-4195-8323-f1684add030c",
+      "session": "Part 1 · Shoreline Atlas",
+      "work": "Shoreline Atlas",
+      "logged_on": "2025-10-20",
+      "medium": "Film",
+      "minutes": 40,
+      "setting": "Train",
+      "revision": "faea1d89-cb70-4481-8f78-4e31cb5988f5"
+    },
+    {
+      "id": "19be591a-0041-4797-80aa-9dddf8ffb106",
+      "session": "Part 1 · Salt Orchard",
+      "work": "Salt Orchard",
+      "logged_on": "2025-10-23",
+      "medium": "Essay",
+      "minutes": 53,
+      "setting": "Home",
+      "revision": "3fe5bc69-8530-4854-841c-fca76965f738"
+    },
+    {
+      "id": "8ee48475-1b00-493b-8875-6d7417c06559",
+      "session": "Part 1 · Paper Satellites",
+      "work": "Paper Satellites",
+      "logged_on": "2025-10-26",
+      "medium": "Novel",
+      "minutes": 66,
+      "setting": "Library",
+      "revision": "a510994f-9399-469c-8dec-4092a3eae4e0"
+    },
+    {
+      "id": "5279d550-30ca-443c-82fc-118884a78a28",
+      "session": "Part 1 · Inland Bridges",
+      "work": "Inland Bridges",
+      "logged_on": "2025-10-29",
+      "medium": "Audio",
+      "minutes": 26,
+      "setting": "Train",
+      "revision": "65e03d6e-d799-470c-89ac-41f3639c4f9a"
+    },
+    {
+      "id": "4f7b15b2-a700-44a8-8b2d-c7fb02097fbe",
+      "session": "Part 1 · The First Viaduct",
+      "work": "The First Viaduct",
+      "logged_on": "2025-11-01",
+      "medium": "Film",
+      "minutes": 39,
+      "setting": "Home",
+      "revision": "21b12f9a-70dd-45a8-88aa-9333283a719a"
+    },
+    {
+      "id": "1a83a4ae-5956-4e07-8a18-2507c261f99d",
+      "session": "Part 1 · Lantern Weather",
+      "work": "Lantern Weather",
+      "logged_on": "2025-11-04",
+      "medium": "Essay",
+      "minutes": 52,
+      "setting": "Library",
+      "revision": "2b3dd26b-9560-458a-8fcd-3bca5a852e29"
+    },
+    {
+      "id": "454342a5-d805-42e3-85c3-9288751f8223",
+      "session": "Part 2 · The Quiet Estuary",
+      "work": "The Quiet Estuary",
+      "logged_on": "2025-11-07",
+      "medium": "Novel",
+      "minutes": 65,
+      "setting": "Train",
+      "revision": "a1404d14-c514-463f-8603-1302df3e3ba0"
+    },
+    {
+      "id": "ec37b90d-08d8-46bd-8494-c9f8073962e1",
+      "session": "Part 2 · The Archive Ferry",
+      "work": "The Archive Ferry",
+      "logged_on": "2025-11-10",
+      "medium": "Audio",
+      "minutes": 25,
+      "setting": "Home",
+      "revision": "35964b35-b89b-4d43-839d-01dd252eb5a1"
+    },
+    {
+      "id": "1349ef69-f7a5-4b0b-8634-b4f36b69d6ac",
+      "session": "Part 2 · Beyond the Dunes",
+      "work": "Beyond the Dunes",
+      "logged_on": "2025-11-13",
+      "medium": "Film",
+      "minutes": 38,
+      "setting": "Library",
+      "revision": "489b7e09-3320-4baf-88df-cef006da302f"
+    },
+    {
+      "id": "ca09bdcb-2b1d-4943-8e41-80a188e421ac",
+      "session": "Part 2 · Plum Season",
+      "work": "Plum Season",
+      "logged_on": "2025-11-16",
+      "medium": "Essay",
+      "minutes": 51,
+      "setting": "Train",
+      "revision": "f53e0e90-02a4-4867-875b-7333cd9ac414"
+    },
+    {
+      "id": "cf5bc0a9-9eff-4ef5-810d-19e23985445d",
+      "session": "Part 2 · A House of Moss",
+      "work": "A House of Moss",
+      "logged_on": "2025-11-19",
+      "medium": "Novel",
+      "minutes": 64,
+      "setting": "Home",
+      "revision": "f1b27f2b-7c6f-41f9-86e8-c0b5c1eb47f6"
+    },
+    {
+      "id": "84312592-094d-4070-86b7-1429595b2bf4",
+      "session": "Part 2 · Sea Glass Radio",
+      "work": "Sea Glass Radio",
+      "logged_on": "2025-11-22",
+      "medium": "Audio",
+      "minutes": 24,
+      "setting": "Library",
+      "revision": "c802af43-5cd8-4fde-88a2-8b27294f2f3c"
+    },
+    {
+      "id": "ca975276-2dab-469b-826d-7a252c768fe1",
+      "session": "Part 2 · Shoreline Atlas",
+      "work": "Shoreline Atlas",
+      "logged_on": "2025-11-25",
+      "medium": "Film",
+      "minutes": 37,
+      "setting": "Train",
+      "revision": "dfaaab27-c82e-4684-8c1c-d03bc3d7762e"
+    },
+    {
+      "id": "88e0e434-f4a3-498b-807b-7abc47118652",
+      "session": "Part 2 · Salt Orchard",
+      "work": "Salt Orchard",
+      "logged_on": "2025-11-28",
+      "medium": "Essay",
+      "minutes": 50,
+      "setting": "Home",
+      "revision": "1e8ccaea-5883-4c44-86bc-086f75498e37"
+    },
+    {
+      "id": "1e025547-7f87-406e-89e5-b2326e5883fa",
+      "session": "Part 2 · Paper Satellites",
+      "work": "Paper Satellites",
+      "logged_on": "2025-12-01",
+      "medium": "Novel",
+      "minutes": 63,
+      "setting": "Library",
+      "revision": "39d256fa-6b70-4f81-8ed1-223f9dca481c"
+    },
+    {
+      "id": "04bd9c4e-2eb2-4962-8034-d2e69770d8a9",
+      "session": "Part 2 · Inland Bridges",
+      "work": "Inland Bridges",
+      "logged_on": "2025-12-04",
+      "medium": "Audio",
+      "minutes": 23,
+      "setting": "Train",
+      "revision": "ca593d2d-bab6-4ab6-8c24-1dd48cfe4299"
+    },
+    {
+      "id": "395a14e6-1920-4ff4-8728-64e6354ae1c9",
+      "session": "Part 2 · The First Viaduct",
+      "work": "The First Viaduct",
+      "logged_on": "2025-12-07",
+      "medium": "Film",
+      "minutes": 36,
+      "setting": "Home",
+      "revision": "e3a613c9-c689-45f9-81a2-0fc325014e54"
+    },
+    {
+      "id": "b25c6377-63c3-4397-8c4c-16d058d48b47",
+      "session": "Part 2 · Lantern Weather",
+      "work": "Lantern Weather",
+      "logged_on": "2025-12-10",
+      "medium": "Essay",
+      "minutes": 49,
+      "setting": "Library",
+      "revision": "288961e6-9965-467b-8d36-efe27a26a40e"
+    },
+    {
+      "id": "d5999b18-6916-40cc-8482-e16d6cf88907",
+      "session": "Part 3 · The Quiet Estuary",
+      "work": "The Quiet Estuary",
+      "logged_on": "2025-12-13",
+      "medium": "Novel",
+      "minutes": 62,
+      "setting": "Train",
+      "revision": "9e0ce13f-a63c-415a-83cd-225d0e28cd30"
+    },
+    {
+      "id": "67072aa5-f33b-44ae-8150-effe00b25004",
+      "session": "Part 3 · The Archive Ferry",
+      "work": "The Archive Ferry",
+      "logged_on": "2025-12-16",
+      "medium": "Audio",
+      "minutes": 22,
+      "setting": "Home",
+      "revision": "4ea127c4-fd08-4104-81ac-609fe6345e40"
+    },
+    {
+      "id": "0bf18a48-e9d2-4188-8e70-caee75fa247c",
+      "session": "Part 3 · Beyond the Dunes",
+      "work": "Beyond the Dunes",
+      "logged_on": "2025-12-19",
+      "medium": "Film",
+      "minutes": 35,
+      "setting": "Library",
+      "revision": "25a7106e-8bc9-4a00-8da3-595244e0e37c"
+    },
+    {
+      "id": "a6e641e0-d329-4e47-8c9a-2975806d1608",
+      "session": "Part 3 · Plum Season",
+      "work": "Plum Season",
+      "logged_on": "2025-12-22",
+      "medium": "Essay",
+      "minutes": 48,
+      "setting": "Train",
+      "revision": "c1e0de08-ea4e-42f1-8d74-e9ed35d288de"
+    },
+    {
+      "id": "51e88b77-c139-4d27-8b2e-8036898289d3",
+      "session": "Part 3 · A House of Moss",
+      "work": "A House of Moss",
+      "logged_on": "2025-12-25",
+      "medium": "Novel",
+      "minutes": 61,
+      "setting": "Home",
+      "revision": "ac77550c-9655-441a-8f11-7b8e2b8614a1"
+    },
+    {
+      "id": "15977506-3513-4507-84d7-532caa04a7d2",
+      "session": "Part 3 · Sea Glass Radio",
+      "work": "Sea Glass Radio",
+      "logged_on": "2025-12-28",
+      "medium": "Audio",
+      "minutes": 21,
+      "setting": "Library",
+      "revision": "8582cc33-643a-47a5-8935-fd0d5fb3eaba"
+    },
+    {
+      "id": "0dea4690-6de3-43db-8585-a1004fb5541b",
+      "session": "Part 3 · Shoreline Atlas",
+      "work": "Shoreline Atlas",
+      "logged_on": "2025-12-31",
+      "medium": "Film",
+      "minutes": 34,
+      "setting": "Train",
+      "revision": "addd8b2e-931a-4be5-8ce3-4187c5cd09e7"
+    },
+    {
+      "id": "2d879e62-d790-4f59-8460-73a11fcb3462",
+      "session": "Part 3 · Salt Orchard",
+      "work": "Salt Orchard",
+      "logged_on": "2026-01-03",
+      "medium": "Essay",
+      "minutes": 47,
+      "setting": "Home",
+      "revision": "3047e0ae-e4fd-43fa-8103-02cbef8f9c8a"
+    },
+    {
+      "id": "89a61fd3-ae2c-4712-81f2-0859149f450a",
+      "session": "Part 3 · Paper Satellites",
+      "work": "Paper Satellites",
+      "logged_on": "2026-01-06",
+      "medium": "Novel",
+      "minutes": 60,
+      "setting": "Library",
+      "revision": "a9f7ff2b-43e3-433f-815e-d5186b9e1a51"
+    },
+    {
+      "id": "a909d157-35f3-4183-8109-1b9dc9757399",
+      "session": "Part 3 · Inland Bridges",
+      "work": "Inland Bridges",
+      "logged_on": "2026-01-09",
+      "medium": "Audio",
+      "minutes": 20,
+      "setting": "Train",
+      "revision": "f66b6bcd-036b-4054-8106-7263431b6460"
+    },
+    {
+      "id": "a7cf29a0-f594-4843-819b-cffb564609ac",
+      "session": "Part 3 · The First Viaduct",
+      "work": "The First Viaduct",
+      "logged_on": "2026-01-12",
+      "medium": "Film",
+      "minutes": 33,
+      "setting": "Home",
+      "revision": "53588153-295e-42eb-85a8-7eecc9d11b44"
+    },
+    {
+      "id": "85a0f32d-86ed-4e21-86da-94bba5eefb65",
+      "session": "Part 3 · Lantern Weather",
+      "work": "Lantern Weather",
+      "logged_on": "2026-01-15",
+      "medium": "Essay",
+      "minutes": 46,
+      "setting": "Library",
+      "revision": "cc12b19f-ab7e-41a6-8a33-7746d46d2050"
+    }
+  ],
+  "reflections": [
+    {
+      "id": "eb327839-5eff-4d96-85e6-efc10613ebfc",
+      "title": "On The Quiet Estuary",
+      "work": "The Quiet Estuary",
+      "noted_on": "2026-01-15",
+      "detail": "Trace the changing tide through each chapter.",
+      "revision": "f7875ad9-930c-4d15-825c-55162c69a402"
+    },
+    {
+      "id": "a3e1a371-8241-4ff8-8f01-abf44ea9aab4",
+      "title": "On Sea Glass Radio",
+      "work": "Sea Glass Radio",
+      "noted_on": "2026-01-09",
+      "detail": "Listen again to the **harbor interview**.",
+      "revision": "b361b767-24b3-4eb8-8b25-8fce83450c3a"
+    },
+    {
+      "id": "90fed23f-186f-4bc8-8503-0cc6f136ef91",
+      "title": "On The First Viaduct",
+      "work": "The First Viaduct",
+      "noted_on": "2026-01-03",
+      "detail": "The closing tracking shot brings the two stories together.",
+      "revision": "2e3cb2a2-4b23-44bb-85a5-11af299f6bdf"
+    },
+    {
+      "id": "4682d5ea-909d-470b-8277-e95ff212ad4e",
+      "title": "On Plum Season",
+      "work": "Plum Season",
+      "noted_on": "2025-12-28",
+      "detail": "The essay uses a recipe as a timeline.",
+      "revision": "20915ae2-eb16-48d5-8195-cd08d4cb627f"
+    },
+    {
+      "id": "3a99746b-5d52-479e-845b-51978667336b",
+      "title": "On Paper Satellites",
+      "work": "Paper Satellites",
+      "noted_on": "2025-12-22",
+      "detail": "Notice how each narrator describes the moon.",
+      "revision": "fec289a6-0d38-49fd-828e-b431e0b43154"
+    },
+    {
+      "id": "2bc791ad-9695-417d-87cc-aa133e97a7db",
+      "title": "On The Archive Ferry",
+      "work": "The Archive Ferry",
+      "noted_on": "2025-12-16",
+      "detail": "Find the recordings from the lower deck.",
+      "revision": "0581f459-6b90-42a7-8e12-34ae25604cc3"
+    },
+    {
+      "id": "543f246d-7134-4114-8a8e-df177a21e7fa",
+      "title": "On Shoreline Atlas",
+      "work": "Shoreline Atlas",
+      "noted_on": "2025-12-10",
+      "detail": "Compare the maps on the endpapers.",
+      "revision": "a8b0b99d-63bf-4f7a-8860-a58eb13e4509"
+    },
+    {
+      "id": "7309981f-10f8-43e0-8f6d-ddd45aa5b1ef",
+      "title": "On Lantern Weather",
+      "work": "Lantern Weather",
+      "noted_on": "2025-12-04",
+      "detail": "A forecast becomes a kind of diary.",
+      "revision": "be8e75cb-1214-4733-820d-4c1de3eb733d"
+    },
+    {
+      "id": "5ab3b177-411a-4e4a-8d5e-a878f5156543",
+      "title": "On A House of Moss",
+      "work": "A House of Moss",
+      "noted_on": "2025-11-28",
+      "detail": "Each room has its own color palette.",
+      "revision": "00a71fbd-dda9-4352-880a-7c54b2d1cab6"
+    },
+    {
+      "id": "a30b80aa-cae0-45b3-841c-09e0e2e1e566",
+      "title": "On Inland Bridges",
+      "work": "Inland Bridges",
+      "noted_on": "2025-11-22",
+      "detail": "Revisit the opening exchange at the station.",
+      "revision": "b7319cc8-1a30-4e63-875e-b3554f6ac0a9"
+    },
+    {
+      "id": "be95958e-2fac-4045-8d2f-271a2cb32407",
+      "title": "On Beyond the Dunes",
+      "work": "Beyond the Dunes",
+      "noted_on": "2025-11-16",
+      "detail": "The last scene has no dialogue.",
+      "revision": "d951f3bd-9b05-405b-830a-247517176a10"
+    },
+    {
+      "id": "97e4a843-e279-4c39-8408-b5306cc65ac8",
+      "title": "On Salt Orchard",
+      "work": "Salt Orchard",
+      "noted_on": "2025-11-10",
+      "detail": "The final harvest is told in reverse.",
+      "revision": "7a782123-34fa-429f-8126-28547eeef296"
+    }
+  ]
+}

@@ -15,18 +15,16 @@ test('the protected job reports every missing input before attempting any extern
   const missing = run({ CLOUDFLARE_API_TOKEN: '', CI_COMMIT_SHA: 'fixture-sha' });
   assert.equal(missing.status, 1);
   assert.equal(missing.stdout, '');
-  assert.deepEqual(missing.stderr.trim().split('\n'), [
-    'Missing production input CLOUDFLARE_ACCOUNT_ID',
-    'Missing production input CLOUDFLARE_API_TOKEN',
-    'Missing production input ATLAS_WORKSPACE_B64',
-  ]);
+  assert.match(missing.stderr, /CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN WORKSPACE_B64/);
+  assert.doesNotMatch(missing.stderr, /fixture-sha|CI_COMMIT_SHA/);
   const partial = run({ CLOUDFLARE_ACCOUNT_ID: 'fixture-account',
-    CLOUDFLARE_API_TOKEN: 'fixture-token', ATLAS_WORKSPACE_B64: 'fixture-workspace' });
+    CLOUDFLARE_API_TOKEN: 'fixture-token', WORKSPACE_B64: 'fixture-workspace' });
   assert.equal(partial.status, 1);
   assert.equal(partial.stdout, '');
-  assert.equal(partial.stderr.trim(), 'Missing production input CI_COMMIT_SHA');
+  assert.match(partial.stderr, /Missing production CI\/CD variables: CI_COMMIT_SHA/);
+  assert.doesNotMatch(partial.stderr, /fixture-/);
   const blocked = run({ CI_COMMIT_REF_PROTECTED: 'false' });
   assert.equal(blocked.status, 1);
   assert.match(blocked.stderr, /Deployment requires/);
-  assert.doesNotMatch(blocked.stderr, /Missing production input/);
+  assert.doesNotMatch(blocked.stderr, /Missing production/);
 });

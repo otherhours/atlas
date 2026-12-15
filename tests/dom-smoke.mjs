@@ -1,3 +1,4 @@
+import { blockTarget } from './helpers/block-target.mjs';
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -211,7 +212,7 @@ if (process.env.ATLAS_TEST_CONFIG_DIR) {
           picker.value = block.id;
           picker.dispatchEvent(new win.Event('change', { bubbles: true }));
         }
-        const target = { table: 'tbody td', form: 'form', line: 'svg[role=img]', breakdown: 'dl' }[block.type];
+        const target = blockTarget(block);
         await until(() => [...doc.querySelectorAll('.panel')].some(panel =>
           panel.querySelector('h2')?.textContent === block.title && panel.querySelector(target)
         ), path + '/' + block.id);
@@ -486,6 +487,8 @@ test('a committed create with a truncated response keeps the draft and never ret
   submit(win, input.form);
   await until(() => doc.body.textContent.includes('Save could not be confirmed'), 'uncertain create');
   assert.equal(input.value, draft);
+  assert.equal(input.disabled, true);
+  submit(win, input.form);
   assert.doesNotMatch(doc.body.textContent, /Record saved/);
   navigate(doc, 'Records');
   await until(() => [...doc.querySelectorAll('td')].some(cell => cell.textContent === draft), 'committed draft');
@@ -512,17 +515,51 @@ test('the dashboard stops when the first five qualifying tasks are available', a
   assert.equal(reads, 1);
 });
 
+test('the preview counts only displayable open tasks and keeps the raw page offset', async t => {
+  const request = localFetch(await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/workspace' }), origin);
+  const offsets = [];
+  const win = await mountClient(t, (input, options) => {
+    const url = new URL(input, origin);
+    if (url.pathname !== '/api/views/all-work/rows') return request(input, options);
+    const offset = Number(url.searchParams.get('offset'));
+    offsets.push(offset);
+    const rows = Array.from({ length: 5 }, (_, i) => ({
+      task: 'Task ' + (offset + i), due_at: offset + i === 0 ? null : '2099-01-15T12:00:00Z',
+    }));
+    return Response.json({ rows, hasMore: true });
+  }, '/pages/home');
+  const items = () => [...win.document.querySelectorAll('.preview-tasks .preview-name')].map(el => el.textContent);
+  await until(() => items().length > 0, 'preview tasks');
+  assert.deepEqual(items(), ['Task 1', 'Task 2', 'Task 3', 'Task 4', 'Task 5']);
+  assert.deepEqual(offsets, [0, 5]);
+});
+
+test('a capped preview with only closed tasks does not claim there are no upcoming tasks', async t => {
+  const request = localFetch(await createApp({ ATLAS_MODE: 'demo', ATLAS_CONFIG_DIR: 'examples/workspace' }), origin);
+  let reads = 0;
+  const win = await mountClient(t, (input, options) => {
+    if (new URL(input, origin).pathname !== '/api/views/all-work/rows') return request(input, options);
+    reads++;
+    const rows = Array(100).fill({ due_at: '2099-01-15T12:00:00Z', status: 'Done' });
+    return Response.json({ rows, hasMore: true });
+  }, '/pages/home');
+  const panel = () => win.document.querySelector('.preview-tasks')?.textContent;
+  await until(() => panel()?.includes('Task list incomplete'), 'incomplete task warning');
+  assert.doesNotMatch(panel(), /No upcoming tasks/);
+  assert.equal(reads, 50);
+});
+
 test('fresh login verifies the manifest once and delayed sign-out errors stay with the correct login', async t => {
   const { request } = await privateWorkspace(origin);
   let manifests = 0;
   let rejectLogout;
-  const win = await mountClient(t, (input, options) => {
+  const win = await mountClient(t, async (input, options) => {
     const url = new URL(input, origin);
     if (url.pathname === '/api/manifest') {
       manifests++;
       if (manifests === 1) return Response.json({});
     }
-    if (url.pathname === '/auth/v1/logout') {
+    if (url.pathname === '/auth/v1/logout' && manifests > 1) {
       return new Promise(resolve => {
         rejectLogout = () => resolve(new Response(null, { status: 503 }));
       });
@@ -530,10 +567,10 @@ test('fresh login verifies the manifest once and delayed sign-out errors stay wi
     return request(input, options);
   }, '/pages/weight');
   const doc = win.document;
-  const login = async () => {
+  const login = async (password = 'fixture-only') => {
     await until(() => doc.querySelector('[name=email]'), 'signed-out screen');
     enter(win, doc.querySelector('[name=email]'), 'owner@example.invalid');
-    enter(win, doc.querySelector('[name=password]'), 'fixture-only');
+    enter(win, doc.querySelector('[name=password]'), password);
     submit(win, doc.querySelector('form'));
   };
   await login();
@@ -545,10 +582,12 @@ test('fresh login verifies the manifest once and delayed sign-out errors stay wi
   doc.querySelector('[aria-label="Sign out"]').click();
   await until(() => doc.querySelector('[name=email]') && rejectLogout, 'immediate local logout');
   assert.equal(win.sessionStorage.length, 0);
+  await login('incorrect');
+  await until(() => doc.body.textContent.includes('Sign-in failed'), 'failed sign-in');
   rejectLogout();
-  await until(() => doc.querySelector('[role=alert]')?.textContent.includes('could not confirm'), 'logout warning');
+  await until(() => doc.body.textContent.includes('could not confirm'), 'logout warning');
   byButton(doc, 'Dismiss').click();
-  await until(() => !doc.querySelector('[role=alert]'), 'dismissed warning');
+  await until(() => !doc.body.textContent.includes('could not confirm'), 'dismissed warning');
   await login();
   await until(() => doc.querySelector('tbody td'), 'next session');
   assert.equal(manifests, 3);

@@ -1,0 +1,53 @@
+.metric-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--primer-control-gap);
+  border: 1px solid var(--primer-color-border-subdued);
+  border-radius: var(--primer-shell-radius-panel);
+  padding: var(--primer-space-base);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metric-panel > h2 { font-size: var(--primer-font-size-large-100); }
+.metric-value, .metric-footer {
+  display: flex;
+  align-items: baseline;
+  gap: var(--primer-control-gap);
+  flex-wrap: wrap;
+}
+.metric-value strong {
+  font-size: clamp(1.5rem, 11cqi, 2.25rem);
+  font-weight: var(--primer-font-weight-bold);
+  letter-spacing: var(--primer-font-letter-spacing-title);
+}
+.metric-panel small, .metric-value span {
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+.metric-goal progress {
+  display: block;
+  width: 100%;
+  appearance: none;
+  height: 8px;
+  border: none;
+  background: var(--primer-color-background-strong);
+  border-radius: 100px;
+  overflow: hidden;
+  margin-block: var(--primer-control-gap);
+}
+.metric-history svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+  cursor: crosshair;
+  color: var(--primer-color-chart-series-1);
+}
+.metric-footer {
+  margin-block-start: auto;
+  justify-content: space-between;
+  align-items: center;
+}
+.metric-goal progress::-webkit-progress-bar { background: var(--primer-color-background-strong); }
+.metric-goal progress::-webkit-progress-value { background: var(--primer-color-chart-series-1); }
+.metric-goal progress::-moz-progress-bar { background: var(--primer-color-chart-series-1); }

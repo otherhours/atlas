@@ -34,9 +34,23 @@ test('upcoming tasks skip 5,000 past rows before paging, preserve filters and us
   assert.equal(filtered.filters.length, 1);
 });
 
+test('date-only previews use the workspace day and order before paging without changing the original view', async () => {
+  const dates = { ...source, fields: { ...source.fields, due_at: 'date' } };
+  const descending = { ...view, order: [{ field: 'due_at', direction: 'desc' }] };
+  const tasks = ['2026-03-09', '2026-03-07', '2026-03-08'].map((due_at, id) => ({ id, due_at }));
+  const adapter = createDemoAdapter({ ...config, sources: [dates] }, { tasks }, {
+    now: () => new Date('2026-03-09T03:30:00Z'), // Still March 8 in New York.
+  });
+  const page = await adapter.rows(descending, { ...request, limit: 1 });
+  assert.equal(page.rows[0].due_at, '2026-03-08');
+  assert.equal(page.hasMore, true);
+  assert.equal((await adapter.rows(descending, { limit: 1 })).rows[0].due_at, '2026-03-09');
+});
+
 test('limited and text views retain their own paging without an upcoming shortcut', async () => {
   const adapter = createDemoAdapter(config, {});
   await assert.rejects(adapter.rows({ ...view, limit: 3 }, request), { status: 400 });
+  await assert.rejects(adapter.rows({ ...view, limit: 3 }, { ...request, offset: 3 }), { status: 400 });
   assert.equal(supportsUpcoming(view, { fields: { due_at: 'text' } }), false);
   for (const invalid of ['upcoming=2', 'upcoming=1&upcoming=1', 'filter=0', 'limit=2&limit=3']) {
     assert.throws(() => viewPage(new URLSearchParams(invalid)), { status: 400 });
@@ -61,9 +75,6 @@ test('live preview applies the same lower bound and stable tie breaker to the co
 });
 
 test('the client requires acknowledgements and keeps both deadline and cancellation signals', async t => {
-  const saved = Object.getOwnPropertyDescriptor(globalThis, 'window');
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { origin: 'https://atlas.invalid' } } });
-  t.after(() => saved ? Object.defineProperty(globalThis, 'window', saved) : delete globalThis.window);
   const { api } = await import('../src/client/session.js');
   let reply, deadline, calls = 0;
   t.mock.method(globalThis, 'fetch', async (path, options) => {
@@ -84,6 +95,8 @@ test('the client requires acknowledgements and keeps both deadline and cancellat
       await assert.rejects(api(path, options), { status: 502, message: /could not be confirmed/ });
       assert.equal(calls, before + 1);
     }
+    reply = () => Response.json(receipt, { status: 202 });
+    await assert.rejects(api(path, options), { status: 502 });
     reply = () => Response.json(receipt, { status });
     assert.deepEqual(await api(path, options), receipt);
   }

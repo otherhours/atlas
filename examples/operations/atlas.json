@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Release desk",
+  "timezone": "UTC",
+  "home": "home",
+  "sources": [
+    {
+      "id": "services",
+      "label": "Service catalog",
+      "schema": "public",
+      "relation": "sample_operations_services",
+      "fields": {
+        "id": "uuid",
+        "service": "text",
+        "team": "text",
+        "runtime": "text",
+        "cadence": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "builds",
+      "label": "Build history",
+      "schema": "public",
+      "relation": "sample_operations_builds",
+      "fields": {
+        "id": "uuid",
+        "release": "text",
+        "service": "text",
+        "built_on": "date",
+        "duration_seconds": "number",
+        "test_count": "number",
+        "result": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "release",
+        "service",
+        "built_on",
+        "duration_seconds",
+        "test_count",
+        "result"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "reviews",
+      "label": "Engineering notes",
+      "schema": "public",
+      "relation": "sample_operations_reviews",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "service": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "service",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "services",
+      "source": "services",
+      "select": [
+        "service",
+        "team",
+        "runtime",
+        "cadence",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "service",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "builds",
+      "source": "builds",
+      "select": [
+        "release",
+        "service",
+        "built_on",
+        "duration_seconds",
+        "test_count",
+        "result",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "built_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "source": "reviews",
+      "select": [
+        "title",
+        "service",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

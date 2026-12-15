@@ -1,0 +1,593 @@
+{
+  "accounts": [
+    {
+      "id": "4522335a-20d9-43ae-8301-a5ae478969f5",
+      "account": "Day to day",
+      "institution": "Larch Mutual",
+      "opening_usd": 2500,
+      "balance_usd": 1339
+    },
+    {
+      "id": "264d9f75-0500-4b41-8206-f41fc2226425",
+      "account": "Freelance",
+      "institution": "Larch Mutual",
+      "opening_usd": 740,
+      "balance_usd": 4413
+    },
+    {
+      "id": "8c6f8fdb-f148-48a9-8e45-b5d29a579b8e",
+      "account": "Rainy day",
+      "institution": "Coast Cooperative",
+      "opening_usd": 6400,
+      "balance_usd": 6487
+    }
+  ],
+  "transactions": [
+    {
+      "id": "f4a52bbe-13ed-4bd8-85f1-dac9daba85bf",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-09-19",
+      "category": "Groceries",
+      "amount_usd": -62,
+      "revision": "fd50a5cc-666d-40f6-818d-dffc24ad5788"
+    },
+    {
+      "id": "2b0b2360-70dc-4594-8a22-1084630d3b87",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-09-22",
+      "category": "Client work",
+      "amount_usd": 614,
+      "revision": "34b311b3-c909-4197-8b4b-34eb8f77b7e4"
+    },
+    {
+      "id": "dec8b494-d82b-46fa-8537-2248472a61a3",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2025-09-23",
+      "category": "Dining",
+      "amount_usd": -15,
+      "revision": "dc201a53-1208-434e-8642-5fe0f19418e9"
+    },
+    {
+      "id": "7c86490f-500c-4661-8351-9425117f1336",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2025-09-25",
+      "category": "Travel",
+      "amount_usd": -46,
+      "revision": "79c4db9f-4a2b-4296-8d3c-cdd86e1a6809"
+    },
+    {
+      "id": "1204de00-f86f-42c5-8454-d091283f0439",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2025-09-27",
+      "category": "Materials",
+      "amount_usd": -58,
+      "revision": "49295410-2652-4f1f-823a-4f7962459c66"
+    },
+    {
+      "id": "f2df8724-b3bc-41ac-8452-ec959204fe95",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2025-09-29",
+      "category": "Interest",
+      "amount_usd": 12,
+      "revision": "0792c104-691c-40d6-8664-edfbcb03fed1"
+    },
+    {
+      "id": "1c221fc1-5a3d-4dc1-8b33-18941ad92fce",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2025-10-01",
+      "category": "Materials",
+      "amount_usd": -136,
+      "revision": "f8115c09-405a-4375-88fd-796df7bdb1a6"
+    },
+    {
+      "id": "8ba5922c-3fe2-42ab-8f39-ea91cfdbad11",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2025-10-03",
+      "category": "Dining",
+      "amount_usd": -20,
+      "revision": "8dca86fb-72a8-49b2-8dcf-725ce9cc33d5"
+    },
+    {
+      "id": "f9af69f1-40f8-4576-8444-43c2ac071826",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2025-10-06",
+      "category": "Groceries",
+      "amount_usd": -51,
+      "revision": "e9580ce6-2da7-4a2a-83a9-88df8b0da267"
+    },
+    {
+      "id": "b6d478de-0867-454a-82e9-8f09336c7462",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2025-10-07",
+      "category": "Client work",
+      "amount_usd": 190,
+      "revision": "c569a951-0927-4547-8b5d-b4f4414c1c49"
+    },
+    {
+      "id": "5a603948-f844-4242-8f73-6c735f2ff09b",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-10-09",
+      "category": "Groceries",
+      "amount_usd": -63,
+      "revision": "04461444-a8f6-424e-826e-dac4ad3e2fde"
+    },
+    {
+      "id": "162bfb4e-2462-4cc1-81b5-105057d84e3a",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-10-11",
+      "category": "Client work",
+      "amount_usd": 615,
+      "revision": "e52e3301-4943-40a1-8e91-8476f7df960f"
+    },
+    {
+      "id": "14b3a082-cd8a-4ce3-8d6d-1cae7a91cec9",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2025-10-13",
+      "category": "Dining",
+      "amount_usd": -16,
+      "revision": "6b849b6b-1109-401d-847d-7f75144adb87"
+    },
+    {
+      "id": "828b50db-08c3-42b5-8256-5c1f3d08fb45",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2025-10-15",
+      "category": "Travel",
+      "amount_usd": -34,
+      "revision": "21486d91-cd85-4626-84f8-d3b5da7d1883"
+    },
+    {
+      "id": "15636362-2c32-4904-89b4-4aae25f7d66c",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2025-10-17",
+      "category": "Materials",
+      "amount_usd": -59,
+      "revision": "3daa8927-8e10-4502-8b33-241d40c41c9b"
+    },
+    {
+      "id": "ffd3e30c-0562-4e2a-89eb-f499aaad1377",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2025-10-20",
+      "category": "Interest",
+      "amount_usd": 13,
+      "revision": "60faf284-3358-4467-8862-6b4d077653dc"
+    },
+    {
+      "id": "981072ce-9bc2-49d2-8ec4-545574c32368",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2025-10-21",
+      "category": "Materials",
+      "amount_usd": -137,
+      "revision": "e33142f6-5a7a-4566-8dc9-044dbcb10112"
+    },
+    {
+      "id": "10fe88af-e4ef-478b-8118-c24a5993f25a",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2025-10-23",
+      "category": "Dining",
+      "amount_usd": -21,
+      "revision": "58f65251-bc23-474b-8748-998aec0b66cb"
+    },
+    {
+      "id": "2c9386db-ec39-41f9-8a60-e95bca607056",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2025-10-25",
+      "category": "Groceries",
+      "amount_usd": -52,
+      "revision": "730a5064-0c69-4259-8f41-1cccfe04b5d2"
+    },
+    {
+      "id": "994cd84f-f452-46ca-8bc2-95d431b213b4",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2025-10-27",
+      "category": "Client work",
+      "amount_usd": 191,
+      "revision": "c2d34a93-8b91-46ef-81dc-36bf3ebcc115"
+    },
+    {
+      "id": "7b3644dd-a8bd-4d01-8e2c-ac0a13774f64",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-10-29",
+      "category": "Groceries",
+      "amount_usd": -64,
+      "revision": "2c9ee69a-fe27-4d54-802f-e6cfc5906ae1"
+    },
+    {
+      "id": "6d52c517-0b90-476c-8e6e-bf05c75f84b4",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-10-31",
+      "category": "Client work",
+      "amount_usd": 616,
+      "revision": "a156b9f6-39e7-4049-8f27-69f239ae0c8a"
+    },
+    {
+      "id": "8c7dbfcc-c89e-489c-884a-787b033641bf",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2025-11-03",
+      "category": "Dining",
+      "amount_usd": -17,
+      "revision": "3bb09e68-51c6-4644-85b0-dc7608bc6549"
+    },
+    {
+      "id": "350b4b42-1d26-4b63-8fdc-3b5504dbf5c3",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2025-11-04",
+      "category": "Travel",
+      "amount_usd": -35,
+      "revision": "45693504-b898-47cf-8290-c7b9b70165e4"
+    },
+    {
+      "id": "7b30701d-f909-4e3d-80a7-7dc9928b9cc6",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2025-11-06",
+      "category": "Materials",
+      "amount_usd": -60,
+      "revision": "f3073b5a-f547-43f0-8deb-1f3691e9aeb6"
+    },
+    {
+      "id": "3191ab88-f531-4273-83fe-389026f34ec2",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2025-11-08",
+      "category": "Interest",
+      "amount_usd": 14,
+      "revision": "3313580d-ce5c-4dbf-8217-704748c39dc2"
+    },
+    {
+      "id": "bdde7b50-cc6a-4110-80ba-c6b93764fb61",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2025-11-10",
+      "category": "Materials",
+      "amount_usd": -125,
+      "revision": "ca2bf51f-9e80-45bc-881a-2386969e49f8"
+    },
+    {
+      "id": "d7d0d311-23e7-4c0b-88ec-f962f38a7539",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2025-11-12",
+      "category": "Dining",
+      "amount_usd": -22,
+      "revision": "6d1061f2-1570-4f94-8806-23f7f6cc6e95"
+    },
+    {
+      "id": "0f453445-dbd7-46ba-85ef-30ece6584aca",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2025-11-14",
+      "category": "Groceries",
+      "amount_usd": -53,
+      "revision": "15fcba8f-fd82-47be-856e-99216815f4a3"
+    },
+    {
+      "id": "8553a86f-58ef-41bb-8ab4-4141bc4b2897",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2025-11-17",
+      "category": "Client work",
+      "amount_usd": 192,
+      "revision": "6252a062-ca41-4c1e-89cf-3644ff62ca59"
+    },
+    {
+      "id": "42677088-acce-4dd4-8a0b-6eb3cc625aa2",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-11-18",
+      "category": "Groceries",
+      "amount_usd": -65,
+      "revision": "da7e0a43-d41d-4c4e-8b69-2655219004c7"
+    },
+    {
+      "id": "769708ee-1c3c-405d-860b-4da273e3cb57",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-11-20",
+      "category": "Client work",
+      "amount_usd": 617,
+      "revision": "ec5f1865-4116-4fc7-84fe-959a292a3c01"
+    },
+    {
+      "id": "c48173bf-4792-4991-835f-65256af98d2c",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2025-11-22",
+      "category": "Dining",
+      "amount_usd": -18,
+      "revision": "299dfe92-c576-4eb2-8de9-fafc1bc79e97"
+    },
+    {
+      "id": "6f31c412-9383-4107-86d1-bf190e715e9b",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2025-11-24",
+      "category": "Travel",
+      "amount_usd": -36,
+      "revision": "d68ce967-0269-4e73-809e-291a4bfa5857"
+    },
+    {
+      "id": "3542aab6-bab3-4222-8caa-b2fc106b98c3",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2025-11-26",
+      "category": "Materials",
+      "amount_usd": -61,
+      "revision": "5f6e1be3-7988-459f-822f-8fa264088e70"
+    },
+    {
+      "id": "bf788a22-a08d-48e5-8f7f-a1b066460908",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2025-11-28",
+      "category": "Interest",
+      "amount_usd": 15,
+      "revision": "3848b225-792a-4a37-8507-eb62efdb84c6"
+    },
+    {
+      "id": "c72af6b3-43a4-4686-87bd-bdb22d07a4b1",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2025-12-01",
+      "category": "Materials",
+      "amount_usd": -126,
+      "revision": "ea8824c7-45b1-49a7-875a-0790edcb2462"
+    },
+    {
+      "id": "effa6df3-7608-4d63-8c7d-2e69cc59cd7d",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2025-12-02",
+      "category": "Dining",
+      "amount_usd": -23,
+      "revision": "a316885d-3d01-4cc2-8f07-263d83999753"
+    },
+    {
+      "id": "868a8862-f943-4593-8dc2-9bec3993a23d",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2025-12-04",
+      "category": "Groceries",
+      "amount_usd": -54,
+      "revision": "f747034a-f23f-417f-83de-2354f402c301"
+    },
+    {
+      "id": "3b0a4ca0-9f6f-4f8c-8a1a-bc4737d63a15",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2025-12-06",
+      "category": "Client work",
+      "amount_usd": 180,
+      "revision": "85538366-7ba6-42d4-81d3-de99803196c2"
+    },
+    {
+      "id": "560dfca3-ef14-4753-8e9e-a1ac4a9265ca",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-12-08",
+      "category": "Groceries",
+      "amount_usd": -66,
+      "revision": "91b34261-0550-4995-8bd2-3fb5365a119c"
+    },
+    {
+      "id": "e0b41305-4fe6-4487-8563-2ed8dac83a44",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-12-10",
+      "category": "Client work",
+      "amount_usd": 618,
+      "revision": "735fb928-f277-4a5a-8a3a-e87ed3ef8a4a"
+    },
+    {
+      "id": "dd2fc14d-a108-4202-8b7b-36d67c14140a",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2025-12-12",
+      "category": "Dining",
+      "amount_usd": -19,
+      "revision": "2cc5a74c-8e68-454e-8219-69f01996a090"
+    },
+    {
+      "id": "347e72ba-cda8-438e-8b20-0153147cc10c",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2025-12-15",
+      "category": "Travel",
+      "amount_usd": -37,
+      "revision": "e1ef93e5-9e2a-496d-84dd-892d60bdd3f6"
+    },
+    {
+      "id": "be91c68e-3e14-4cea-825a-3ab54eda5b8f",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2025-12-16",
+      "category": "Materials",
+      "amount_usd": -62,
+      "revision": "63529bca-469a-4de0-8988-556e905f7ccf"
+    },
+    {
+      "id": "5b47d631-10a2-44f3-84da-825042cf862d",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2025-12-18",
+      "category": "Interest",
+      "amount_usd": 16,
+      "revision": "a344cafc-1fcb-4bb8-8f82-d616ad17041f"
+    },
+    {
+      "id": "a83ed524-5c06-4ebf-84aa-f876dae0f32c",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2025-12-20",
+      "category": "Materials",
+      "amount_usd": -127,
+      "revision": "e072ea81-c041-47fe-844b-bc66bde4ab1b"
+    },
+    {
+      "id": "26120487-a8a8-43aa-82fa-cb849988d492",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2025-12-22",
+      "category": "Dining",
+      "amount_usd": -24,
+      "revision": "0cc0a776-002c-4bde-834d-6d6641b1e80a"
+    },
+    {
+      "id": "4c1b4c12-c09e-4213-81ca-dd5bf4630194",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2025-12-24",
+      "category": "Groceries",
+      "amount_usd": -55,
+      "revision": "0cf63305-5766-4d6a-864f-0773de4f1b5b"
+    },
+    {
+      "id": "a2d9ca2c-6e0f-4490-8066-20542a857da8",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2025-12-26",
+      "category": "Client work",
+      "amount_usd": 181,
+      "revision": "aeb525e7-4ef7-4392-847f-23076d3439cc"
+    },
+    {
+      "id": "e3205c1a-f110-4489-8cc7-3e2677adf708",
+      "description": "Grove market",
+      "account": "Day to day",
+      "posted_on": "2025-12-29",
+      "category": "Groceries",
+      "amount_usd": -67,
+      "revision": "713a0b90-577b-4159-8393-1636e1da40f7"
+    },
+    {
+      "id": "33a6a848-ab0e-4a87-87cc-84f8a551a5ae",
+      "description": "Book cover deposit",
+      "account": "Freelance",
+      "posted_on": "2025-12-30",
+      "category": "Client work",
+      "amount_usd": 619,
+      "revision": "6582f98b-8a84-4782-852c-c1d7fec979ac"
+    },
+    {
+      "id": "279be87f-92cd-491f-8d91-97c2e8a94738",
+      "description": "Lane coffee",
+      "account": "Day to day",
+      "posted_on": "2026-01-01",
+      "category": "Dining",
+      "amount_usd": -7,
+      "revision": "981c255a-9f7c-485b-8c35-94c70b48cf33"
+    },
+    {
+      "id": "e74aa907-24a4-4e09-84c4-b3a24c74117c",
+      "description": "River rail",
+      "account": "Day to day",
+      "posted_on": "2026-01-03",
+      "category": "Travel",
+      "amount_usd": -38,
+      "revision": "497fb10b-c797-47a4-89e3-38af06510680"
+    },
+    {
+      "id": "2f764c3a-ff01-4d26-8a5d-16f33a8b756f",
+      "description": "Stationery order",
+      "account": "Freelance",
+      "posted_on": "2026-01-05",
+      "category": "Materials",
+      "amount_usd": -63,
+      "revision": "93f6be6b-28bc-46f5-88b2-c25297a9a8a8"
+    },
+    {
+      "id": "92000c03-dad9-45b3-8a08-d7004f12c4c8",
+      "description": "Reserve interest",
+      "account": "Rainy day",
+      "posted_on": "2026-01-07",
+      "category": "Interest",
+      "amount_usd": 17,
+      "revision": "8017de4b-9f3e-4c4a-8016-14534d17505f"
+    },
+    {
+      "id": "7426f843-f16b-471e-84ec-04d970a45dce",
+      "description": "Letterpress hire",
+      "account": "Freelance",
+      "posted_on": "2026-01-09",
+      "category": "Materials",
+      "amount_usd": -128,
+      "revision": "cfef36ea-ffd6-41c5-8743-2d8f7ad453fe"
+    },
+    {
+      "id": "cb5280d4-f9a0-401d-8d1b-2a9a1ec4dae5",
+      "description": "Corner bakery",
+      "account": "Day to day",
+      "posted_on": "2026-01-12",
+      "category": "Dining",
+      "amount_usd": -25,
+      "revision": "5d47919f-2c2b-4f39-88c5-5647a0fba392"
+    },
+    {
+      "id": "bb502131-609f-4c2a-84c3-4dbf9819c32f",
+      "description": "Maple co-op",
+      "account": "Day to day",
+      "posted_on": "2026-01-13",
+      "category": "Groceries",
+      "amount_usd": -56,
+      "revision": "8d3b78c0-294e-4e9c-842d-5c4de2f4d8ab"
+    },
+    {
+      "id": "530e1e08-bbaf-4343-8a91-3950f1e52359",
+      "description": "Town library poster",
+      "account": "Freelance",
+      "posted_on": "2026-01-15",
+      "category": "Client work",
+      "amount_usd": 182,
+      "revision": "fe417af1-6089-4a52-8fec-f3e90fdb8f74"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "749554ec-53d6-4f63-86d2-eb9299a17191",
+      "title": "Month-end check",
+      "account": "Day to day",
+      "noted_on": "2026-01-14",
+      "detail": "Two grocery trips landed in the same week.",
+      "revision": "bebc9164-51ac-48f6-85a8-92360476c3ce"
+    },
+    {
+      "id": "2ab6e35e-139c-40df-80bb-77215efa0b04",
+      "title": "Invoice paid",
+      "account": "Freelance",
+      "noted_on": "2026-01-06",
+      "detail": "Set aside the **book cover** deposit for printing.",
+      "revision": "c959ff43-8af5-4837-8b63-67a8e9d82e32"
+    },
+    {
+      "id": "825d8c37-c405-47e9-8be3-3bb9890da5cb",
+      "title": "Reserve check",
+      "account": "Rainy day",
+      "noted_on": "2025-12-25",
+      "detail": "Interest posted on schedule.",
+      "revision": "bf489f65-88ae-4884-8225-df86aa83c45c"
+    }
+  ]
+}

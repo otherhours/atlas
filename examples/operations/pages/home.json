@@ -1,0 +1,101 @@
+{
+  "id": "home",
+  "title": "Release desk",
+  "description": "Review synthetic build times, test results and engineering decisions for a fictional library service.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "builds",
+    "category": "service",
+    "date": "built_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Builds",
+      "calculation": "Count",
+      "id": "chart-0",
+      "view": "builds"
+    },
+    {
+      "type": "metric",
+      "title": "Mean duration",
+      "calculation": "Average",
+      "measure": "duration_seconds",
+      "unit": "s",
+      "id": "chart-1",
+      "view": "builds",
+      "date": "built_on"
+    },
+    {
+      "type": "metric",
+      "title": "Latest duration",
+      "calculation": "Latest",
+      "measure": "duration_seconds",
+      "unit": "s",
+      "id": "chart-2",
+      "view": "builds",
+      "date": "built_on"
+    },
+    {
+      "type": "scatter",
+      "title": "Test count and duration",
+      "x": "test_count",
+      "y": "duration_seconds",
+      "unit": "s",
+      "id": "chart-3",
+      "view": "builds"
+    },
+    {
+      "type": "line",
+      "title": "Build time",
+      "x": "built_on",
+      "y": "duration_seconds",
+      "unit": "s",
+      "id": "chart-4",
+      "view": "builds"
+    },
+    {
+      "type": "table",
+      "id": "builds",
+      "title": "Build history",
+      "view": "builds",
+      "related": [
+        {
+          "view": "services",
+          "title": "Service catalog",
+          "field": "service",
+          "target": "service"
+        },
+        {
+          "view": "reviews",
+          "title": "Engineering notes",
+          "field": "service",
+          "target": "service"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Build history",
+          "fields": [
+            "release",
+            "service",
+            "built_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "duration_seconds",
+            "test_count",
+            "result"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "timeline",
+        "start": "built_on",
+        "cardTitle": "release"
+      }
+    }
+  ]
+}

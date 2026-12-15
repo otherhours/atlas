@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import { Icon } from './Icons.jsx';
-import { useRows, DataState } from './blocks.jsx';
+import { useRemoteRows } from './rows.js';
+import { DataState } from './blocks.jsx';
 import { chartDate, displayValue, isOpenTask, today } from './format.js';
 import { supportsUpcoming } from '../server/query.mjs';
 
@@ -127,7 +128,6 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
   const account = block.id === 'accounts';
   const task = block.id === 'tasks';
   const upcoming = task && supportsUpcoming(view, source);
-  const result = useRows(view.id, 0, true, revision, upcoming);
   const field = (...names) => names.find((name) => view.select.includes(name));
   const main =
     field('account', 'Accounts', 'task', 'Work Item', 'decision', 'Decision') || view.select[0];
@@ -137,6 +137,16 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
   const format = (row, key) => displayValue(row[key], source.fields[key], timeZone);
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const asDate = (row) => dateValue(row, date, type);
+  const start = today(timeZone);
+  const calendarDay = useMemo(() => {
+    const formatter = type === 'timestamp' ? new Intl.DateTimeFormat('sv-SE', { timeZone }) : null;
+    return instant => formatter ? formatter.format(instant) : new Date(instant).toISOString().slice(0, 10);
+  }, [type, timeZone]);
+  const eligibleTask = useCallback(row => {
+    const instant = dateValue(row, date, type);
+    return isOpenTask(row) && Number.isFinite(instant) && calendarDay(instant) >= start;
+  }, [date, type, calendarDay, start]);
+  const result = useRemoteRows(view.id, 0, true, revision, upcoming ? eligibleTask : null);
   const rows = result.rows || [];
   const sum =
     value === 'balance_usd' && !result.more && rows.every((row) => Number.isFinite(row[value]))
@@ -144,23 +154,11 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
       : null;
   // Only represent shares when the entire, non-negative balance fits the legend.
   const allocation = sum > 0 && rows.length <= 4 && rows.every((row) => row[value] >= 0);
-  const start = today(timeZone);
-  const calendarDay = (row) =>
-    type === 'timestamp'
-      ? new Intl.DateTimeFormat('sv-SE', { timeZone }).format(asDate(row))
-      : new Date(asDate(row)).toISOString().slice(0, 10);
   const scheduled =
     task && date && (type !== 'text' || rows.some((row) => Number.isFinite(asDate(row))));
   let items = rows;
   if (scheduled) {
-    items = rows
-      .filter(
-        (row) =>
-          Number.isFinite(asDate(row)) &&
-          calendarDay(row) >= start &&
-          isOpenTask(row),
-      )
-      .sort((a, b) => asDate(a) - asDate(b));
+    items = rows.filter(eligibleTask).sort((a, b) => asDate(a) - asDate(b));
   } else if (!account && !task && date) {
     items = [...rows].sort(
       (a, b) =>
@@ -168,6 +166,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
         (Number.isFinite(asDate(a)) ? asDate(a) : -Infinity),
     );
   }
+  const incomplete = task && result.more ? 'Task list incomplete. Open the full view to check later tasks.' : null;
   const title = task && !scheduled ? 'Work items' : block.title;
   const href = '/pages/' + block.page + '?section=' + encodeURIComponent(block.section);
   return (
@@ -189,9 +188,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
       {!items.length ? (
         <DataState
           result={result}
-          empty={task && result.more
-            ? 'Task list incomplete. Open the full view to check later tasks.'
-            : scheduled ? 'No upcoming tasks.' : 'No records in this view.'}
+          empty={incomplete ?? (scheduled ? 'No upcoming tasks.' : 'No records in this view.')}
         />
       ) : (
         <>
@@ -234,7 +231,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
                   ) : (
                     date && (
                       <time className="primer-row-meta">
-                        {due && calendarDay(row) === start
+                        {due && calendarDay(asDate(row)) === start
                           ? 'Today'
                           : due
                             ? new Intl.DateTimeFormat('en-US', {
@@ -250,7 +247,7 @@ export function Preview({ block, source, view, revision, timeZone, go }) {
               );
             })}
           </ul>
-          {result.more && <p className="chart-note">Showing a sample of loaded records.</p>}
+          {result.more && <p className="chart-note">{incomplete ?? 'Showing a sample of loaded records.'}</p>}
           <a className="preview-more primer-button primer-button-ghost" href={href} onClick={go}>
             {account ? 'View finances' : task ? 'View tasks' : 'Review decisions'}{' '}
             <Icon name="arrow" size={14} />

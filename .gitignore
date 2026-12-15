@@ -10,3 +10,6 @@ config.local/
 dist-pages/
 .wrangler/
 dist-live-pages/
+
+# Local rendered review captures
+.atlas-evidence/

@@ -1,0 +1,116 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "accounts",
+      "title": "Accounts",
+      "view": "accounts",
+      "related": [
+        {
+          "view": "transactions",
+          "title": "Transactions",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "reviews",
+          "title": "Money notes",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Accounts",
+          "fields": [
+            "account",
+            "institution",
+            "opening_usd"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "balance_usd"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "transactions",
+      "title": "Transactions",
+      "view": "transactions",
+      "related": [
+        {
+          "view": "accounts",
+          "title": "Accounts",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "reviews",
+          "title": "Money notes",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Transactions",
+          "fields": [
+            "description",
+            "account",
+            "posted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "category",
+            "amount_usd"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "reviews",
+      "title": "Money notes",
+      "view": "reviews",
+      "related": [
+        {
+          "view": "accounts",
+          "title": "Accounts",
+          "field": "account",
+          "target": "account"
+        },
+        {
+          "view": "transactions",
+          "title": "Transactions",
+          "field": "account",
+          "target": "account"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Money notes",
+          "fields": [
+            "title",
+            "account",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

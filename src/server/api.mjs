@@ -20,7 +20,7 @@ export function securityHeaders(session) {
 export function errorResult(error) {
   const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
   return {status, payload: {error: status === 500 ? 'Unexpected server error.' : error.message,
-    ...(error.code === 'OWNER_REQUIRED' ? {code:'OWNER_REQUIRED'} : {})}};
+    ...(['OWNER_REQUIRED','MFA_REQUIRED'].includes(error.code) ? {code:error.code} : {})}};
 }
 
 export function allowMethod(method, ...allowed) {

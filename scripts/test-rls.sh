@@ -73,3 +73,6 @@ sed -e 's/REPLACE_WITH_DISPOSABLE_OWNER_UUID/00000000-0000-4000-8000-00000000000
 run_sql -f "$sql_input"
 run_sql -f examples/workspace/check-access.sql
 echo 'Workspace sample schema, fixture, and RLS checks passed.'
+
+run_sql -f tests/integration/legacy-rls.sql
+echo 'Legacy writer retirement, verified enrollment guard and owner MFA checks passed.'

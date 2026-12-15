@@ -1,3 +1,4 @@
+import {fixtureToken} from './helpers/assurance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLiveAdapter, liveSettings } from '../src/server/live.mjs';
@@ -21,7 +22,10 @@ test('live startup accepts only a publishable or legacy anon key and a fixed pro
     if (role === 'anon') assert.equal(check().publishableKey, jwt);
     else assert.throws(check, /publishable key/);
   }
-  for (const url of ['http://external.invalid', 'https://name:pass@example.invalid', 'https://example.invalid/rest/v1', 'https://example.invalid?auth=x']) {
+  const embedded = new URL('https://example.invalid');
+  embedded.username = 'fixture';
+  embedded.password = 'fixture';
+  for (const url of ['http://external.invalid', embedded.href, 'https://example.invalid/rest/v1', 'https://example.invalid?auth=x']) {
     assert.throws(() => liveSettings({ ...env, SUPABASE_URL: url }));
   }
   assert.doesNotThrow(() => liveSettings({ ...env, SUPABASE_URL: 'http://127.0.0.1:54321/' }));
@@ -37,13 +41,13 @@ test('verify the caller with Auth before comparing the subject to the configured
     assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
     calls.push(options.headers.Authorization);
     if (options.headers.Authorization === 'Bearer invalid') return data({}, 401);
-    return data({ id: options.headers.Authorization === 'Bearer owner-token' ? owner : 'another-user' });
+    return data({ id: options.headers.Authorization === 'Bearer ' + fixtureToken(owner) ? owner : 'another-user' });
   });
   await assert.rejects(adapter.authorize({ headers: {} }), { status: 401 });
   assert.deepEqual(calls, []);
   await assert.rejects(adapter.authorize({ headers: { authorization: 'Bearer invalid' } }), { status: 401 });
   await assert.rejects(adapter.authorize({ headers: { authorization: 'Bearer other-token' } }), { status: 403 });
-  assert.equal(await adapter.authorize({ headers: { authorization: 'Bearer owner-token' } }), 'owner-token');
+  assert.equal(await adapter.authorize({ headers: { authorization: 'Bearer ' + fixtureToken(owner) } }), fixtureToken(owner));
 });
 
 test('PostgREST receives a parameterized relation, selected fields, typed filters and stable order', async () => {
@@ -116,7 +120,7 @@ test('browser login verifies ownership, coordinates token refresh and clears pri
     if (dest.endsWith('grant_type=password')) return data({ access_token: 'first', refresh_token: 'renew', expires_in: 1 });
     if (dest === '/api/manifest') {
       assert.equal(init.headers.Authorization, 'Bearer first');
-      return data({ mode: 'supabase', timezone: 'UTC', pages: [{ id: 'home' }], sources: [], views: [] });
+      return data({ mode: 'supabase', timezone: 'UTC', pages: [{ id: 'home', blocks: [] }], sources: [], views: [] });
     }
     if (dest.endsWith('grant_type=refresh_token')) {
       const calls = current.get('refresh-calls') ?? 0;
@@ -124,7 +128,10 @@ test('browser login verifies ownership, coordinates token refresh and clears pri
       assert.deepEqual(JSON.parse(init.body), { refresh_token: 'renew' });
       return data({ access_token: 'renewed', refresh_token: 'next', expires_in: 3600 });
     }
-    if (dest.startsWith('https://atlas.example/api/')) {
+    if (dest.startsWith('/api/views/')) {
+      assert.equal(init.mode, 'same-origin');
+      assert.equal(init.credentials, 'omit');
+      assert.equal(init.redirect, 'error');
       assert.equal(init.headers.get('authorization'), 'Bearer renewed');
       return data({ rows: [], hasMore: false });
     }

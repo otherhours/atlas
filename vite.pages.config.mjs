@@ -37,7 +37,10 @@ export default defineConfig(async () => {
       },
       async generateBundle() {
         this.emitFile({type: 'asset', fileName: '_redirects', source: '/pages/records /pages/logs 301\n'});
-        this.emitFile({type: 'asset', fileName: 'THIRD-PARTY-NOTICES.txt', source: await readFile(new URL('./THIRD-PARTY-NOTICES.txt', import.meta.url), 'utf8')});
+        for (const name of ['LICENSE', 'THIRD-PARTY-NOTICES.txt']) {
+          const fileName = name === 'LICENSE' ? 'LICENSE.txt' : name;
+          this.emitFile({type: 'asset', fileName, source: await readFile(new URL(name, import.meta.url))});
+        }
         this.emitFile({
           type: 'asset', fileName: '_headers', source: [
             '/*',

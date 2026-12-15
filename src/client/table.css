@@ -169,7 +169,7 @@
   background: var(--primer-color-background-subdued);
 }
 
-.table-scroll th:not(:last-child) { min-width: calc(2 * var(--primer-control-min-height)); }
+.table-scroll th:not(:last-child) { padding-inline-end: 24px; min-width: calc(2 * var(--primer-control-min-height)); }
 .table-scroll th:is(.text, .calendar) { min-width: calc(3 * var(--primer-control-min-height)); }
 .table-scroll .sized-table th { min-width: 0; }
 .table-scroll .record-sort { max-width: 100%; text-align: inherit; }
@@ -180,7 +180,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-end: 0;
-  min-width: var(--primer-control-padding-inline);
+  min-width: 24px;
   cursor: col-resize;
   touch-action: none;
 }
@@ -343,3 +343,272 @@
   }
   .narrow-list.compact-rows tbody tr { padding-block: 0; row-gap: 0; }
 }
+
+.filter-group {
+  display: grid;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  gap: var(--primer-control-gap);
+}
+
+.filter-group .filter-group {
+  padding-inline-start: var(--primer-control-gap);
+  border-inline-start: 2px solid var(--primer-color-border-base);
+}
+
+.filter-row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.filter-group > .primer-field {
+  width: fit-content;
+}
+
+.summary-controls {
+  width: 100%;
+  border-top: 1px solid var(--primer-color-border-subdued);
+  padding-top: var(--primer-control-gap);
+}
+
+.group-summary {
+  background: var(--primer-color-background-subdued);
+  padding: var(--primer-control-padding-inline);
+  margin-block-end: var(--primer-control-gap);
+  border-radius: var(--primer-control-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.group-summary header,
+.group-summary dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--primer-control-gap);
+  overflow-wrap: anywhere;
+}
+
+.group-summary dl,
+.group-summary dd { margin: 0; }
+
+.group-summary dl > div {
+  padding-top: var(--primer-control-gap);
+  margin-top: var(--primer-control-gap);
+  border-top: 1px solid var(--primer-color-border-subdued);
+}
+
+.group-summary small {
+  color: var(--primer-color-text-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+
+.table-scroll td[data-field]:focus-visible {
+  outline: var(--primer-focus-ring-width) solid var(--primer-color-focus);
+  outline-offset: calc(-1 * var(--primer-focus-ring-width));
+  scroll-margin-block-start: var(--primer-control-min-height);
+}
+
+.table-scroll td:has(.edit-cell) {
+  position: relative;
+  padding-inline-end: calc(var(--primer-control-min-height) + var(--primer-control-gap));
+}
+
+.edit-cell {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--primer-control-min-height);
+  height: min(100%, var(--primer-control-min-height));
+  min-height: 24px;
+  border: none;
+  border-radius: var(--primer-control-radius);
+  background: transparent;
+  color: var(--primer-color-text-subdued);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  td:not(:hover, :focus-within) .edit-cell { opacity: 0; }
+}
+
+.edit-cell:hover {
+  background: var(--primer-color-background-strong);
+  color: var(--primer-color-text-base);
+}
+
+dialog.cell-editor {
+  inset: auto;
+  margin: 0;
+  padding: var(--primer-control-gap);
+  border: 1px solid var(--primer-color-border-base);
+  border-radius: var(--primer-control-radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 16%);
+}
+
+dialog.primer-dialog.cell-editor::backdrop { opacity: 0.08; }
+.cell-editor .entry-form { gap: var(--primer-control-gap); }
+.cell-editor textarea { min-height: 6em; resize: vertical; }
+
+.cell-editor .form-field:not(.checkbox-field) label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cell-editor .cell-context {
+  display: block;
+  color: var(--primer-color-text-subdued);
+  font-weight: normal;
+  max-width: 58%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.batch-toolbar {
+  margin-block-end: var(--primer-control-gap);
+  padding: var(--primer-control-gap);
+  border-radius: var(--primer-control-radius);
+  background: var(--primer-color-background-subdued);
+  font-size: var(--primer-control-meta-size);
+}
+
+.batch-check,
+.batch-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: var(--primer-control-gap);
+  min-width: var(--primer-control-min-height);
+  min-height: var(--primer-control-min-height);
+  cursor: pointer;
+}
+
+.batch-check input,
+.batch-toolbar input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primer-color-focus);
+}
+
+.batch-toolbar button { margin-inline-start: auto; }
+.table-scroll tbody tr.row-selected { background: var(--primer-color-background-strong); }
+.bulk-editor .batch-list {
+  margin: 0;
+  padding: 0;
+  max-height: 45dvh;
+  overflow: auto;
+  list-style: none;
+}
+
+.batch-list li {
+  display: grid;
+  gap: var(--primer-control-stack-gap);
+  padding-block: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  overflow-wrap: anywhere;
+}
+
+.batch-list small { color: var(--primer-color-text-subdued); }
+
+.csv-import input[type="file"] { max-width: 100%; }
+.csv-mapping, .csv-preview {
+  max-height: 45dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.csv-mapping label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--primer-control-gap);
+  margin-block-end: var(--primer-control-gap);
+  overflow-wrap: anywhere;
+}
+
+.csv-preview table {
+  border-spacing: 0;
+  width: 100%;
+  font-size: var(--primer-control-meta-size);
+}
+
+.csv-preview :is(td, th) {
+  padding: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  text-align: start;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.csv-preview td { min-width: 8rem; }
+.csv-preview thead th {
+  position: sticky;
+  top: 0;
+  background: var(--primer-color-background-subdued);
+}
+
+.csv-file:not([hidden]) {
+  display: grid;
+  gap: var(--primer-control-gap);
+}
+
+.csv-preview th:first-child { white-space: nowrap; }
+.csv-preview [data-problem] { color: var(--primer-color-critical-base); }
+.csv-row-label { display: none; }
+
+@media (max-width: 540px) {
+  .csv-preview :is(table, tbody, tr) { display: block; }
+  .csv-preview thead { display: none; }
+  .csv-preview .csv-row-label { display: inline; }
+  .csv-preview th {
+    display: block;
+    background: var(--primer-color-background-subdued);
+  }
+  .csv-preview td {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: var(--primer-control-gap);
+    min-width: 0;
+  }
+  .csv-preview td::before {
+    content: attr(data-column);
+    color: var(--primer-color-text-subdued);
+  }
+}
+
+.pivot-scroll {
+  max-width: 100%;
+  overflow: auto;
+  margin-block: var(--primer-control-gap);
+  overscroll-behavior-inline: contain;
+}
+
+.pivot-scroll table { border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.pivot-scroll :is(th, td) {
+  padding: var(--primer-control-gap);
+  border-bottom: 1px solid var(--primer-color-border-subdued);
+  text-align: end;
+  min-width: 5rem;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.pivot-scroll tr th:first-child {
+  min-width: 7rem;
+  max-width: 10rem;
+  position: sticky;
+  left: 0;
+  background: var(--primer-color-background-subdued);
+  text-align: start;
+  z-index: 1;
+}
+.pivot-scroll tfoot, .pivot-scroll td:nth-child(2) { font-weight: var(--primer-font-weight-bold); }
+.pivot-scroll td button { padding-inline: 0; justify-content: end; font-size: inherit; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 3px; }

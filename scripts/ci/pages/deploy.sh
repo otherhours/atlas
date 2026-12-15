@@ -8,19 +8,19 @@ if [[ ${CI_PROJECT_ID:-} != 90213969 || ${CI_PROJECT_PATH:-} != otherhours/atlas
   exit 1
 fi
 missing=()
-for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN ATLAS_WORKSPACE_B64 CI_COMMIT_SHA; do
-  if [[ -z ${!name:-} ]]; then
-    missing+=("$name")
-  fi
+for key in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN WORKSPACE_B64 CI_COMMIT_SHA; do
+  if [[ -z ${!key:-} ]]; then missing+=("$key"); fi
 done
 if (( ${#missing[@]} )); then
-  printf 'Missing production input %s\n' "${missing[@]}" >&2
+  echo "Missing production CI/CD variables: ${missing[*]}" >&2
+  echo "Check protected variables scoped to production in GitLab. See docs/live-pages.md." >&2
   exit 1
 fi
+
 # Keep credentials out of the dependency installs and application build.
 token=$CLOUDFLARE_API_TOKEN
-workspace=$ATLAS_WORKSPACE_B64
-unset CLOUDFLARE_API_TOKEN ATLAS_WORKSPACE_B64
+workspace=$WORKSPACE_B64
+unset CLOUDFLARE_API_TOKEN WORKSPACE_B64
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 assert_current_head() {
@@ -36,7 +36,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 npm ci --ignore-scripts --no-audit --no-fund
 npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
-ATLAS_WORKSPACE_B64="$workspace" node scripts/ci/pages/workspace.mjs build "$scratch/site"
+WORKSPACE_B64="$workspace" node scripts/ci/pages/workspace.mjs build "$scratch/site" --weight-log
 test -s "$scratch/site/index.html"
 test -s "$scratch/site/_worker.js"
 assert_current_head

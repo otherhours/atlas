@@ -1,0 +1,101 @@
+{
+  "id": "home",
+  "title": "Client notebook",
+  "description": "Track studio proposals, contact history and upcoming conversations.",
+  "layout": "dashboard",
+  "dashboardFilter": {
+    "view": "proposals",
+    "category": "stage",
+    "date": "opened_on"
+  },
+  "blocks": [
+    {
+      "type": "metric",
+      "title": "Quoted value",
+      "calculation": "Sum",
+      "measure": "value_usd",
+      "unit": "USD",
+      "id": "chart-0",
+      "view": "proposals",
+      "date": "opened_on"
+    },
+    {
+      "type": "metric",
+      "title": "Average quote",
+      "calculation": "Average",
+      "measure": "value_usd",
+      "unit": "USD",
+      "id": "chart-1",
+      "view": "proposals",
+      "date": "opened_on"
+    },
+    {
+      "type": "metric",
+      "title": "Proposals",
+      "calculation": "Count",
+      "id": "chart-2",
+      "view": "proposals"
+    },
+    {
+      "type": "donut",
+      "title": "Quotes by stage",
+      "group": "stage",
+      "value": "value_usd",
+      "unit": "USD",
+      "id": "chart-3",
+      "view": "proposals"
+    },
+    {
+      "type": "bar",
+      "title": "Value by client",
+      "group": "client",
+      "value": "value_usd",
+      "unit": "USD",
+      "id": "chart-4",
+      "view": "proposals"
+    },
+    {
+      "type": "table",
+      "id": "proposals",
+      "title": "Proposals",
+      "view": "proposals",
+      "related": [
+        {
+          "view": "clients",
+          "title": "Clients",
+          "field": "client",
+          "target": "client"
+        },
+        {
+          "view": "contacts",
+          "title": "Contact history",
+          "field": "client",
+          "target": "client"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Proposals",
+          "fields": [
+            "title",
+            "client",
+            "opened_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "stage",
+            "value_usd",
+            "next_step"
+          ]
+        }
+      ],
+      "display": {
+        "layout": "board",
+        "lane": "stage",
+        "cardTitle": "title"
+      }
+    }
+  ]
+}

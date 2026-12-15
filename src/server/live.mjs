@@ -40,6 +40,26 @@ export function liveSettings(env) {
   return settings;
 }
 
+// Only inspect a token after Auth has validated this exact bearer via /user.
+// Enrollment alone is insufficient. The current session must have completed MFA.
+function requireAssurance(token, owner) {
+  let claims;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts.every(Boolean)) throw new Error();
+    const bytes = Uint8Array.from(atob(parts[1].replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+    claims = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw failure(401, 'Sign in again.');
+  }
+  if (claims?.sub !== owner || claims.role !== 'authenticated' || claims.is_anonymous === true) {
+    throw failure(401, 'Sign in again.');
+  }
+  if (claims.aal !== 'aal2') {
+    throw Object.assign(failure(403, 'Verify your authenticator code.'), {code: 'MFA_REQUIRED'});
+  }
+}
+
 function upstreamError(status, writing) {
   if (status === 401) return failure(401, 'Your session has expired. Sign in again.');
   if (status === 403) return failure(403, 'Supabase denied this operation. Check grants and row policies.');
@@ -144,20 +164,21 @@ export function createLiveAdapter(config, env, fetchImpl = fetch) {
         if (error.status === 403) throw failure(401, 'Your session has expired. Sign in again.');
         throw error;
       });
-      if (typeof data?.id !== 'string' || data.id.toLowerCase() !== owner) {
+      if (typeof data?.id !== 'string' || data.id.toLowerCase() !== owner || data.is_anonymous === true) {
         throw Object.assign(failure(403, 'This account does not own this workspace.'), { code: 'OWNER_REQUIRED' });
       }
+      requireAssurance(match[1], owner);
       return match[1];
     },
 
     async rows(view, page, token) {
+      const source = sources.get(view.source);
+      if (page?.upcoming) view = upcomingView(view, source);
       const { offset, limit } = normalizePage(view, page);
       const available = view.limit === undefined ? Infinity : Math.max(0, view.limit - offset);
       if (available === 0) return { rows: [], hasMore: false };
       const size = Math.min(limit, available);
-      const source = sources.get(view.source);
       const endpoint = new URL('/rest/v1/' + encodeURIComponent(source.relation), url);
-      if (page?.upcoming) view = upcomingView(view, source);
       const params = endpoint.searchParams;
       params.set('select', view.select.map(column).join(','));
       params.set('order', orderedFields(view, source).map(({ field, direction }) => column(field) + '.' + direction + '.nullslast').join(','));

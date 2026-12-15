@@ -1,0 +1,118 @@
+{
+  "id": "tables",
+  "title": "All tables",
+  "layout": "database",
+  "blocks": [
+    {
+      "type": "table",
+      "id": "projects",
+      "title": "Project briefs",
+      "view": "projects",
+      "related": [
+        {
+          "view": "tasks",
+          "title": "Project board",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "decisions",
+          "title": "Decision history",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Project briefs",
+          "fields": [
+            "project",
+            "lead",
+            "partner"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "deadline"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "tasks",
+      "title": "Project board",
+      "view": "tasks",
+      "related": [
+        {
+          "view": "projects",
+          "title": "Project briefs",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "decisions",
+          "title": "Decision history",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Project board",
+          "fields": [
+            "task",
+            "project",
+            "started_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "due_on",
+            "owner",
+            "status",
+            "hours"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "decisions",
+      "title": "Decision history",
+      "view": "decisions",
+      "related": [
+        {
+          "view": "projects",
+          "title": "Project briefs",
+          "field": "project",
+          "target": "project"
+        },
+        {
+          "view": "tasks",
+          "title": "Project board",
+          "field": "project",
+          "target": "project"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Decision history",
+          "fields": [
+            "title",
+            "project",
+            "noted_on"
+          ]
+        },
+        {
+          "title": "Details",
+          "fields": [
+            "detail"
+          ]
+        }
+      ]
+    }
+  ]
+}

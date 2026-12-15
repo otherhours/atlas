@@ -1,0 +1,824 @@
+{
+  "routines": [
+    {
+      "id": "5a988cd6-354a-4f62-88ef-93bec07e1c23",
+      "habit": "Sketchbook",
+      "cue": "After coffee",
+      "target_minutes": 10,
+      "setting": "Desk"
+    },
+    {
+      "id": "a67a16cf-0408-4c3b-8fa2-8d1ad7fa38aa",
+      "habit": "Evening walk",
+      "cue": "After dinner",
+      "target_minutes": 25,
+      "setting": "Park"
+    },
+    {
+      "id": "ea6ccd7c-d12f-4488-83c1-116c0256ee34",
+      "habit": "Language practice",
+      "cue": "Before lunch",
+      "target_minutes": 15,
+      "setting": "Train"
+    },
+    {
+      "id": "172d6770-b553-4743-8fb3-dc98aa3fd40e",
+      "habit": "Piano",
+      "cue": "After work",
+      "target_minutes": 20,
+      "setting": "Home"
+    }
+  ],
+  "checkins": [
+    {
+      "id": "716a07fd-347b-496d-84d3-b058dda36bd9",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-12",
+      "minutes": 6,
+      "period": "Evening",
+      "revision": "9804e823-ba17-44e6-8ee0-b0cc7f5dbb6f"
+    },
+    {
+      "id": "3ead287c-2d46-476a-8c8b-dc8d48112be4",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-12",
+      "minutes": 23,
+      "period": "Afternoon",
+      "revision": "0e3de81b-b6cf-49fd-8cba-19a6bf03f7ba"
+    },
+    {
+      "id": "2f6c00cf-10e7-4792-8594-ef68af6fbdba",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-13",
+      "minutes": 14,
+      "period": "Lunch",
+      "revision": "289db1c5-c240-4626-8b35-b4ee518d8779"
+    },
+    {
+      "id": "1ae8715a-c7a6-40d7-8508-f15c44dca9eb",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-11-14",
+      "minutes": 31,
+      "period": "Evening",
+      "revision": "7727fd8e-890f-4caf-8aaa-90e583bdcead"
+    },
+    {
+      "id": "a922f9d3-b5aa-4a29-853d-c409af42dd20",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-15",
+      "minutes": 12,
+      "period": "Morning",
+      "revision": "b418528f-edc1-43cf-89eb-a785e39017e4"
+    },
+    {
+      "id": "093ef342-7626-4e25-87f4-74bc1c04b7e9",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-15",
+      "minutes": 18,
+      "period": "Morning",
+      "revision": "203f1ded-7da1-48a3-8ccc-8780e84a94bc"
+    },
+    {
+      "id": "d42d6d0d-d868-4e13-8699-9a2e0e7ff7cf",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-16",
+      "minutes": 20,
+      "period": "Lunch",
+      "revision": "bdc92d88-8fcc-4ba8-817d-bd4dce04667a"
+    },
+    {
+      "id": "80db460d-40cd-4f05-8c49-74bcba9eba51",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-17",
+      "minutes": 16,
+      "period": "Lunch",
+      "revision": "07628c4d-4c96-4928-89aa-fb6c4a0f21b3"
+    },
+    {
+      "id": "0f92da0d-afdf-4a4e-8fa4-f2959bd8832a",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-11-18",
+      "minutes": 22,
+      "period": "Evening",
+      "revision": "96d15864-8a16-4106-8d2d-8fccdecd48ea"
+    },
+    {
+      "id": "2c37891b-cfbb-4279-8895-7e23363f35c8",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-19",
+      "minutes": 14,
+      "period": "Morning",
+      "revision": "02a438e0-7d07-4e66-88f2-f9334f483bf1"
+    },
+    {
+      "id": "b80ae54a-16ac-4bed-8a09-6290c8e6e911",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-19",
+      "minutes": 20,
+      "period": "Morning",
+      "revision": "c685abb2-dc37-4a86-8954-428fcb1ed666"
+    },
+    {
+      "id": "abb4e84f-5cff-4c18-89e9-3fa33c4ba50c",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-20",
+      "minutes": 11,
+      "period": "Lunch",
+      "revision": "213d5dd4-157d-4722-8d4d-58309ff3286b"
+    },
+    {
+      "id": "a1d60e13-e4cc-4c3f-8dd9-f1e20bf58d02",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-11-21",
+      "minutes": 28,
+      "period": "Evening",
+      "revision": "70c58a3c-f897-4f65-8d2c-ca80828713b3"
+    },
+    {
+      "id": "4a11d604-b7cc-4975-8347-c01a6b0b6e40",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-22",
+      "minutes": 9,
+      "period": "Morning",
+      "revision": "132a1c88-8a67-4506-8634-b4726cfb7ba1"
+    },
+    {
+      "id": "57928841-2770-4d5a-8978-5ae49461696e",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-22",
+      "minutes": 16,
+      "period": "Morning",
+      "revision": "46df00b1-bd7d-4b10-80f4-3a9e183f992d"
+    },
+    {
+      "id": "0fa49b24-d051-4518-8523-e77b6e4a7b91",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-23",
+      "minutes": 22,
+      "period": "Morning",
+      "revision": "ab94c509-b33e-4dd5-89e3-7d4025de8074"
+    },
+    {
+      "id": "9a727b45-386c-4e53-87b2-d4325202707b",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-24",
+      "minutes": 13,
+      "period": "Lunch",
+      "revision": "3cdfec37-a319-496d-8cbd-1868347c2061"
+    },
+    {
+      "id": "381d69cb-0dda-4e06-8b34-fb073b3f809d",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-11-25",
+      "minutes": 30,
+      "period": "Evening",
+      "revision": "d48714f8-58ca-483d-827d-cebcd9777d86"
+    },
+    {
+      "id": "f3a55131-682d-457c-8e27-563bcfc20d99",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-26",
+      "minutes": 11,
+      "period": "Morning",
+      "revision": "c6aa836b-2478-4185-82e2-d1e089d4bed0"
+    },
+    {
+      "id": "c98edc7c-7d47-4428-8516-fa85605adc0d",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-26",
+      "minutes": 17,
+      "period": "Afternoon",
+      "revision": "42333b44-08b2-4373-8072-5ea618a711bb"
+    },
+    {
+      "id": "218300fd-e533-4311-823b-5c37574e1a5d",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-27",
+      "minutes": 19,
+      "period": "Afternoon",
+      "revision": "69be57e5-a835-4c56-8082-b1c13a2fffd9"
+    },
+    {
+      "id": "ea27d9bc-aa32-41fa-88ac-a30e6fe5368a",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-11-28",
+      "minutes": 15,
+      "period": "Lunch",
+      "revision": "e28b87db-924c-4936-834b-52e40f3cca48"
+    },
+    {
+      "id": "355311f4-7a10-49c5-8d89-70ccac5b7fc7",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-11-29",
+      "minutes": 21,
+      "period": "Evening",
+      "revision": "7f4553a5-64d6-432b-88fc-4bfaee5a2b94"
+    },
+    {
+      "id": "436fea86-fee3-40b6-87ee-15ce35f9b8e4",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-11-29",
+      "minutes": 13,
+      "period": "Morning",
+      "revision": "ff5ad2f4-3b0b-4ee3-84cd-1ecc08d23c3d"
+    },
+    {
+      "id": "5855aaf6-3b2b-494b-8252-fe3e20682a8f",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-11-30",
+      "minutes": 19,
+      "period": "Afternoon",
+      "revision": "e7dde184-8f1e-4bf6-8d8a-6d4e256b9af0"
+    },
+    {
+      "id": "6d007983-5cc2-4f88-8c3f-f4f3d93b8186",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-01",
+      "minutes": 21,
+      "period": "Afternoon",
+      "revision": "d4a0924a-ca26-4322-8c7e-3bc3be12fd2e"
+    },
+    {
+      "id": "4b620234-ef0c-4825-8bfb-2f5747a784e2",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-02",
+      "minutes": 27,
+      "period": "Evening",
+      "revision": "d3c9f2a1-3f09-4be9-8868-b77951d5209c"
+    },
+    {
+      "id": "620f0d82-28b6-4560-86f0-f1d4f42fc41c",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-03",
+      "minutes": 8,
+      "period": "Morning",
+      "revision": "418b3b6b-2f85-4564-8f5b-f0ba26ea517c"
+    },
+    {
+      "id": "a45e76fc-10b8-40d5-8c66-2813ce398b4d",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-03",
+      "minutes": 15,
+      "period": "Morning",
+      "revision": "a483191b-adc6-4e47-8db0-ea2271483c1d"
+    },
+    {
+      "id": "afbc72fb-97f9-430f-85a8-d88265dfbde0",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-04",
+      "minutes": 21,
+      "period": "Afternoon",
+      "revision": "ebecedf9-5936-462b-815a-e3b704f7e34a"
+    },
+    {
+      "id": "efc512da-0d39-4913-8b9c-9875c5fa2359",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-05",
+      "minutes": 12,
+      "period": "Afternoon",
+      "revision": "48e61ece-e94c-4534-8416-38d8ad64302a"
+    },
+    {
+      "id": "8d51a12f-7dff-4e8d-8613-fb793ab0a28f",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-06",
+      "minutes": 29,
+      "period": "Evening",
+      "revision": "e8dadfcd-c63d-459f-8d5e-7a52aaca56df"
+    },
+    {
+      "id": "73ad33db-6b8a-404e-8446-a67e2df08333",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-06",
+      "minutes": 10,
+      "period": "Morning",
+      "revision": "263f8143-2ed4-47c1-864e-3cbee86b1c3b"
+    },
+    {
+      "id": "d1bbd2f9-4a6f-4fa3-8249-1d4a409195b2",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-07",
+      "minutes": 16,
+      "period": "Afternoon",
+      "revision": "26f75820-30e0-47f8-81a0-4ac7ea2b13d7"
+    },
+    {
+      "id": "37242398-480d-4980-87df-64cac4a747c8",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-08",
+      "minutes": 18,
+      "period": "Lunch",
+      "revision": "696e9932-a397-4ae3-8eab-d42cb0283e27"
+    },
+    {
+      "id": "af366aeb-43ee-44e7-8bb1-2b3b76c6d771",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-09",
+      "minutes": 14,
+      "period": "Afternoon",
+      "revision": "650fa79b-28d1-45da-86e5-6d9028c3d692"
+    },
+    {
+      "id": "afdd749d-8ef1-459c-8e81-503a390b9681",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-10",
+      "minutes": 31,
+      "period": "Evening",
+      "revision": "f32ef0c1-3dcc-430c-876e-3a3e6adf4d49"
+    },
+    {
+      "id": "ddfcc180-785d-4986-8990-a7ef9f08db62",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-10",
+      "minutes": 12,
+      "period": "Morning",
+      "revision": "a894e786-f94c-4249-8877-b57f41831df2"
+    },
+    {
+      "id": "949edf48-f772-43a3-872d-f0c21e2cb832",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-11",
+      "minutes": 18,
+      "period": "Afternoon",
+      "revision": "3d53e4f3-fe34-4959-8676-f80b896d615c"
+    },
+    {
+      "id": "1b58932f-8715-427f-8032-887da3f9ed01",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-12",
+      "minutes": 20,
+      "period": "Lunch",
+      "revision": "12af969f-6ecd-43e2-8455-1f540a049d1c"
+    },
+    {
+      "id": "92ec337d-28f0-4da4-8b1e-89010c3f5d3e",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-13",
+      "minutes": 26,
+      "period": "Lunch",
+      "revision": "04975232-45a6-4a32-8965-63f5e69d9f05"
+    },
+    {
+      "id": "7286bf1f-e727-41d5-83fa-950773423dbc",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-13",
+      "minutes": 7,
+      "period": "Morning",
+      "revision": "8f7183f3-1290-4f6b-886a-d96b9ee6ca1c"
+    },
+    {
+      "id": "f105c53e-6866-4631-8ce2-f9607c72bec5",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-14",
+      "minutes": 14,
+      "period": "Morning",
+      "revision": "2e4375b7-360f-47e7-8535-92282310db7c"
+    },
+    {
+      "id": "481c902d-6734-413b-87b6-6533ec3a9834",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-15",
+      "minutes": 20,
+      "period": "Afternoon",
+      "revision": "b2b85471-51d4-462e-8254-9614ccf9d6ed"
+    },
+    {
+      "id": "e5b67531-4dd1-4a8c-8227-e45f9a68af29",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-16",
+      "minutes": 11,
+      "period": "Lunch",
+      "revision": "7647c7cb-938b-4f38-8aeb-61f1d678b4ed"
+    },
+    {
+      "id": "cc9ebcf9-3a44-439e-8b1a-79775da62749",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-17",
+      "minutes": 28,
+      "period": "Lunch",
+      "revision": "6c83a486-b1d3-4cb1-813c-6cfa200d972e"
+    },
+    {
+      "id": "3d24d510-ffda-4be8-8b59-96a115c27e6e",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-17",
+      "minutes": 9,
+      "period": "Morning",
+      "revision": "b1b2385f-772e-4809-8f8d-bd970b0dedae"
+    },
+    {
+      "id": "04c9fd75-c197-413d-86b4-80dcac538ee3",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-18",
+      "minutes": 26,
+      "period": "Afternoon",
+      "revision": "d2ec90b0-3b03-406d-8146-09e478fc14ae"
+    },
+    {
+      "id": "cbbe3bc7-18b2-4e4f-808b-9085994a307b",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-19",
+      "minutes": 17,
+      "period": "Lunch",
+      "revision": "e776b76c-c87d-491a-878b-85db7d0f7271"
+    },
+    {
+      "id": "515ff447-3f7e-4bbd-8541-6b2562e993f8",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-20",
+      "minutes": 13,
+      "period": "Lunch",
+      "revision": "9da5744f-9505-4138-83bc-6513258f8650"
+    },
+    {
+      "id": "a97d64f0-c0c9-4b51-8783-de41266ffb83",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-21",
+      "minutes": 30,
+      "period": "Lunch",
+      "revision": "c76c0df9-da14-4248-844e-b79b27dae353"
+    },
+    {
+      "id": "36cdd0c8-2fb0-482c-8db1-82c7bb9ab750",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-21",
+      "minutes": 11,
+      "period": "Morning",
+      "revision": "97696008-77fa-41a7-8a4c-cb74b1d05d5e"
+    },
+    {
+      "id": "d1eef578-d405-435a-8a7d-8f5bca5492dc",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-22",
+      "minutes": 17,
+      "period": "Afternoon",
+      "revision": "400d74a3-3e4c-492e-8aed-23f05dfd514e"
+    },
+    {
+      "id": "a1fa4712-4a47-4ea6-8915-329cd65c7379",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-23",
+      "minutes": 19,
+      "period": "Lunch",
+      "revision": "269090a1-3d2e-4295-8246-d93742dc5c37"
+    },
+    {
+      "id": "e6f7ae39-2a5f-4945-8313-0b9a5fc280e5",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-24",
+      "minutes": 25,
+      "period": "Evening",
+      "revision": "9f186ebf-8ba3-411d-8c23-117614529ae8"
+    },
+    {
+      "id": "88ac8749-45d9-4fc5-8bef-e42944dde10d",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-24",
+      "minutes": 6,
+      "period": "Evening",
+      "revision": "152b2e53-0ed1-421c-8545-1e06d1feaa4e"
+    },
+    {
+      "id": "20d54073-1327-4801-8b22-6d51745812b7",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-25",
+      "minutes": 13,
+      "period": "Morning",
+      "revision": "e235c872-6890-43d3-8df4-e4af96d71464"
+    },
+    {
+      "id": "fd93942f-367e-42fc-80fc-2fe1b3dfb52d",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-26",
+      "minutes": 19,
+      "period": "Afternoon",
+      "revision": "b40bcce0-068d-40f8-8fe8-e75853632b66"
+    },
+    {
+      "id": "85a950a1-271b-44b9-8575-1a671e7dda7e",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-27",
+      "minutes": 21,
+      "period": "Lunch",
+      "revision": "27fe5237-1959-46b3-8e06-695523fa0e24"
+    },
+    {
+      "id": "5fc3f69e-c0cc-4d1e-8ef9-d185aa1bc5b2",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-28",
+      "minutes": 27,
+      "period": "Evening",
+      "revision": "c295412d-cea1-419c-83ab-55ee4fa7338f"
+    },
+    {
+      "id": "c99f0efe-8a62-47c0-8a38-75b651456894",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2025-12-28",
+      "minutes": 8,
+      "period": "Evening",
+      "revision": "b571a530-fca4-4131-8265-aa2a36c7521c"
+    },
+    {
+      "id": "a7b4b1f1-079b-44fd-844c-1005924f8ffb",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2025-12-29",
+      "minutes": 25,
+      "period": "Afternoon",
+      "revision": "425d9919-518d-458d-8945-ab38b1f22706"
+    },
+    {
+      "id": "11575169-5dd5-4543-83da-5f858ba0419f",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-30",
+      "minutes": 16,
+      "period": "Lunch",
+      "revision": "cc491511-8412-4176-8631-95acfcb779ca"
+    },
+    {
+      "id": "060249c6-d943-47bc-85f3-dbc30efbe7c4",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2025-12-31",
+      "minutes": 12,
+      "period": "Lunch",
+      "revision": "59ffe76a-27e4-4bc8-894c-a738a4335bdb"
+    },
+    {
+      "id": "0df8efcc-dabe-48e9-8c67-e1855c1ce0b8",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2025-12-31",
+      "minutes": 29,
+      "period": "Evening",
+      "revision": "bd468ca9-4ebc-4049-83c1-616da994afa6"
+    },
+    {
+      "id": "f1fafbe3-f05c-4c7a-8a83-0c0a33b55b40",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-01",
+      "minutes": 10,
+      "period": "Evening",
+      "revision": "01ae9179-2fab-47a6-8aa8-2e06de40b1a2"
+    },
+    {
+      "id": "bb782ac0-b9fc-40a5-86f7-a3290a28107b",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2026-01-02",
+      "minutes": 16,
+      "period": "Afternoon",
+      "revision": "f80f245c-6610-4c82-8835-d81e3376309d"
+    },
+    {
+      "id": "17cf26d5-bfe3-4459-813c-772571f3b6dd",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2026-01-03",
+      "minutes": 18,
+      "period": "Lunch",
+      "revision": "fe652787-f9de-4a49-8ad4-eaaaa67ce85f"
+    },
+    {
+      "id": "271ed1d2-33a7-4152-8f0c-b4367e95e59a",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2026-01-04",
+      "minutes": 24,
+      "period": "Evening",
+      "revision": "f786979d-928e-4bab-8f09-66fd5b1d89a4"
+    },
+    {
+      "id": "6069a218-fab1-4221-8dad-6a34524a11d4",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-04",
+      "minutes": 16,
+      "period": "Morning",
+      "revision": "9ee58112-a4b3-409b-8654-a504aa64f43c"
+    },
+    {
+      "id": "5c000240-e089-44b1-8839-6c11e03fe644",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-05",
+      "minutes": 12,
+      "period": "Evening",
+      "revision": "a422a937-5764-4f79-8505-4946cdcca196"
+    },
+    {
+      "id": "1e1a4feb-c71f-4c57-8daa-45d57ddb154c",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2026-01-06",
+      "minutes": 18,
+      "period": "Afternoon",
+      "revision": "ad686666-3fc7-41dd-8e40-fecfab3e7983"
+    },
+    {
+      "id": "b2464752-3855-4990-85b6-d1077b218d60",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2026-01-07",
+      "minutes": 20,
+      "period": "Lunch",
+      "revision": "3ff1268f-8caf-468a-84ba-3c6a76205bd5"
+    },
+    {
+      "id": "8d672ddc-6a5d-4e79-8779-bbe7bc9bb670",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2026-01-07",
+      "minutes": 26,
+      "period": "Evening",
+      "revision": "e7847917-1cae-4d7f-8c13-7bdcd2e0750f"
+    },
+    {
+      "id": "4c5b7f6f-a813-46f4-8e1f-856d2dce3b20",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-08",
+      "minutes": 7,
+      "period": "Morning",
+      "revision": "288f28eb-1d1f-4fd2-8a67-ae3bd3a54048"
+    },
+    {
+      "id": "88e2f526-84bd-4fbf-8be6-e343d02c5edb",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2026-01-09",
+      "minutes": 24,
+      "period": "Morning",
+      "revision": "d48eafb4-32be-44dc-8733-5ec64fa53af5"
+    },
+    {
+      "id": "41d3e7e9-e0db-4c0f-8e03-cfb87233144b",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2026-01-10",
+      "minutes": 15,
+      "period": "Lunch",
+      "revision": "db123d3c-0bce-4c25-8ac2-e2786125c708"
+    },
+    {
+      "id": "cd58d348-0069-44e3-89a0-a356d00f2ad1",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2026-01-11",
+      "minutes": 11,
+      "period": "Lunch",
+      "revision": "69ab5a9d-26ba-4347-83df-175c62a0da02"
+    },
+    {
+      "id": "14de2352-8ee1-4a00-8add-10bb0d123665",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2026-01-11",
+      "minutes": 28,
+      "period": "Evening",
+      "revision": "45fa8cb0-2ea1-4466-8a5a-f41439517138"
+    },
+    {
+      "id": "4171dfb5-6c6c-4d18-8ab4-24ecb52813aa",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-12",
+      "minutes": 9,
+      "period": "Morning",
+      "revision": "0c59bafe-c43a-43ab-8644-6fd13de89476"
+    },
+    {
+      "id": "6863701f-627f-4cc9-82ef-e0d89bfcbe1f",
+      "activity": "Scale practice",
+      "habit": "Piano",
+      "completed_on": "2026-01-13",
+      "minutes": 26,
+      "period": "Morning",
+      "revision": "4a94ddd6-e79b-4fee-819e-f924de15660b"
+    },
+    {
+      "id": "d50f5e9e-8990-4938-8258-2238e732f448",
+      "activity": "Vocabulary review",
+      "habit": "Language practice",
+      "completed_on": "2026-01-14",
+      "minutes": 17,
+      "period": "Lunch",
+      "revision": "a9fc9b6d-c958-44b1-89f4-089148b86bda"
+    },
+    {
+      "id": "72875af5-eca4-419e-887c-b60af29e0df7",
+      "activity": "Canal loop",
+      "habit": "Evening walk",
+      "completed_on": "2026-01-14",
+      "minutes": 23,
+      "period": "Evening",
+      "revision": "b0523291-dc76-4f29-8b42-96c52ac86d2a"
+    },
+    {
+      "id": "0d908029-5cd0-4deb-8eac-4e8116616201",
+      "activity": "Contour drawing",
+      "habit": "Sketchbook",
+      "completed_on": "2026-01-15",
+      "minutes": 15,
+      "period": "Morning",
+      "revision": "70566d59-a3cc-4dcb-8f37-f4ee5079cd8c"
+    }
+  ],
+  "notes": [
+    {
+      "id": "bceb22f3-e0a3-484c-8448-634567625311",
+      "title": "Leave the book open",
+      "habit": "Sketchbook",
+      "noted_on": "2026-01-15",
+      "detail": "Keeping a pencil nearby makes starting easy.",
+      "revision": "ec59b7e9-8477-446e-80b9-142762afe907"
+    },
+    {
+      "id": "59d3dfe4-9ac8-4ab7-80b2-153a42453bab",
+      "title": "Longer loop",
+      "habit": "Evening walk",
+      "noted_on": "2026-01-08",
+      "detail": "Found a quieter path along the canal.",
+      "revision": "fd21aea1-0836-4466-890c-823863fb88c4"
+    },
+    {
+      "id": "275b3d0a-9049-44f1-81d7-0a03e98578d6",
+      "title": "Review old words",
+      "habit": "Language practice",
+      "noted_on": "2026-01-01",
+      "detail": "Short reviews work well on the train.",
+      "revision": "dd489446-054c-426f-806d-33f5907556d1"
+    },
+    {
+      "id": "5910ac13-9e26-48e5-8cbe-13f6c14266cb",
+      "title": "Slow the tempo",
+      "habit": "Piano",
+      "noted_on": "2025-12-25",
+      "detail": "Separate hands first, then combine them.",
+      "revision": "67b9ddc2-e247-44d8-8c39-aa77627960e0"
+    }
+  ]
+}

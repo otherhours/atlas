@@ -67,7 +67,10 @@ test('CI only queries configured project IDs and projects whitelisted fields',as
 });
 
 test('CI refuses redirects/embedded credentials or unrecognized group paths before fetching', async () => {
-  for (const options of [{ATLAS_CI_PROJECT_IDS:'../../users'}, {ATLAS_CI_ORIGIN:'https://user:password@example.invalid'}]) {
+  const embedded = new URL('https://example.invalid');
+  embedded.username = 'fixture';
+  embedded.password = 'fixture';
+  for (const options of [{ATLAS_CI_PROJECT_IDS:'../../users'}, {ATLAS_CI_ORIGIN:embedded.href}]) {
     const modules = createModules({ATLAS_MODE:'supabase',ATLAS_GITLAB_CI:'1',ATLAS_CI_ACCESS_TOKEN:'fiction',ATLAS_CI_PROJECT_IDS:'101',...options}, () => assert.fail());
     await assert.rejects(modules.read('ci-cd'),{status:503});
   }

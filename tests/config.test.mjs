@@ -44,10 +44,78 @@ for (const [name, mutate, file, expected] of [
   ['timestamp for date-only bound', c => { c.views[0].filters = [{ field: 'measured_on', op: 'range', from: '2026-02-01T00:00:00Z', until: '2026-04-01' }]; }, 'atlas.json', /valid date/],
   ['reversed date bounds', c => { c.views[0].filters = [{ field: 'measured_on', op: 'range', from: '2026-02-01', until: '2026-01-01' }]; }, 'atlas.json', /later than from/],
   ['equivalent instants as range bounds', c => { c.views.find(v => v.id === 'work-today').filters = [{ field: 'due_at', op: 'range', from: '2026-02-01T00:00:00.000012Z', until: '2026-01-31T19:00:00.000012-05:00' }]; }, 'atlas.json', /later than from/],
+  ['latest metric without date', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Latest', view: 'weight-series', calculation: 'Latest', measure: 'weight_kg' };
+  }, 'pages/weight.json', /missing date/],
+  ['nonpositive progress target', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Count', view: 'weight-series', calculation: 'Count', target: 0 };
+  }, 'pages/weight.json', /positive number/],
+  ['metric with invalid measure', p => {
+    p.blocks[0] = { type: 'metric', id: 'm', title: 'Sum', view: 'weight-series', calculation: 'Sum', measure: 'measured_on' };
+  }, 'pages/weight.json', /selected number/],
+  ['date on scatter axis', p => { p.blocks[0].type = 'scatter'; }, 'pages/weight.json', /number/],
+  ['number on area time axis', p => {
+    Object.assign(p.blocks[0], { type: 'area', x: 'weight_kg' });
+  }, 'pages/weight.json', /date, timestamp/],
+  ...['bar', 'donut'].map(type => [type + ' without category', p => {
+    p.blocks[0] = { type, id: 'grouped', title: 'Weights', view: 'weight-series', group: 'measured_on', value: 'weight_kg' };
+  }, 'pages/weight.json', /text category/]),
+  ['dashboard filter outside dashboard layout', p => {
+    p.dashboardFilter = { view: 'weight-series', date: 'measured_on' };
+  }, 'pages/weight.json', /requires dashboard layout/],
+  ['dashboard filter on unselected field', p => {
+    p.layout = 'dashboard';
+    p.dashboardFilter = { view: 'weight-series', category: 'secret' };
+  }, 'pages/weight.json', /selected text field/],
+  ['empty Markdown', p => {
+    p.blocks[0] = { type: 'markdown', id: 'brief', title: 'Brief', text: '  ' };
+  }, 'pages/weight.json', /nonempty/],
+  ['activity headline must be text', p => {
+    p.blocks[0] = { type: 'activity', id: 'feed', title: 'Feed', view: 'weight-series', date: 'measured_on', headline: 'weight_kg' };
+  }, 'pages/weight.json', /selected text/],
   ['wrong axis type', p => { p.blocks[0].y = p.blocks[0].x; }, 'pages/weight.json', /number/],
   ['form writes disallowed field', p => { p.blocks[1].fields = ['id']; }, 'pages/weight.json', /read-only/],
   ['non-table in database layout', p => { p.layout='database'; }, 'pages/weight.json', /requires table blocks/],
   ['non-form in capture layout', p => { p.layout='capture'; }, 'pages/weight.json', /requires form blocks/],
+  ['unselected detail field', p => {
+    p.blocks[2].sections = [{ title: 'Extra', fields: ['id'] }];
+  }, 'pages/weight.json', /unknown field/],
+  ['duplicate detail fields', p => {
+    p.blocks[2].sections = ['A', 'B'].map(title => ({ title, fields: ['weight_kg'] }));
+  }, 'pages/weight.json', /unique/],
+  ['missing related view', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'missing', target: 'id' }];
+  }, 'pages/weight.json', /unknown view/],
+  ['unselected related field', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'id' }];
+  }, 'pages/weight.json', /must be selected/],
+  ['incompatible related keys', p => {
+    p.blocks[2].related = [{ title: 'More', field: 'weight_kg', view: 'weight-series', target: 'measured_on' }];
+  }, 'pages/weight.json', /types must match/],
+  ['pivot without row field', p => {
+    p.blocks[2].summary = { calculation: 'Count', across: 'measured_on' };
+  }, 'pages/weight.json', /distinct/],
+  ['pivot using an unselected field', p => {
+    p.blocks[2].summary = { calculation: 'Count', group: 'measured_on', across: 'id' };
+  }, 'pages/weight.json', /nontechnical/],
+  ['summary on a date measure', p => {
+    p.blocks[2].summary = { calculation: 'Average', measure: 'measured_on' };
+  }, 'pages/weight.json', /numeric measure/],
+  ['calendar without a date', p => {
+    p.blocks[2].display = { layout: 'calendar' };
+  }, 'pages/weight.json', /missing start/],
+  ['heatmap with a numeric date', p => {
+    p.blocks[2].display = { layout: 'heatmap', start: 'weight_kg' };
+  }, 'pages/weight.json', /date or timestamp/],
+  ['timeline with identical bounds', p => {
+    p.blocks[2].display = { layout: 'timeline', start: 'measured_on', end: 'measured_on' };
+  }, 'pages/weight.json', /unique/],
+  ['board without a lane', p => {
+    p.blocks[2].display = { layout: 'board' };
+  }, 'pages/weight.json', /missing lane/],
+  ['unselected gallery title', p => {
+    p.blocks[2].display = { layout: 'gallery', cardTitle: 'missing' };
+  }, 'pages/weight.json', /nontechnical/],
   ['unknown block kind', p => { p.blocks[0].type = 'html'; }, 'pages/weight.json', /type/],
 ]) {
   test('config rejects ' + name, async t => {

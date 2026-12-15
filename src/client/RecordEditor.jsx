@@ -1,3 +1,5 @@
+import { editableFields, needsReview, sameRecord, writeRecord } from './mutations.js';
+import { useCellAnchor } from './useCellAnchor.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
@@ -23,6 +25,7 @@ function requestValue(value, type) {
 }
 export default function RecordEditor({
   operation,
+  cell,
   initial,
   source,
   view,
@@ -33,30 +36,29 @@ export default function RecordEditor({
   timeZone,
 }) {
   const deleting = operation === 'delete';
-  const fields = source.writable.filter(
-    (name) =>
-      view.select.includes(name) &&
-      !source.identity.includes(name) &&
-      name !== source.versionField,
-  );
+  const fields = editableFields(source, view).filter(name => !cell || cell.name === name);
   const [original, setOriginal] = useState(initial);
-  const [dirty, setDirty] = useState({});
+  const [dirty, setDirty] = useState(() =>
+    cell?.suggestion !== undefined ? { [cell.name]: cell.suggestion } : {});
   const [state, setState] = useState({});
   const [review, setReview] = useState(false);
   const node = useRef(null);
   const titleId = useId();
-  const dialogTitle = deleting ? 'Delete record' : 'Edit record';
-  const identity = Object.fromEntries(
-    source.identity.map((key) => [key, initial[key]]),
-  );
+  const dialogTitle = cell ? 'Edit ' + fieldLabel(cell.name) : deleting ? 'Delete record' : 'Edit record';
+  useCellAnchor(node, cell?.anchor);
   useEffect(() => {
     const dialog = node.current;
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
+    if (cell) {
+      const input = dialog.querySelector('input, textarea');
+      input.focus({ preventScroll: true });
+      if (input.type === 'text') input.select();
+    }
     return () => {
       if (typeof dialog.close === 'function') dialog.close();
     };
-  }, []);
+  }, [cell]);
   function change(name, value) {
     setDirty((previous) => {
       const next = { ...previous };
@@ -72,37 +74,28 @@ export default function RecordEditor({
       return;
     setState({ busy: true });
     try {
-      const body = { identity, version: original[source.versionField] };
-      if (!deleting)
-        body.changes = Object.fromEntries(
-          Object.entries(dirty).map(([name, value]) => [
-            name,
-            requestValue(value, source.fields[name]),
-          ]),
-        );
-      await api('/api/sources/' + encodeURIComponent(source.id) + '/rows', {
-        method: deleting ? 'DELETE' : 'PATCH',
-        body: JSON.stringify(body),
-      });
+      const changes = deleting ? undefined : Object.fromEntries(
+        Object.entries(dirty).map(([name, value]) => [
+          name, requestValue(value, source.fields[name]),
+        ]),
+      );
+      await writeRecord(source, original, changes);
       onSaved(deleting);
     } catch (error) {
       // A transport failure may follow a committed write. Read before offering another attempt.
-      const stale = [404, 409, 412, 500, 502, 503, 504].includes(error.status);
+      const stale = needsReview(error);
       setState({ error: error.message, stale });
     }
   }
   async function refresh() {
     setState({ busy: true, stale: true });
     try {
-      const params = new URLSearchParams({
-        limit: String(limit),
-        offset: String(offset),
-      });
       const result = await api(
-        '/api/views/' + encodeURIComponent(view.id) + '/rows?' + params,
+        '/api/views/' + encodeURIComponent(view.id) + '/rows',
+        { page: { offset, limit } },
       );
       const latest = result.rows.find((row) =>
-        source.identity.every((key) => row[key] === identity[key]),
+        sameRecord(source, row, initial),
       );
       if (!latest) {
         setState({
@@ -112,8 +105,6 @@ export default function RecordEditor({
         });
         return;
       }
-      if (latest[source.versionField] == null)
-        throw new Error('The current record is missing its version.');
       setOriginal(latest);
       setReview(true);
       setState({});
@@ -132,14 +123,14 @@ export default function RecordEditor({
   return (
     <dialog
       ref={node}
-      className="primer-dialog record-dialog"
+      className={'primer-dialog record-dialog' + (cell ? ' cell-editor' : '')}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         if (!state.busy) onClose();
       }}
     >
-      <h2 id={titleId}>{dialogTitle}</h2>
+      <h2 className={cell ? 'atlas-a11y' : undefined} id={titleId}>{dialogTitle}</h2>
       <form onSubmit={write} className="entry-form">
         {deleting ? (
           <>
@@ -172,7 +163,8 @@ export default function RecordEditor({
             const value = Object.hasOwn(dirty, name)
               ? dirty[name]
               : controlValue(original[name], type);
-            const Control = type === 'boolean' ? 'input' : Input;
+            const multiline = type === 'text' && /[\r\n]/.test(original[name] ?? '');
+            const Control = multiline ? 'textarea' : type === 'boolean' ? 'input' : Input;
             const inputId = titleId + '-' + name;
             return (
               <div
@@ -185,10 +177,12 @@ export default function RecordEditor({
                 <label htmlFor={inputId}>
                   {fieldLabel(name)}
                   {type === 'timestamp' && ' (your local time)'}
+                  {cell && <span aria-hidden="true" className="cell-context">{cell.title}</span>}
                 </label>
                 <Control
                   id={inputId}
-                  type={inputType}
+                  className={multiline ? 'primer-input' : undefined}
+                  type={multiline ? undefined : inputType}
                   name={name}
                   disabled={state.busy}
                   step={
@@ -246,7 +240,7 @@ export default function RecordEditor({
                   : 'Delete record'
                 : state.busy
                   ? 'Saving…'
-                  : 'Save changes'}
+                  : cell ? 'Save' : 'Save changes'}
             </Button>
           )}
         </div>

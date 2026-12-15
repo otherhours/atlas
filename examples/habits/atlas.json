@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "title": "Small routines",
+  "timezone": "America/New_York",
+  "home": "home",
+  "sources": [
+    {
+      "id": "routines",
+      "label": "Routines",
+      "schema": "public",
+      "relation": "sample_habits_routines",
+      "fields": {
+        "id": "uuid",
+        "habit": "text",
+        "cue": "text",
+        "target_minutes": "number",
+        "setting": "text"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read"
+      ],
+      "writable": []
+    },
+    {
+      "id": "checkins",
+      "label": "Practice log",
+      "schema": "public",
+      "relation": "sample_habits_checkins",
+      "fields": {
+        "id": "uuid",
+        "activity": "text",
+        "habit": "text",
+        "completed_on": "date",
+        "minutes": "number",
+        "period": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "activity",
+        "habit",
+        "completed_on",
+        "minutes",
+        "period"
+      ],
+      "versionField": "revision"
+    },
+    {
+      "id": "notes",
+      "label": "Weekly observations",
+      "schema": "public",
+      "relation": "sample_habits_notes",
+      "fields": {
+        "id": "uuid",
+        "title": "text",
+        "habit": "text",
+        "noted_on": "date",
+        "detail": "text",
+        "revision": "uuid"
+      },
+      "identity": [
+        "id"
+      ],
+      "permissions": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "writable": [
+        "title",
+        "habit",
+        "noted_on",
+        "detail"
+      ],
+      "versionField": "revision"
+    }
+  ],
+  "views": [
+    {
+      "id": "routines",
+      "source": "routines",
+      "select": [
+        "habit",
+        "cue",
+        "target_minutes",
+        "setting",
+        "id"
+      ],
+      "order": [
+        {
+          "field": "habit",
+          "direction": "asc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "checkins",
+      "source": "checkins",
+      "select": [
+        "activity",
+        "habit",
+        "completed_on",
+        "minutes",
+        "period",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "completed_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "source": "notes",
+      "select": [
+        "title",
+        "habit",
+        "noted_on",
+        "detail",
+        "id",
+        "revision"
+      ],
+      "order": [
+        {
+          "field": "noted_on",
+          "direction": "desc"
+        },
+        {
+          "field": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "review",
+    "capture",
+    "tables"
+  ]
+}

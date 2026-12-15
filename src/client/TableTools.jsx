@@ -1,35 +1,14 @@
+import { CardControls } from './CardViews.jsx';
+import { SummaryControls } from './GroupSummary.jsx';
+import { downloadView } from './csv.js';
 import React, { useId, useRef, useState } from 'react';
-import { fieldLabel, normalizeSearch, compareValues } from './format.js';
+import FilterGroup from './FilterGroup.jsx';
+import { fieldLabel } from './format.js';
 import { Icon } from './Icons.jsx';
 import { Button } from './primer/button.tsx';
 import { Input } from './primer/input.tsx';
 import { Select } from './primer/select.tsx';
 import './table.css';
-
-export function conditionLabel(op, type) {
-  if (op === 'empty') return 'Is empty';
-  if (op === 'equals') return 'Equals';
-  if (op === 'after') return type === 'number' ? 'Greater than' : 'After';
-  if (op === 'before') return type === 'number' ? 'Less than' : 'Before';
-  return 'Contains';
-}
-
-export function rowMatches(row, filter, source) {
-  if (!filter || !filter.field) return true;
-  const { field, op, value } = filter;
-  const actual = row[field];
-  const type = source.fields[field];
-  if (op === 'empty') return actual == null || actual === '';
-  if (!value) return true;
-  if (actual == null) return false;
-  if (op === 'contains') return normalizeSearch(actual).includes(normalizeSearch(value));
-  if (op === 'equals')
-    return type === 'number'
-      ? Number(value) === actual
-      : normalizeSearch(actual) === normalizeSearch(value);
-  const order = compareValues(actual, type === 'number' ? Number(value) : value, type, 'ascending');
-  return op === 'after' ? order > 0 : order < 0;
-}
 
 export function ColumnHandle({ name, resize }) {
   function drag(e) {
@@ -99,6 +78,13 @@ export function NarrowTableTools({ title, columns, grid, toggle, sort, onSort })
 }
 
 export function TableTools({
+  onImport,
+  onCardSort,
+  hasConditions,
+  dateScope,
+  viewId,
+  matches,
+  partial,
   columns,
   visible,
   source,
@@ -108,6 +94,7 @@ export function TableTools({
   setFilter,
   full,
   setFull,
+  dashboard,
   views,
   saveViews,
   apply,
@@ -122,9 +109,6 @@ export function TableTools({
     open('');
     trigger.current?.focus();
   }
-  const field = filter?.field || columns[0];
-  const type = source.fields[field];
-  const range = ['number', 'date', 'timestamp'].includes(type);
   function toggle(toolName, label, icon, enabled) {
     return (
       <Button
@@ -160,9 +144,9 @@ export function TableTools({
           if (tool && e.key === 'Escape') close();
         }}
       >
-        {toggle('filter', 'Filter', 'sliders', !!filter || full)}
+        {toggle('filter', 'Filter', 'sliders', hasConditions || full)}
         {toggle('columns', 'Columns', 'columns', visible.length !== columns.length)}
-        {toggle('views', 'Views', 'grid', !!views.length)}
+        {toggle('views', 'Views', 'grid', !!views.length || (!!config.layout && config.layout !== 'table'))}
       </div>
       {tool && (
         <div
@@ -177,6 +161,7 @@ export function TableTools({
               <label className="primer-field">
                 Scope
                 <Select
+                  disabled={dashboard}
                   value={full ? 'all' : 'page'}
                   onChange={(e) => setFull(e.target.value === 'all')}
                 >
@@ -184,53 +169,12 @@ export function TableTools({
                   <option value="all">All rows · up to 5,000</option>
                 </Select>
               </label>
-              <label className="primer-field">
-                Column
-                <Select
-                  value={field}
-                  onChange={(e) => setFilter({ field: e.target.value, op: 'contains', value: '' })}
-                >
-                  {columns.map((key) => (
-                    <option key={key} value={key}>
-                      {fieldLabel(key)}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label className="primer-field">
-                Condition
-                <Select
-                  value={filter?.op || 'contains'}
-                  onChange={(e) => setFilter({ field, op: e.target.value, value: '' })}
-                >
-                  {['contains', 'equals', ...(range ? ['after', 'before'] : []), 'empty'].map(
-                    (op) => (
-                      <option value={op} key={op}>
-                        {conditionLabel(op, type)}
-                      </option>
-                    ),
-                  )}
-                </Select>
-              </label>
-              {filter?.op !== 'empty' && (
-                <label className="primer-field">
-                  Value
-                  <Input
-                    aria-label="Filter value"
-                    value={filter?.value || ''}
-                    type={
-                      filter && ['after', 'before'].includes(filter.op)
-                        ? type === 'timestamp'
-                          ? 'datetime-local'
-                          : type
-                        : 'text'
-                    }
-                    onChange={(e) =>
-                      setFilter({ field, op: filter?.op || 'contains', value: e.target.value })
-                    }
-                  />
-                </label>
-              )}
+              <FilterGroup
+                columns={columns}
+                fields={source.fields}
+                value={filter}
+                onChange={setFilter}
+              />
               <Button variant="ghost" size="small" onClick={() => setFilter(null)}>
                 Clear filter
               </Button>
@@ -247,6 +191,9 @@ export function TableTools({
                     onChange={(e) =>
                       setConfig({
                         ...config,
+                        ...(!e.target.checked && key === config.across ? { across: '' } : {}),
+                        ...(!e.target.checked && (key === config.group || key === config.measure)
+                          ? { calculation: '', group: '', measure: '', across: '' } : {}),
                         hidden: columns.filter((k) =>
                           k === key ? !e.target.checked : !visible.includes(k),
                         ),
@@ -256,6 +203,7 @@ export function TableTools({
                   {fieldLabel(key)}
                 </label>
               ))}
+              <SummaryControls columns={visible} fields={source.fields} config={config} setConfig={setConfig} />
               <div className="table-display primer-toolbar">
                 <label>
                   <input
@@ -273,7 +221,10 @@ export function TableTools({
                   />
                   Show full text
                 </label>
-                <Button variant="ghost" size="small" onClick={() => setConfig({})}>
+                <Button variant="ghost" size="small" onClick={() => setConfig({
+                  layout: config.layout, lane: config.lane, cardTitle: config.cardTitle,
+                  start: config.start, end: config.end,
+                })}>
                   Reset columns
                 </Button>
               </div>
@@ -281,6 +232,8 @@ export function TableTools({
           )}
           {tool === 'views' && (
             <>
+              <CardControls columns={visible} fields={source.fields} config={config}
+                setConfig={setConfig} sort={current.sort} onSort={onCardSort} />
               <form className="primer-toolbar" onSubmit={save}>
                 <Input
                   aria-label="View name"
@@ -301,6 +254,22 @@ export function TableTools({
               <Button variant="ghost" size="small" onClick={reset}>
                 Default view
               </Button>
+              <Button
+                variant="outline"
+                size="small"
+                disabled={!matches.length}
+                onClick={() => downloadView(viewId, visible, matches)}
+              >
+                Export CSV ({matches.length})
+              </Button>
+              {onImport && (
+                <Button variant="outline" size="small" onClick={onImport}>Import CSV</Button>
+              )}
+              <small>
+                Visible columns · {partial ? 'Partial results, loaded matches only' :
+                  full ? 'All loaded matches' : 'Matches on this page only'}
+                {dateScope && ' · Includes matches outside the displayed dates'}
+              </small>
               {views.map((item) => (
                 <span className="saved-view" key={item.name}>
                   <Button
@@ -322,7 +291,7 @@ export function TableTools({
                   </Button>
                 </span>
               ))}
-              <small>Saves filters, search, sorting and columns in this browser.</small>
+              <small>Saved views include search and filter values. In a private workspace they last until reload or sign-out.</small>
             </>
           )}
         </div>

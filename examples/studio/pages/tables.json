@@ -31,7 +31,12 @@
       "id": "production",
       "type": "table",
       "title": "Production work",
-      "view": "production"
+      "view": "production",
+      "display": {
+        "layout": "board",
+        "lane": "stage",
+        "cardTitle": "title"
+      }
     },
     {
       "id": "screenings",

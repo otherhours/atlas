@@ -1,0 +1,788 @@
+{
+  "services": [
+    {
+      "id": "59a736e8-0b3d-409c-8125-f82293779742",
+      "service": "Library web",
+      "team": "Reader",
+      "runtime": "Node",
+      "cadence": "Daily"
+    },
+    {
+      "id": "1316c495-8d8f-4459-8312-f5073c331fc7",
+      "service": "Index worker",
+      "team": "Search",
+      "runtime": "Go",
+      "cadence": "Weekly"
+    },
+    {
+      "id": "d4cf5f6a-bf86-4a6f-8a85-7c116cb8a4c1",
+      "service": "Cover renderer",
+      "team": "Artwork",
+      "runtime": "Python",
+      "cadence": "Weekly"
+    },
+    {
+      "id": "37a0af74-68bd-4e73-8300-630e912547f8",
+      "service": "Digest mailer",
+      "team": "Delivery",
+      "runtime": "Node",
+      "cadence": "Daily"
+    }
+  ],
+  "builds": [
+    {
+      "id": "1c26269f-f49b-4c47-889b-1863ca4a7071",
+      "release": "Release 1.0",
+      "service": "Library web",
+      "built_on": "2025-11-05",
+      "duration_seconds": 142,
+      "test_count": 302,
+      "result": "Passed",
+      "revision": "894497ee-fefa-4e55-8efc-344fcb6785c9"
+    },
+    {
+      "id": "18f27c7c-5015-42bc-8690-986c48700277",
+      "release": "Release 2.0",
+      "service": "Index worker",
+      "built_on": "2025-11-06",
+      "duration_seconds": 110,
+      "test_count": 144,
+      "result": "Passed",
+      "revision": "91a580be-81ea-444f-8483-ad2e7ab6357f"
+    },
+    {
+      "id": "faf991c0-8ab8-4297-8677-837613b967e7",
+      "release": "Release 3.0",
+      "service": "Cover renderer",
+      "built_on": "2025-11-07",
+      "duration_seconds": 258,
+      "test_count": 520,
+      "result": "Passed",
+      "revision": "d4710038-8ddb-4d40-8249-777a392451d1"
+    },
+    {
+      "id": "2d55839e-222e-4f25-84c9-12f9404c41de",
+      "release": "Release 4.0",
+      "service": "Digest mailer",
+      "built_on": "2025-11-08",
+      "duration_seconds": 121,
+      "test_count": 250,
+      "result": "Passed",
+      "revision": "a0c02c16-05f7-47a6-888e-7877a7eae86e"
+    },
+    {
+      "id": "c4716830-8d0a-4f63-85e6-1e4592833d39",
+      "release": "Release 1.1",
+      "service": "Library web",
+      "built_on": "2025-11-09",
+      "duration_seconds": 193,
+      "test_count": 306,
+      "result": "Failed",
+      "revision": "6a352d1d-8538-4f22-8dd5-5ffc4cf74bb8"
+    },
+    {
+      "id": "5e357bd9-3a5b-41c7-8604-a0103697f71e",
+      "release": "Release 2.1",
+      "service": "Index worker",
+      "built_on": "2025-11-10",
+      "duration_seconds": 100,
+      "test_count": 148,
+      "result": "Passed",
+      "revision": "454fbd79-bdf5-4a77-80f4-3d479de36599"
+    },
+    {
+      "id": "77f440d7-62d5-4e9d-8746-f6c420c560d9",
+      "release": "Release 3.1",
+      "service": "Cover renderer",
+      "built_on": "2025-11-11",
+      "duration_seconds": 247,
+      "test_count": 524,
+      "result": "Passed",
+      "revision": "af7fec2e-6092-4fc2-8b70-d1f9e297e45b"
+    },
+    {
+      "id": "35978458-70a2-4b75-8aed-a4aa1a307dba",
+      "release": "Release 4.1",
+      "service": "Digest mailer",
+      "built_on": "2025-11-12",
+      "duration_seconds": 111,
+      "test_count": 254,
+      "result": "Passed",
+      "revision": "a155dc00-cfe7-4b68-8c02-526d659e7948"
+    },
+    {
+      "id": "656cdbbe-eabd-478f-89d0-7b7f834a1afc",
+      "release": "Release 1.2",
+      "service": "Library web",
+      "built_on": "2025-11-13",
+      "duration_seconds": 183,
+      "test_count": 310,
+      "result": "Canceled",
+      "revision": "050b3fa1-a3f1-4eb8-82fb-452eef96e876"
+    },
+    {
+      "id": "33e1d7ee-7a7f-4903-8ef3-bfd39a5d0676",
+      "release": "Release 2.2",
+      "service": "Index worker",
+      "built_on": "2025-11-14",
+      "duration_seconds": 150,
+      "test_count": 152,
+      "result": "Passed",
+      "revision": "374a88d5-30eb-40be-8341-78599052d318"
+    },
+    {
+      "id": "ec5df45e-124d-4350-82c5-afdc3bee402e",
+      "release": "Release 3.2",
+      "service": "Cover renderer",
+      "built_on": "2025-11-15",
+      "duration_seconds": 237,
+      "test_count": 528,
+      "result": "Passed",
+      "revision": "da58e301-674c-44e4-8059-f0a84dae7b14"
+    },
+    {
+      "id": "65005c8a-831e-4262-82c4-44c4fee243bf",
+      "release": "Release 4.2",
+      "service": "Digest mailer",
+      "built_on": "2025-11-16",
+      "duration_seconds": 101,
+      "test_count": 258,
+      "result": "Passed",
+      "revision": "68859999-bb50-426f-827c-c8b0d3625f56"
+    },
+    {
+      "id": "3bcd7f17-1174-41ed-8322-eb6c5ab949ba",
+      "release": "Release 1.3",
+      "service": "Library web",
+      "built_on": "2025-11-17",
+      "duration_seconds": 172,
+      "test_count": 314,
+      "result": "Passed",
+      "revision": "a2d44881-ee42-44ae-8044-37c73a6ac118"
+    },
+    {
+      "id": "1bd4a949-0369-4873-8eaf-38fc4e6140e3",
+      "release": "Release 2.3",
+      "service": "Index worker",
+      "built_on": "2025-11-18",
+      "duration_seconds": 140,
+      "test_count": 156,
+      "result": "Passed",
+      "revision": "a6038af4-ef8a-4c46-8517-bc276e68af21"
+    },
+    {
+      "id": "6d3b7f06-41f7-4cb4-89e0-651724246d2d",
+      "release": "Release 3.3",
+      "service": "Cover renderer",
+      "built_on": "2025-11-19",
+      "duration_seconds": 288,
+      "test_count": 532,
+      "result": "Passed",
+      "revision": "ae34b57a-2c03-4523-8015-33dc981e02d6"
+    },
+    {
+      "id": "ba7f537f-a8f2-4fd7-89f8-f23dd85d8ae3",
+      "release": "Release 4.3",
+      "service": "Digest mailer",
+      "built_on": "2025-11-20",
+      "duration_seconds": 90,
+      "test_count": 262,
+      "result": "Failed",
+      "revision": "4dd1ded5-62c8-46dc-8c04-a382a5668103"
+    },
+    {
+      "id": "6ed51ab5-8f2b-4132-815d-00b6be115969",
+      "release": "Release 1.4",
+      "service": "Library web",
+      "built_on": "2025-11-21",
+      "duration_seconds": 162,
+      "test_count": 318,
+      "result": "Passed",
+      "revision": "3efa2bd5-0fa9-4968-8a51-8c609ab7d352"
+    },
+    {
+      "id": "2f282267-4d87-4ed9-8ad5-dad591216b2d",
+      "release": "Release 2.4",
+      "service": "Index worker",
+      "built_on": "2025-11-22",
+      "duration_seconds": 130,
+      "test_count": 160,
+      "result": "Passed",
+      "revision": "22f5c153-ab15-47f6-8935-609f6cf0b432"
+    },
+    {
+      "id": "0927ba74-b6af-46bf-81de-5e7b2d77364c",
+      "release": "Release 3.4",
+      "service": "Cover renderer",
+      "built_on": "2025-11-23",
+      "duration_seconds": 277,
+      "test_count": 536,
+      "result": "Passed",
+      "revision": "dfe58a5b-20aa-4b79-8a5a-569c65c8dd5b"
+    },
+    {
+      "id": "b35c51e5-2e0e-4a59-8fb8-ef372164a6b6",
+      "release": "Release 4.4",
+      "service": "Digest mailer",
+      "built_on": "2025-11-24",
+      "duration_seconds": 80,
+      "test_count": 266,
+      "result": "Passed",
+      "revision": "040e2993-8d12-4002-8060-ca2e204ae8eb"
+    },
+    {
+      "id": "eceda0ff-d240-4365-8979-7f192ebb8663",
+      "release": "Release 1.5",
+      "service": "Library web",
+      "built_on": "2025-11-25",
+      "duration_seconds": 152,
+      "test_count": 322,
+      "result": "Passed",
+      "revision": "70016bc6-6cc2-4267-839a-6f153a0109db"
+    },
+    {
+      "id": "c587b70c-01a9-4f1a-8274-ef0d64c94f7d",
+      "release": "Release 2.5",
+      "service": "Index worker",
+      "built_on": "2025-11-26",
+      "duration_seconds": 119,
+      "test_count": 164,
+      "result": "Canceled",
+      "revision": "3a7423cb-c665-4025-81f3-70e732dcb010"
+    },
+    {
+      "id": "fa821d22-f365-45da-81a3-d2f41fe2a8e6",
+      "release": "Release 3.5",
+      "service": "Cover renderer",
+      "built_on": "2025-11-27",
+      "duration_seconds": 267,
+      "test_count": 540,
+      "result": "Passed",
+      "revision": "64de5eea-f62b-4fcf-89f9-7a92114ff569"
+    },
+    {
+      "id": "40d62cbf-0f42-4941-8f26-4f56f47b138f",
+      "release": "Release 4.5",
+      "service": "Digest mailer",
+      "built_on": "2025-11-28",
+      "duration_seconds": 131,
+      "test_count": 270,
+      "result": "Passed",
+      "revision": "9952b67c-6d51-43cc-8e2b-0087eeb0c73f"
+    },
+    {
+      "id": "1509ee2e-b96e-4ced-8438-7654e0e3ad19",
+      "release": "Release 1.6",
+      "service": "Library web",
+      "built_on": "2025-11-29",
+      "duration_seconds": 141,
+      "test_count": 326,
+      "result": "Passed",
+      "revision": "1307615f-bbc2-4b3b-8e1e-e3db7cd833ba"
+    },
+    {
+      "id": "ebcf8ff0-3be3-41ae-8e26-ddba4e07c531",
+      "release": "Release 2.6",
+      "service": "Index worker",
+      "built_on": "2025-11-30",
+      "duration_seconds": 109,
+      "test_count": 168,
+      "result": "Passed",
+      "revision": "0823280e-ee26-40d9-85ee-56c16e36dbcd"
+    },
+    {
+      "id": "87455d65-d483-419b-8382-f1e980afb573",
+      "release": "Release 3.6",
+      "service": "Cover renderer",
+      "built_on": "2025-12-01",
+      "duration_seconds": 257,
+      "test_count": 544,
+      "result": "Failed",
+      "revision": "58b48d8f-8f2d-4908-884a-7c51e263155c"
+    },
+    {
+      "id": "478faeb7-864f-4ec8-890a-25a5b7a1e403",
+      "release": "Release 4.6",
+      "service": "Digest mailer",
+      "built_on": "2025-12-02",
+      "duration_seconds": 120,
+      "test_count": 274,
+      "result": "Passed",
+      "revision": "89bb991c-225d-48c4-897c-6784b8a79bfd"
+    },
+    {
+      "id": "8f2e5101-d11d-48ae-8f6e-b3d00e8fd505",
+      "release": "Release 1.7",
+      "service": "Library web",
+      "built_on": "2025-12-03",
+      "duration_seconds": 192,
+      "test_count": 330,
+      "result": "Passed",
+      "revision": "a01612cb-82d2-4a1a-81d5-87879a6ca783"
+    },
+    {
+      "id": "374f5c8e-d1d1-41f6-8953-6e560d182522",
+      "release": "Release 2.7",
+      "service": "Index worker",
+      "built_on": "2025-12-04",
+      "duration_seconds": 99,
+      "test_count": 172,
+      "result": "Passed",
+      "revision": "d4d630eb-1e59-4852-89bb-79d40a7b7c3a"
+    },
+    {
+      "id": "d74a6be9-952e-4b66-8b10-f5a196363861",
+      "release": "Release 3.7",
+      "service": "Cover renderer",
+      "built_on": "2025-12-05",
+      "duration_seconds": 246,
+      "test_count": 548,
+      "result": "Passed",
+      "revision": "b55d0e50-2ded-4626-803c-73775d32a62f"
+    },
+    {
+      "id": "aaa53604-2b0a-4141-8b69-c88bad9d829e",
+      "release": "Release 4.7",
+      "service": "Digest mailer",
+      "built_on": "2025-12-06",
+      "duration_seconds": 110,
+      "test_count": 278,
+      "result": "Passed",
+      "revision": "717f4164-6629-409e-81f6-14e7b9a5dc32"
+    },
+    {
+      "id": "96b95850-a0c2-470e-8fca-163d57572a16",
+      "release": "Release 1.8",
+      "service": "Library web",
+      "built_on": "2025-12-07",
+      "duration_seconds": 182,
+      "test_count": 334,
+      "result": "Passed",
+      "revision": "6ec89b4e-c1f1-4850-82df-9455a79af313"
+    },
+    {
+      "id": "9308e0c5-3da5-44d1-8aec-e7b1b3fa643d",
+      "release": "Release 2.8",
+      "service": "Index worker",
+      "built_on": "2025-12-08",
+      "duration_seconds": 88,
+      "test_count": 176,
+      "result": "Passed",
+      "revision": "170a077b-ca17-436b-82bd-e3570fa4dcbe"
+    },
+    {
+      "id": "34cdb5f1-a34b-4bf1-8675-32bd9946c5d4",
+      "release": "Release 3.8",
+      "service": "Cover renderer",
+      "built_on": "2025-12-09",
+      "duration_seconds": 236,
+      "test_count": 552,
+      "result": "Canceled",
+      "revision": "d093aa7b-b496-40e9-826c-555d0db5065d"
+    },
+    {
+      "id": "203ff2cc-a8de-4873-8b60-4a6039c7609e",
+      "release": "Release 4.8",
+      "service": "Digest mailer",
+      "built_on": "2025-12-10",
+      "duration_seconds": 100,
+      "test_count": 282,
+      "result": "Passed",
+      "revision": "e8fd7cba-864a-4572-8144-baaafae46e29"
+    },
+    {
+      "id": "e7c6e0c6-da42-4666-8ad9-73a9dbfb5b31",
+      "release": "Release 1.9",
+      "service": "Library web",
+      "built_on": "2025-12-11",
+      "duration_seconds": 171,
+      "test_count": 338,
+      "result": "Passed",
+      "revision": "e25ae837-fffa-4103-88f4-bdafdb95b035"
+    },
+    {
+      "id": "0bf9d1c0-86fd-425a-86d1-f23cc2dcbb68",
+      "release": "Release 2.9",
+      "service": "Index worker",
+      "built_on": "2025-12-12",
+      "duration_seconds": 139,
+      "test_count": 180,
+      "result": "Failed",
+      "revision": "eb276303-8016-4ecb-853b-dbb84ac02b7e"
+    },
+    {
+      "id": "e6eaf312-8372-4cec-8fa1-346d416058a6",
+      "release": "Release 3.9",
+      "service": "Cover renderer",
+      "built_on": "2025-12-13",
+      "duration_seconds": 226,
+      "test_count": 556,
+      "result": "Passed",
+      "revision": "66a28f37-ce6d-4ee6-828b-cc6d5a24728c"
+    },
+    {
+      "id": "586717d7-2f35-4133-8b73-44419a32580a",
+      "release": "Release 4.9",
+      "service": "Digest mailer",
+      "built_on": "2025-12-14",
+      "duration_seconds": 89,
+      "test_count": 286,
+      "result": "Passed",
+      "revision": "40d1cf59-6d3f-452b-87c6-e17420165577"
+    },
+    {
+      "id": "638615b2-d0bf-4688-88ca-a7cc3be64c77",
+      "release": "Release 1.10",
+      "service": "Library web",
+      "built_on": "2025-12-15",
+      "duration_seconds": 161,
+      "test_count": 342,
+      "result": "Passed",
+      "revision": "4da8d2f2-708c-4b84-82f5-b66972d49157"
+    },
+    {
+      "id": "06125158-a3ef-4922-872f-7f5955e59c10",
+      "release": "Release 2.10",
+      "service": "Index worker",
+      "built_on": "2025-12-16",
+      "duration_seconds": 129,
+      "test_count": 184,
+      "result": "Passed",
+      "revision": "50ac4bc3-6905-4e2d-82e2-8e44ecbd738f"
+    },
+    {
+      "id": "b7bac020-f1dc-4d19-8bd6-cd7f0b763737",
+      "release": "Release 3.10",
+      "service": "Cover renderer",
+      "built_on": "2025-12-17",
+      "duration_seconds": 276,
+      "test_count": 560,
+      "result": "Passed",
+      "revision": "ebda7025-02bb-48df-8444-20cd7705ac6f"
+    },
+    {
+      "id": "ed1843f4-d162-4663-8954-590f4b012e8f",
+      "release": "Release 4.10",
+      "service": "Digest mailer",
+      "built_on": "2025-12-18",
+      "duration_seconds": 79,
+      "test_count": 290,
+      "result": "Passed",
+      "revision": "02f80255-202c-400c-88ce-a0824521dbdc"
+    },
+    {
+      "id": "7ae21581-ffd1-4074-8476-e4573b8f7335",
+      "release": "Release 1.11",
+      "service": "Library web",
+      "built_on": "2025-12-19",
+      "duration_seconds": 151,
+      "test_count": 346,
+      "result": "Passed",
+      "revision": "4482f9ea-0af3-4834-8830-fe75722fbc37"
+    },
+    {
+      "id": "43829f88-2e74-437b-8466-15fbf4015aaa",
+      "release": "Release 2.11",
+      "service": "Index worker",
+      "built_on": "2025-12-20",
+      "duration_seconds": 118,
+      "test_count": 188,
+      "result": "Passed",
+      "revision": "f2fdb927-eb58-4722-8204-4f2b237b2e68"
+    },
+    {
+      "id": "deca1eec-ed32-4dfd-84b7-fd6eefd446f5",
+      "release": "Release 3.11",
+      "service": "Cover renderer",
+      "built_on": "2025-12-21",
+      "duration_seconds": 266,
+      "test_count": 564,
+      "result": "Passed",
+      "revision": "b8c3b19d-365b-488a-87ec-80874987adbd"
+    },
+    {
+      "id": "a0d1fd64-357f-4391-89e0-882782e47c2b",
+      "release": "Release 4.11",
+      "service": "Digest mailer",
+      "built_on": "2025-12-22",
+      "duration_seconds": 69,
+      "test_count": 294,
+      "result": "Canceled",
+      "revision": "82fb581d-a3e7-48c4-8cf8-8f0e26414faa"
+    },
+    {
+      "id": "e72ea188-aa06-4221-8dc6-a64bed9908f4",
+      "release": "Release 1.12",
+      "service": "Library web",
+      "built_on": "2025-12-23",
+      "duration_seconds": 140,
+      "test_count": 350,
+      "result": "Failed",
+      "revision": "62159cd6-876e-4b6f-81fa-0b21e56636af"
+    },
+    {
+      "id": "0dbfc4b1-40e8-4e63-83a6-5703b07243ef",
+      "release": "Release 2.12",
+      "service": "Index worker",
+      "built_on": "2025-12-24",
+      "duration_seconds": 108,
+      "test_count": 192,
+      "result": "Passed",
+      "revision": "151e16e7-6e0c-464a-804a-c9b8e61f5105"
+    },
+    {
+      "id": "d519ae95-f8c1-4f7c-85fd-94d8b3e0e794",
+      "release": "Release 3.12",
+      "service": "Cover renderer",
+      "built_on": "2025-12-25",
+      "duration_seconds": 256,
+      "test_count": 568,
+      "result": "Passed",
+      "revision": "b0676d92-df3e-4b28-86a2-3c7d2edfedf0"
+    },
+    {
+      "id": "8ae6147d-1a21-4e5a-873d-def1522e9e80",
+      "release": "Release 4.12",
+      "service": "Digest mailer",
+      "built_on": "2025-12-26",
+      "duration_seconds": 119,
+      "test_count": 298,
+      "result": "Passed",
+      "revision": "f07d78e3-fe9d-4ffc-8e2a-df8143fd3c8c"
+    },
+    {
+      "id": "faf76a61-e6d4-4c68-8a33-d474dd705366",
+      "release": "Release 1.13",
+      "service": "Library web",
+      "built_on": "2025-12-27",
+      "duration_seconds": 130,
+      "test_count": 354,
+      "result": "Passed",
+      "revision": "8bf671d5-ec1d-4769-88cf-7568e4b1a3de"
+    },
+    {
+      "id": "3ac4f960-ccb0-4d19-806a-a303a677c66a",
+      "release": "Release 2.13",
+      "service": "Index worker",
+      "built_on": "2025-12-28",
+      "duration_seconds": 98,
+      "test_count": 196,
+      "result": "Passed",
+      "revision": "724e588e-a74d-46f0-8214-4c5aaee4a4eb"
+    },
+    {
+      "id": "2ac31807-a1d1-4a16-864c-fbba7d9c9114",
+      "release": "Release 3.13",
+      "service": "Cover renderer",
+      "built_on": "2025-12-29",
+      "duration_seconds": 245,
+      "test_count": 572,
+      "result": "Passed",
+      "revision": "b997ed83-f4c4-439d-8e31-2f36ac0911b2"
+    },
+    {
+      "id": "52d1abcb-2269-46d8-8461-e6cda6e332c4",
+      "release": "Release 4.13",
+      "service": "Digest mailer",
+      "built_on": "2025-12-30",
+      "duration_seconds": 109,
+      "test_count": 302,
+      "result": "Passed",
+      "revision": "4c6b3847-54f4-4cc6-8746-267e0f2f9675"
+    },
+    {
+      "id": "329e06d6-d06c-42bf-80f9-9c05023844e2",
+      "release": "Release 1.14",
+      "service": "Library web",
+      "built_on": "2025-12-31",
+      "duration_seconds": 181,
+      "test_count": 358,
+      "result": "Passed",
+      "revision": "d2989418-e32c-4c47-8b8d-21535f1c0e4b"
+    },
+    {
+      "id": "74c26342-8843-49c4-8564-95cfb09e3ab1",
+      "release": "Release 2.14",
+      "service": "Index worker",
+      "built_on": "2026-01-01",
+      "duration_seconds": 87,
+      "test_count": 200,
+      "result": "Passed",
+      "revision": "52c2990b-a049-41a5-885f-26ce92015f23"
+    },
+    {
+      "id": "fd365849-9c19-42ad-8476-60bdd582af06",
+      "release": "Release 3.14",
+      "service": "Cover renderer",
+      "built_on": "2026-01-02",
+      "duration_seconds": 235,
+      "test_count": 576,
+      "result": "Passed",
+      "revision": "4aa7a07e-64bc-4721-82e9-e8476a3b22b3"
+    },
+    {
+      "id": "49fee8ff-5791-4e48-8efc-ff504388062e",
+      "release": "Release 4.14",
+      "service": "Digest mailer",
+      "built_on": "2026-01-03",
+      "duration_seconds": 99,
+      "test_count": 306,
+      "result": "Failed",
+      "revision": "32420984-83d3-4f47-81ff-592a7e713ab3"
+    },
+    {
+      "id": "7586660e-ee1e-4df2-8aab-50de3d5f8b46",
+      "release": "Release 1.15",
+      "service": "Library web",
+      "built_on": "2026-01-04",
+      "duration_seconds": 170,
+      "test_count": 362,
+      "result": "Canceled",
+      "revision": "aa0e89b2-94d3-4642-80cd-9c952709eda9"
+    },
+    {
+      "id": "76cb2621-aa5e-4924-8b29-b03e419125ea",
+      "release": "Release 2.15",
+      "service": "Index worker",
+      "built_on": "2026-01-05",
+      "duration_seconds": 77,
+      "test_count": 204,
+      "result": "Passed",
+      "revision": "b4c0fa0d-1213-47d2-8f49-1729f3c9b185"
+    },
+    {
+      "id": "4031a06f-5242-4188-81ed-36ee3c6ff05e",
+      "release": "Release 3.15",
+      "service": "Cover renderer",
+      "built_on": "2026-01-06",
+      "duration_seconds": 225,
+      "test_count": 580,
+      "result": "Passed",
+      "revision": "88f49f11-bea8-406c-8ba9-fc5c713a6c67"
+    },
+    {
+      "id": "f9bf4896-52cb-456a-8453-1ea564e94f5c",
+      "release": "Release 4.15",
+      "service": "Digest mailer",
+      "built_on": "2026-01-07",
+      "duration_seconds": 88,
+      "test_count": 310,
+      "result": "Passed",
+      "revision": "0ef8b53f-b4e7-4724-8ceb-25a5df2618ad"
+    },
+    {
+      "id": "d8dbe057-35b0-472d-8c72-14ab84686fd0",
+      "release": "Release 1.16",
+      "service": "Library web",
+      "built_on": "2026-01-08",
+      "duration_seconds": 160,
+      "test_count": 366,
+      "result": "Passed",
+      "revision": "754b95cd-e989-4fd3-85eb-d2a183802519"
+    },
+    {
+      "id": "f6b1f1e7-6a25-43e5-8e0c-1b83739fbd98",
+      "release": "Release 2.16",
+      "service": "Index worker",
+      "built_on": "2026-01-09",
+      "duration_seconds": 128,
+      "test_count": 208,
+      "result": "Passed",
+      "revision": "5c439933-3c3b-492a-8b63-be2b351aacd2"
+    },
+    {
+      "id": "7912217a-4d6e-47fd-89f2-7c15044185a6",
+      "release": "Release 3.16",
+      "service": "Cover renderer",
+      "built_on": "2026-01-10",
+      "duration_seconds": 214,
+      "test_count": 584,
+      "result": "Passed",
+      "revision": "3efa370d-375d-430a-8745-a366fed9e1c7"
+    },
+    {
+      "id": "1f501c36-9a5f-4cfb-89ca-681610b35082",
+      "release": "Release 4.16",
+      "service": "Digest mailer",
+      "built_on": "2026-01-11",
+      "duration_seconds": 78,
+      "test_count": 314,
+      "result": "Passed",
+      "revision": "adc29c56-dbf9-47a0-8bae-fa8df82bf45c"
+    },
+    {
+      "id": "962b4faa-31de-4f90-8669-787b1352afec",
+      "release": "Release 1.17",
+      "service": "Library web",
+      "built_on": "2026-01-12",
+      "duration_seconds": 150,
+      "test_count": 370,
+      "result": "Passed",
+      "revision": "a402c614-7262-431b-8b64-24e73428db2a"
+    },
+    {
+      "id": "fb96f082-d6a8-4339-8325-51d23cd84ae4",
+      "release": "Release 2.17",
+      "service": "Index worker",
+      "built_on": "2026-01-13",
+      "duration_seconds": 117,
+      "test_count": 212,
+      "result": "Passed",
+      "revision": "14f1e156-c0f7-4089-8225-03c1213d7b97"
+    },
+    {
+      "id": "d0a01b0b-c672-4afe-869a-8256bfad3bab",
+      "release": "Release 3.17",
+      "service": "Cover renderer",
+      "built_on": "2026-01-14",
+      "duration_seconds": 265,
+      "test_count": 588,
+      "result": "Failed",
+      "revision": "1e0cc90c-a0d1-4cc1-86f3-8c7a4134b804"
+    },
+    {
+      "id": "f2e33734-a66c-46a0-8d50-86b501284216",
+      "release": "Release 4.17",
+      "service": "Digest mailer",
+      "built_on": "2026-01-15",
+      "duration_seconds": 68,
+      "test_count": 318,
+      "result": "Passed",
+      "revision": "d5a1aaaa-7900-4230-8d56-25cead867fbb"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "fdd4209d-602b-45dd-88cc-aa8d06e27f3b",
+      "title": "Split reading tests",
+      "service": "Library web",
+      "noted_on": "2026-01-15",
+      "detail": "The slow browser suite now runs in two batches.",
+      "revision": "827a1648-a595-48b4-846b-928a94e8d6bd"
+    },
+    {
+      "id": "cf19e338-579a-426a-8892-b3f11c6820ee",
+      "title": "Refresh fixture catalog",
+      "service": "Index worker",
+      "noted_on": "2026-01-09",
+      "detail": "New fixtures cover accented author names.",
+      "revision": "099790c1-eeee-4275-8aa1-ec95c162ca12"
+    },
+    {
+      "id": "c010abb3-22f7-4d25-8470-ad12b4b36e79",
+      "title": "Render queue delay",
+      "service": "Cover renderer",
+      "noted_on": "2026-01-03",
+      "detail": "Large covers can delay the weekly batch.",
+      "revision": "73e46b3f-d54a-4d83-88fe-481a41f848f2"
+    },
+    {
+      "id": "f6e8e22c-4a28-40bf-887d-a3119bdaf5fa",
+      "title": "Preview template changes",
+      "service": "Digest mailer",
+      "noted_on": "2025-12-28",
+      "detail": "Add the weekly subject line to preview screenshots.",
+      "revision": "5d6912be-dac6-4271-8b05-0ac3bd40e0d8"
+    }
+  ]
+}
