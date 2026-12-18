@@ -1,0 +1,5 @@
+{
+  "setup": ["./.paradev/setup.sh"],
+  "teardown": [],
+  "run": ["npm run build && npm run start:demo"]
+}
