@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Build, tests & browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Validate paths, build & run tests
+        run: |
+          git ls-files -z | node scripts/ci/check-build-paths.mjs
+          npm ci
+          npm run build
+          npm test
+          npm run test:dom
+          npm run build:pages
+          npm run test:pages
+          npm run build:live-pages
+          npx --yes --package workerd@1.20261104.1 workerd test tests/workerd/auth.capnp
+
+      - name: Install Chromium & run browser tests
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run test:browser -- --reporter=list
+
+      - name: Check deploy script & wrangler
+        run: |
+          bash -n scripts/ci/pages/deploy.sh
+          npm ci --prefix scripts/ci/pages --ignore-scripts --no-audit --no-fund
+          WRANGLER_SEND_METRICS=false scripts/ci/pages/node_modules/.bin/wrangler pages deploy --help > /dev/null
+
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: atlas-dist-pages
+          path: dist-pages/
+          retention-days: 7
+          if-no-files-found: error
+
+  verify-postgres-rls:
+    name: Verify Postgres RLS
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: atlas_rls_test
+          POSTGRES_USER: atlas_test_admin
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U atlas_test_admin -d atlas_rls_test"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run RLS policy tests
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: atlas_test_admin
+          PGPASSWORD: ${{ github.run_id }}
+          ATLAS_DISPOSABLE_DB: atlas_rls_test
+        run: sh scripts/test-rls.sh
+
+  verify-supabase-http:
+    name: Verify Supabase HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run Supabase HTTP checks
+        run: sh scripts/ci/test-supabase-http.sh
+
+  verify-release-image:
+    name: Verify Docker release image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test Docker runtime image
+        env:
+          CI_JOB_ID: ${{ github.run_id }}
+        run: sh scripts/ci/test-docker-image.sh
+
+  deploy-production:
+    name: Deploy Cloudflare Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'otherhours/atlas'
+    needs: [verify, verify-postgres-rls, verify-supabase-http, verify-release-image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://otherhours-atlas.pages.dev
+    concurrency:
+      group: atlas-production
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Deploy Atlas Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKSPACE_B64: ${{ secrets.WORKSPACE_B64 }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$WORKSPACE_B64" ]; then
+            echo "::notice::Skipping Atlas deploy: set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, and WORKSPACE_B64 in the production Environment to enable deploys."
+            exit 0
+          fi
+          bash scripts/ci/pages/deploy.sh

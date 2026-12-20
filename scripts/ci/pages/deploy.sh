@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ ${CI_PROJECT_ID:-} != 90213969 || ${CI_PROJECT_PATH:-} != otherhours/atlas ||
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  if [[ ${GITHUB_REPOSITORY:-} != otherhours/atlas || ${GITHUB_EVENT_NAME:-} != push ||
+        ${GITHUB_REF:-} != refs/heads/main || -z ${GITHUB_SHA:-} ]]; then
+    echo "Deployment requires a main push on otherhours/atlas in GitHub Actions." >&2
+    exit 1
+  fi
+  CI_COMMIT_SHA="$GITHUB_SHA"
+elif [[ ${CI_PROJECT_ID:-} != 90213969 || ${CI_PROJECT_PATH:-} != otherhours/atlas ||
       ${CI_PIPELINE_SOURCE:-} != push || ${CI_DEFAULT_BRANCH:-} != main ||
       ${CI_COMMIT_BRANCH:-} != main || ${CI_COMMIT_REF_PROTECTED:-} != true ||
       ${CI_ENVIRONMENT_NAME:-} != production || ${CI_JOB_NAME:-} != deploy-production ]]; then
